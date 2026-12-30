@@ -46,3 +46,8 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+store:
+  orders:
+    # 1분마다 결제 시간이 지난 주문을 만료시킨다.
+    expiration-cron: "0 * * * * *"

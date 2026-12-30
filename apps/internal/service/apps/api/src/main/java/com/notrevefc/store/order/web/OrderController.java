@@ -1,6 +1,7 @@
 package com.notrevefc.store.order.web;
 
 import com.notrevefc.store.member.LoginMember;
+import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.CreatedOrder;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -20,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 class OrderController {
 
     private final OrderService orderService;
+    private final OrderReleaseService orderReleaseService;
 
-    OrderController(OrderService orderService) {
+    OrderController(OrderService orderService, OrderReleaseService orderReleaseService) {
         this.orderService = orderService;
+        this.orderReleaseService = orderReleaseService;
     }
 
     /** 새로 만들면 201, 같은 키로 만든 주문이 있으면 그 주문을 200으로 응답한다. */
@@ -33,6 +37,12 @@ class OrderController {
         CreatedOrder result = orderService.create(loginMember.id(), idempotencyKey.value(), request.toNewOrder());
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(OrderResponse.from(result.order()));
+    }
+
+    /** 결제하기 전에만 취소할 수 있다. */
+    @PostMapping("/{orderNumber}/cancel")
+    OrderResponse cancel(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber) {
+        return OrderResponse.from(orderReleaseService.cancel(loginMember.id(), orderNumber));
     }
 
     /**

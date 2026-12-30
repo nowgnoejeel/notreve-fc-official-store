@@ -13,8 +13,12 @@ import org.springframework.context.annotation.Import;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        // 동시에 실행한 테스트끼리 파일이 섞이지 않게 한다.
-        properties = "store.images.directory=build/test-images/${random.uuid}")
+        properties = {
+                // 동시에 실행한 테스트끼리 파일이 섞이지 않게 한다.
+                "store.images.directory=build/test-images/${random.uuid}",
+                // 만료 작업은 테스트에서 직접 실행한다.
+                "store.orders.expiration-cron=-"
+        })
 @AutoConfigureMockMvc
 @Import({MySqlTestConfiguration.class, TestLogin.class, TestCatalog.class})
 public @interface IntegrationTest {

@@ -1,9 +1,11 @@
 package com.notrevefc.store.order.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -25,6 +27,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
      */
     @Query("select o.id from Order o where o.memberId = :memberId and o.status = :status order by o.id")
     List<Long> findIdsByMemberIdAndStatus(long memberId, OrderStatus status);
+
+    /** 취소할 주문을 찾을 때 쓴다. 다른 회원의 주문은 찾지 않는다. */
+    @Query("select o.id from Order o where o.memberId = :memberId and o.orderNumber = :orderNumber")
+    Optional<Long> findIdByMemberIdAndOrderNumber(long memberId, String orderNumber);
+
+    /** 만료 시각이 지난 주문을 오래된 순서로 찾는다. */
+    @Query("select o.id from Order o where o.status = :status and o.expiresAt <= :now order by o.expiresAt")
+    List<Long> findIdsToExpire(OrderStatus status, Instant now, Limit limit);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from Order o where o.id = :id")
