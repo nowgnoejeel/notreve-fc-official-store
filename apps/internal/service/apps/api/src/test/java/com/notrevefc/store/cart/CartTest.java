@@ -21,6 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
 
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
@@ -259,6 +260,31 @@ class CartTest {
 
         assertThat(statuses).containsOnly(201);
         cart().andExpect(jsonPath("$.items[*].quantity").value(contains(5)));
+    }
+
+    /** 장바구니를 쓴 적 없는 회원의 첫 요청이 되돌아가는 동안 담기 요청이 여러 개 기다린다. */
+    @Test
+    void 첫_요청이_실패해도_기다리던_담기는_성공한다() throws Exception {
+        long variant = kitVariant();
+
+        try (var executor = Executors.newFixedThreadPool(3)) {
+            List<Future<ResultActions>> requests = transaction.execute(status -> {
+                assertThat(cart.lockLines(session.memberId())).isEmpty();
+                List<Future<ResultActions>> waiting = Stream.generate(
+                        () -> executor.submit(() -> add(variant, 1, null, null))).limit(3).toList();
+                for (Future<ResultActions> request : waiting) {
+                    assertThatThrownBy(() -> request.get(500, TimeUnit.MILLISECONDS))
+                            .isInstanceOf(TimeoutException.class);
+                }
+                status.setRollbackOnly();
+                return waiting;
+            });
+
+            for (Future<ResultActions> request : requests) {
+                request.get().andExpect(status().isCreated());
+            }
+        }
+        cart().andExpect(jsonPath("$.items[*].quantity").value(contains(3)));
     }
 
     @Test
