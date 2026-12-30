@@ -4,3 +4,12 @@ spring:
     url: jdbc:mysql://localhost:3306/store
     username: store
     password: store
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    # 문서 화면에서 보내는 요청에도 CSRF 토큰을 넣는다.
+    csrf:
+      enabled: true

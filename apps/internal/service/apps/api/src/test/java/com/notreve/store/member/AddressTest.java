@@ -295,6 +295,14 @@ class AddressTest {
                 "select default_address_id from member where email = 'rival@example.com'", Long.class)).isNull();
     }
 
+    @Test
+    void 숫자가_아닌_배송지_ID는_입력_오류다() throws Exception {
+        send(delete(ADDRESSES + "/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
     private ResultActions list() throws Exception {
         return mvc.perform(get(ADDRESSES).cookie(session));
     }

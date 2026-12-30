@@ -1,0 +1,38 @@
+package com.notreve.store.member.seed;
+
+import com.notreve.store.member.Role;
+import com.notreve.store.member.domain.Member;
+import com.notreve.store.member.domain.MemberRepository;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+/** 로컬에서 바로 로그인해 볼 수 있는 예시 계정을 만든다. 비밀번호가 공개돼 있으므로 다른 환경에서는 만들지 않는다. */
+@Component
+@Profile("local")
+public class LocalMemberSeeder implements ApplicationRunner {
+
+    private static final String PASSWORD = "password1!";
+
+    private final MemberRepository members;
+    private final PasswordEncoder passwordEncoder;
+
+    LocalMemberSeeder(MemberRepository members, PasswordEncoder passwordEncoder) {
+        this.members = members;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        createIfAbsent("admin@notreve.local", "예시 관리자", Role.ADMIN);
+        createIfAbsent("fan@notreve.local", "예시 고객", Role.CUSTOMER);
+    }
+
+    private void createIfAbsent(String email, String name, Role role) {
+        if (members.findByEmail(email).isEmpty()) {
+            members.save(new Member(email, passwordEncoder.encode(PASSWORD), name, role));
+        }
+    }
+}
