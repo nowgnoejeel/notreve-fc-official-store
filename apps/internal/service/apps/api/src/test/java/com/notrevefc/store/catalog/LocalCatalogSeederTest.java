@@ -65,8 +65,8 @@ class LocalCatalogSeederTest {
             assertThat(count("select count(*) from player")).isEqualTo(11);
             assertThat(jdbc.queryForList("select name, price from badge order by id"))
                     .containsExactly(
-                            Map.of("name", "리그 배지", "price", 700),
-                            Map.of("name", "리그 + 인종차별 반대 배지", "price", 1200));
+                            Map.of("name", "Premier League Player", "price", 700),
+                            Map.of("name", "PL Player And No Room For Racism", "price", 1200));
         }
 
         @Test
