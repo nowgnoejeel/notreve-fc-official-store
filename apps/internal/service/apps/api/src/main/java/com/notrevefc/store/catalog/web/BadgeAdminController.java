@@ -10,7 +10,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,14 +32,14 @@ class BadgeAdminController {
     }
 
     @GetMapping
-    List<BadgeResponse> list(@ParameterObject @Valid SeasonQuery query) {
-        return badgeService.list(query.season()).stream().map(BadgeResponse::from).toList();
+    List<BadgeResponse> list() {
+        return badgeService.list().stream().map(BadgeResponse::from).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     BadgeResponse add(@Valid @RequestBody AddRequest request) {
-        return BadgeResponse.from(badgeService.add(request.season(), request.name(), request.price()));
+        return BadgeResponse.from(badgeService.add(request.name(), request.price()));
     }
 
     @PutMapping("/{id}")
@@ -55,10 +54,6 @@ class BadgeAdminController {
     }
 
     record AddRequest(
-            @NotNull(message = "시즌을 입력해 주세요.")
-            @Season
-            String season,
-
             @NotBlank(message = "이름을 입력해 주세요.")
             @Size(max = 50, message = "이름은 50자 이내로 입력해 주세요.")
             String name,
@@ -92,10 +87,10 @@ class BadgeAdminController {
         return value == null ? null : value.strip();
     }
 
-    record BadgeResponse(long id, String season, String name, int price) {
+    record BadgeResponse(long id, String name, int price) {
 
         private static BadgeResponse from(Badge badge) {
-            return new BadgeResponse(badge.getId(), badge.getSeason(), badge.getName(), badge.getPrice());
+            return new BadgeResponse(badge.getId(), badge.getName(), badge.getPrice());
         }
     }
 }

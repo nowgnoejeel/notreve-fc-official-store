@@ -42,11 +42,12 @@ public class LocalCatalogSeeder implements ApplicationRunner {
     private static final Color PURPLE = new Color(0x6B21A8);
     private static final Color CHARCOAL = new Color(0x27272A);
 
-    /** 가상 선수. 실제 선수의 이름이 아니다. */
+    /** 2026-27 시즌 에버튼 선수. */
     private static final Map<Integer, String> PLAYERS = Map.ofEntries(
-            Map.entry(1, "WHITLOCK"), Map.entry(2, "ASHBOURNE"), Map.entry(3, "FENWICK"), Map.entry(4, "MARLOWE"),
-            Map.entry(5, "THORNBURY"), Map.entry(6, "KESTREL"), Map.entry(7, "HOLLOWAY"), Map.entry(8, "PEMBERTON"),
-            Map.entry(9, "HARGRAVE"), Map.entry(10, "LOCK-RIDGE"), Map.entry(11, "O'MARROW"));
+            Map.entry(1, "PICKFORD"), Map.entry(2, "MAITLAND-NILES"), Map.entry(4, "BRANTHWAITE"),
+            Map.entry(5, "KEANE"), Map.entry(6, "TARKOWSKI"), Map.entry(8, "DEWSBURY-HALL"),
+            Map.entry(10, "GREALISH"), Map.entry(11, "BARRY"), Map.entry(15, "O'BRIEN"),
+            Map.entry(16, "MYKOLENKO"), Map.entry(22, "JOHNSON"));
 
     private final ProductRepository products;
     private final ProductAdminService productAdminService;
@@ -75,8 +76,8 @@ public class LocalCatalogSeeder implements ApplicationRunner {
         }
         PLAYERS.forEach((number, name) -> playerService.add(name, number));
         Set<Long> badgeIds = Set.of(
-                badgeService.add(SEASON, "리그 배지", 700).getId(),
-                badgeService.add(SEASON, "리그 + 인종차별 반대 배지", 1_200).getId());
+                badgeService.add("Premier League Player", 700).getId(),
+                badgeService.add("PL Player And No Room For Racism", 1_200).getId());
         // 대표 상품이 최신순 목록의 앞에 오도록 거꾸로 등록한다.
         samples().reversed().forEach(sample -> create(sample, badgeIds));
     }
