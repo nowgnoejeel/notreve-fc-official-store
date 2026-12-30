@@ -323,18 +323,18 @@ catalog/                                           공개 타입은 1-3에서 �
 **브랜치:** `feature/catalog-browse`
 
 **Files:**
-- Create: `catalog/application/ProductQueryService.java`, `catalog/web/ProductController.java`
-- Modify: `ProductRepository.java`, `SecurityConfig.java`
+- Create: `catalog/application/ProductQueryService.java`, `catalog/web/ProductController.java`, `catalog/domain/ProductSort.java`
+- Modify: `Product.java`, `ProductImage.java`, `ProductVariant.java`, `ProductRepository.java`, `ProductSpecifications.java`, `SecurityConfig.java`
 - Test: `catalog/ProductBrowseTest.java`
 
 **Interfaces:**
-- Consumes: `Inventory.levels`, `PlayerService.list`
+- Consumes: `Inventory.levels`, `PlayerRepository.findBySeasonOrderByNumber`
 - API (로그인 없이 허용):
   - `GET /api/products?category=&size=&kitType=&q=&sort=&page=&pageSize=` → `{items: [{id, name, price, salePrice, imageUrl, soldOut}], page, pageSize, totalCount}`
   - `GET /api/products/{id}` → `{id, name, description, price, salePrice, categories, season, kitType, images: [url], variants: [{id, size, soldOut}], marking, badges: [{id, name, price}]}`
   - `marking`은 이름·번호를 마킹할 수 없으면 `null`, 가능하면 `{price, players: [{id, name, number}]}`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -352,10 +352,10 @@ catalog/                                           공개 타입은 1-3에서 �
 | `잘못된_조건은_입력_오류다` | `category=NONE`, `sort=NAME`, `page=-1`, `pageSize=0`, 51자 `q` → 400 `INVALID_INPUT` |
 | `상품이_늘어도_쿼리_수가_같다` | 상품 2건과 20건의 목록 조회에서 Hibernate `Statistics`의 실행 문장 수가 같음 |
 
-- [ ] **Step 2:** `--tests '*ProductBrowseTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 조건은 `JpaSpecificationExecutor`로 있는 것만 더한다. 분류와 사이즈는 `exists` 하위 쿼리를 써서 중복 행을 만들지 않는다. `Product`에 `selling_price`를 읽기 전용으로 매핑해 가격순 정렬에 쓰고, 정렬은 항상 `id desc`로 끝낸다. 이미지와 사이즈는 조회한 상품 ID로 한 번씩 묶어 가져온다. `GET /api/products/**`를 허용한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 상품 목록과 상세 조회 추가` 후 병합
+- [x] **Step 2:** `--tests '*ProductBrowseTest'` → FAIL
+- [x] **Step 3: 구현한다.** 조건은 `JpaSpecificationExecutor`로 있는 것만 더한다. 분류와 사이즈는 `exists` 하위 쿼리를 써서 중복 행을 만들지 않는다. `Product`에 `selling_price`를 읽기 전용으로 매핑해 가격순 정렬에 쓰고, 정렬은 항상 ID로 끝낸다. 낮은 가격순은 ID도 오름차순으로 해서 `(status, selling_price)` 인덱스 순서를 그대로 쓴다. 이미지와 사이즈는 조회한 상품 ID로 한 번씩 묶어 가져온다. `GET /api/products/**`를 허용한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 상품 목록과 상세 조회 추가` 후 병합
 
 ### Task 7: 예시 상품
 

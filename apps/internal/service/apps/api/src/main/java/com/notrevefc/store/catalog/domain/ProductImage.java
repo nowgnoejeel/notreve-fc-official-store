@@ -39,6 +39,10 @@ public class ProductImage {
         return id;
     }
 
+    public Long getProductId() {
+        return product.getId();
+    }
+
     public String getFileName() {
         return fileName;
     }
