@@ -9,10 +9,11 @@ public final class StoreTables {
     private StoreTables() {
     }
 
-    /** 외래 키 순서에 맞춰 장바구니, 상품, 재고를 모두 비운다. */
+    /** 외래 키 순서에 맞춰 주문, 장바구니, 상품, 재고를 모두 비운다. */
     public static void clear(JdbcTemplate jdbc) {
-        for (String table : List.of("cart_item", "cart", "stock_change", "stock", "product_image", "product_badge",
-                "badge", "player", "product_variant", "product_category", "product")) {
+        for (String table : List.of("order_status_change", "order_item", "orders", "cart_item", "cart", "stock_change",
+                "stock", "product_image", "product_badge", "badge", "player", "product_variant", "product_category",
+                "product")) {
             jdbc.update("delete from " + table);
         }
     }

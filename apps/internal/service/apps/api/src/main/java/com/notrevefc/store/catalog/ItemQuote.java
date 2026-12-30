@@ -13,8 +13,13 @@ package com.notrevefc.store.catalog;
 public record ItemQuote(long productId, String productName, String imageUrl, String size, int price,
         Integer salePrice, int markingPrice, String badgeName, int badgePrice, boolean onSale) {
 
+    /** 마킹과 배지를 뺀 실제 판매가. */
+    public int sellingPrice() {
+        return salePrice == null ? price : salePrice;
+    }
+
     /** 마킹과 배지를 포함한 한 벌의 금액. */
     public int unitAmount() {
-        return (salePrice == null ? price : salePrice) + markingPrice + badgePrice;
+        return sellingPrice() + markingPrice + badgePrice;
     }
 }

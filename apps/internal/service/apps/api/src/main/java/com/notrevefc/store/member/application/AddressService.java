@@ -3,8 +3,8 @@ package com.notrevefc.store.member.application;
 import java.util.List;
 
 import com.notrevefc.store.common.BusinessException;
+import com.notrevefc.store.member.AddressDetails;
 import com.notrevefc.store.member.domain.Address;
-import com.notrevefc.store.member.domain.AddressDetails;
 import com.notrevefc.store.member.domain.AddressRepository;
 import com.notrevefc.store.member.domain.Member;
 import com.notrevefc.store.member.domain.MemberRepository;
@@ -32,6 +32,11 @@ public class AddressService {
         return addresses.findByMemberIdOrderById(memberId).stream()
                 .map(address -> MemberAddress.of(member, address))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AddressDetails get(long memberId, long addressId) {
+        return getAddress(memberId, addressId).getDetails();
     }
 
     @Transactional

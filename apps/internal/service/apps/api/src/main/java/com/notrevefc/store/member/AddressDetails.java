@@ -1,4 +1,4 @@
-package com.notrevefc.store.member.domain;
+package com.notrevefc.store.member;
 
 import jakarta.persistence.Embeddable;
 

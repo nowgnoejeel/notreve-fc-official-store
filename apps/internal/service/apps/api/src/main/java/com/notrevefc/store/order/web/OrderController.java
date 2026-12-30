@@ -1,0 +1,55 @@
+package com.notrevefc.store.order.web;
+
+import com.notrevefc.store.member.LoginMember;
+import com.notrevefc.store.order.application.OrderService;
+import com.notrevefc.store.order.application.OrderService.CreatedOrder;
+import com.notrevefc.store.order.application.OrderService.NewOrder;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/orders")
+class OrderController {
+
+    private final OrderService orderService;
+
+    OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    /** 새로 만들면 201, 같은 키로 만든 주문이 있으면 그 주문을 200으로 응답한다. */
+    @PostMapping
+    ResponseEntity<OrderResponse> create(@AuthenticationPrincipal LoginMember loginMember,
+            @RequestHeader(IdempotencyKey.HEADER) IdempotencyKey idempotencyKey,
+            @Valid @RequestBody OrderRequest request) {
+        CreatedOrder result = orderService.create(loginMember.id(), idempotencyKey.value(), request.toNewOrder());
+        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(OrderResponse.from(result.order()));
+    }
+
+    /**
+     * @param expectedTotal 고객이 화면에서 본 총액
+     * @param customisationAgreed 보내지 않으면 동의하지 않은 것으로 본다.
+     */
+    record OrderRequest(
+            @NotNull(message = "배송지를 선택해 주세요.")
+            Long addressId,
+
+            @NotNull(message = "화면에서 확인한 총액을 입력해 주세요.")
+            Integer expectedTotal,
+
+            Boolean customisationAgreed) {
+
+        private NewOrder toNewOrder() {
+            return new NewOrder(addressId, expectedTotal, Boolean.TRUE.equals(customisationAgreed));
+        }
+    }
+}

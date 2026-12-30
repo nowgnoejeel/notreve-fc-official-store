@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -24,7 +26,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ProblemDetail handleBusinessException(BusinessException exception) {
-        return problemDetail(exception.errorCode());
+        ProblemDetail body = problemDetail(exception.errorCode());
+        exception.properties().forEach(body::setProperty);
+        return body;
     }
 
     /** 형식이 깨져 해석할 수 없는 업로드. */
@@ -47,6 +51,23 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return handleExceptionInternal(exception, problemDetail(CommonErrorCode.INVALID_INPUT), headers, status,
+                request);
+    }
+
+    /** 필요한 헤더가 빠진 요청. */
+    @Override
+    protected ResponseEntity<Object> handleServletRequestBindingException(ServletRequestBindingException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return handleExceptionInternal(exception, problemDetail(CommonErrorCode.INVALID_INPUT), headers, status,
+                request);
+    }
+
+    /** 필요한 파라미터가 빠진 요청. */
+    @Override
+    protected ResponseEntity<Object> handleMissingServletRequestParameter(
+            MissingServletRequestParameterException exception, HttpHeaders headers, HttpStatusCode status,
+            WebRequest request) {
         return handleExceptionInternal(exception, problemDetail(CommonErrorCode.INVALID_INPUT), headers, status,
                 request);
     }

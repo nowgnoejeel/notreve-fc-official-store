@@ -2,10 +2,10 @@ package com.notrevefc.store.member.web;
 
 import java.util.List;
 
+import com.notrevefc.store.member.AddressDetails;
 import com.notrevefc.store.member.LoginMember;
 import com.notrevefc.store.member.application.AddressService;
 import com.notrevefc.store.member.application.AddressService.MemberAddress;
-import com.notrevefc.store.member.domain.AddressDetails;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
