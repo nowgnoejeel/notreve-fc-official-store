@@ -74,8 +74,8 @@ inventory/
 ├─ domain/       Stock, StockChange, StockChangeType, InventoryErrorCode, 리포지토리
 └─ web/          StockAdminController, NotZero
 catalog/                                           공개 타입은 1-3에서 필요한 만큼 정한다
-├─ application/  ProductAdminService, ProductImageService, PlayerService, BadgeService, ProductQueryService, CatalogErrorCode
-├─ domain/       Product, ProductDetails, ProductVariant, ProductImage, Player, Badge, enum, 리포지토리
+├─ application/  ProductAdminService, ProductImageService, PlayerService, BadgeService, ProductQueryService
+├─ domain/       CatalogErrorCode, ProductSpecifications, Product, ProductDetails, ProductVariant, ProductImage, Player, Badge, enum, 리포지토리
 ├─ image/        ImageStorage, ImageProperties, ImageWebConfig
 ├─ web/          ProductAdminController, PlayerAdminController, BadgeAdminController, ProductController
 └─ seed/         LocalCatalogSeeder
@@ -142,18 +142,22 @@ catalog/                                           공개 타입은 1-3에서 �
 **브랜치:** `feature/catalog-product`
 
 **Files:**
-- Create: `db/migration/V5__product.sql`, `catalog/domain/{Product,ProductDetails,ProductVariant,ProductRepository,Category,Size,KitType,ProductStatus}.java`, `catalog/application/{ProductAdminService,CatalogErrorCode}.java`, `catalog/web/ProductAdminController.java`
-- Test: `catalog/ProductAdminTest.java`
+- Create: `db/migration/V5__product.sql`, `catalog/domain/{Product,ProductDetails,ProductVariant,ProductRepository,ProductSpecifications,Category,Size,KitType,ProductStatus,CatalogErrorCode}.java`, `catalog/application/ProductAdminService.java`, `catalog/web/{ProductAdminController,Season}.java`
+- Modify: `IntegrationTest.java`, `StockTest.java`
+- Test: `catalog/ProductAdminTest.java`, 테스트 도우미 `TestLogin.java`, `Concurrently.java`
 
 **Interfaces:**
 - Consumes: `Inventory.open`, `Inventory.levels`
 - Produces:
   - `record ProductDetails(String name, String description, int price, Integer salePrice, Set<Category> categories, String season, KitType kitType, Integer markingPrice)`
   - `ProductAdminService`: `long create(ProductDetails details, Set<Size> sizes)`, `void change(long productId, ProductDetails details)`, `void addSize(long productId, Size size)`, `void changeStatus(long productId, ProductStatus status)`
+  - `ProductSpecifications.hasStatus(ProductStatus)`, `nameContains(String)`: 목록 조건. Task 6에서도 쓴다.
+  - `@Season`: 시즌 형식 검사
+  - 테스트용 `TestLogin.loginOnly(Role)`, `Concurrently.send(int, Request)`
   - `ProductRepository.findByIdForUpdate(long id)`: 상품을 바꾸는 모든 요청이 상품 행을 먼저 잠근다.
 - API (모두 `/api/admin/products`):
   - `POST` `ProductDetails 항목 + sizes(1개 이상)` → 201, 상세 응답
-  - `PUT /{id}` `ProductDetails 항목` → 200, 상세 응답
+  - `PUT /{id}` `ProductDetails 항목` → 200, 상세 응답. `sizes`를 보내면 400
   - `POST /{id}/variants` `{size}` → 201, 상세 응답
   - `PUT /{id}/status` `{status}` → 200, 상세 응답
   - `GET /{id}` → 상세 응답 `{id, status, ...ProductDetails 항목, variants: [{id, size, onHand, reserved, available}], createdAt}`
@@ -165,7 +169,7 @@ catalog/                                           공개 타입은 1-3에서 �
 - `product_category`: 기본 키 `(product_id, category)`, 인덱스 `(category, product_id)`
 - `product_variant`: `id`, `product_id`, `size varchar(20)`, 고유 `(product_id, size)`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -183,12 +187,13 @@ catalog/                                           공개 타입은 1-3에서 �
 | `잘못된_입력은_항목별로_알려준다` | 빈 이름, 101자 이름, 2001자 설명, 가격 0과 1000001, 빈 분류, 빈 사이즈, `markingPrice` 0과 10001 → 400 |
 | `관리자_목록은_모든_상태를_보여주고_상태로_거른다` | 필터 없음 3건, `status=DRAFT` 1건 |
 | `잘못된_목록_조건은_입력_오류다` | `status=NONE`, `page=-1`, `pageSize=61` → 400 `INVALID_INPUT`, `errors[].message`에 영문 변환 오류가 없음 |
+| `긴_검색어는_거절한다` | 51자 `q` → 400 |
 | `없는_상품은_404다`, `고객은_상품을_관리할_수_없다` | 404 `PRODUCT_NOT_FOUND`, 403 `ACCESS_DENIED` |
 
-- [ ] **Step 2:** `--tests '*ProductAdminTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 분류와 사이즈는 `Product`의 컬렉션이다. 등록과 사이즈 추가는 옵션 저장 직후 같은 트랜잭션에서 `Inventory.open`을 호출한다. 할인가, 유니폼, 마킹 규칙은 `Product`에서 검사한다. `selling_price`는 읽기 전용으로 매핑한다. 목록 조건은 `@Valid` record로 받고, 페이지 조건은 `PageQuery`를 함께 받는다. `q`는 이름 부분 일치이며 `%`, `_`, `\`를 이스케이프한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 상품 등록과 판매 상태 추가` 후 병합
+- [x] **Step 2:** `--tests '*ProductAdminTest'` → FAIL
+- [x] **Step 3: 구현한다.** 분류와 사이즈는 `Product`의 컬렉션이다. 등록과 사이즈 추가는 옵션 저장 직후 같은 트랜잭션에서 `Inventory.open`을 호출한다. 할인가, 유니폼, 마킹 규칙은 `Product`에서 검사한다. 목록 조건은 `@Valid` record로 받고, 페이지 조건은 `PageQuery`를 함께 받는다. `q`는 이름 부분 일치이며 `%`, `_`, `\`를 이스케이프한다.
+- [x] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 상품 등록과 판매 상태 추가` 후 병합
 
 ### Task 3: 시즌별 선수 명단
 
@@ -343,7 +348,7 @@ catalog/                                           공개 타입은 1-3에서 �
 | `상품이_늘어도_쿼리_수가_같다` | 상품 2건과 20건의 목록 조회에서 Hibernate `Statistics`의 실행 문장 수가 같음 |
 
 - [ ] **Step 2:** `--tests '*ProductBrowseTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 조건은 `JpaSpecificationExecutor`로 있는 것만 더한다. 분류와 사이즈는 `exists` 하위 쿼리를 써서 중복 행을 만들지 않는다. 정렬은 항상 `id desc`로 끝낸다. 이미지와 사이즈는 조회한 상품 ID로 한 번씩 묶어 가져온다. `GET /api/products/**`를 허용한다.
+- [ ] **Step 3: 구현한다.** 조건은 `JpaSpecificationExecutor`로 있는 것만 더한다. 분류와 사이즈는 `exists` 하위 쿼리를 써서 중복 행을 만들지 않는다. `Product`에 `selling_price`를 읽기 전용으로 매핑해 가격순 정렬에 쓰고, 정렬은 항상 `id desc`로 끝낸다. 이미지와 사이즈는 조회한 상품 ID로 한 번씩 묶어 가져온다. `GET /api/products/**`를 허용한다.
 - [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
 - [ ] **Step 5: 커밋** `feat(catalog): 상품 목록과 상세 조회 추가` 후 병합
 

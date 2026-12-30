@@ -1,0 +1,108 @@
+package com.notrevefc.store.catalog.application;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.notrevefc.store.catalog.domain.CatalogErrorCode;
+import com.notrevefc.store.catalog.domain.Product;
+import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductRepository;
+import com.notrevefc.store.catalog.domain.ProductSpecifications;
+import com.notrevefc.store.catalog.domain.ProductStatus;
+import com.notrevefc.store.catalog.domain.ProductVariant;
+import com.notrevefc.store.catalog.domain.Size;
+import com.notrevefc.store.common.BusinessException;
+import com.notrevefc.store.common.PageQuery;
+import com.notrevefc.store.inventory.Inventory;
+import com.notrevefc.store.inventory.StockLevel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 상품을 바꿀 때는 상품 행을 먼저 잠가 사이즈와 상태가 동시 요청에도 맞게 한다. */
+@Service
+public class ProductAdminService {
+
+    private final ProductRepository products;
+    private final Inventory inventory;
+
+    ProductAdminService(ProductRepository products, Inventory inventory) {
+        this.products = products;
+        this.inventory = inventory;
+    }
+
+    @Transactional
+    public long create(ProductDetails details, Set<Size> sizes) {
+        Product product = products.save(new Product(details, sizes));
+        inventory.open(product.getVariants().stream().map(ProductVariant::getId).toList());
+        return product.getId();
+    }
+
+    @Transactional
+    public void change(long productId, ProductDetails details) {
+        lockProduct(productId).change(details);
+    }
+
+    @Transactional
+    public void addSize(long productId, Size size) {
+        ProductVariant variant = lockProduct(productId).addSize(size);
+        products.flush();
+        inventory.open(List.of(variant.getId()));
+    }
+
+    @Transactional
+    public void changeStatus(long productId, ProductStatus status) {
+        lockProduct(productId).changeStatus(status);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminProduct get(long productId) {
+        Product product = products.findById(productId).orElseThrow(ProductAdminService::productNotFound);
+        List<ProductVariant> variants = product.getVariants();
+        Map<Long, StockLevel> levels = inventory.levels(variants.stream().map(ProductVariant::getId).toList());
+        return new AdminProduct(product.getId(), product.getStatus(), product.details(),
+                variants.stream()
+                        .map(variant -> new AdminVariant(variant.getId(), variant.getSize(),
+                                levels.get(variant.getId())))
+                        .toList(),
+                product.getCreatedAt());
+    }
+
+    /**
+     * 최신순으로 반환한다.
+     *
+     * @param status 거르지 않으면 {@code null}
+     * @param keyword 검색하지 않으면 {@code null}
+     */
+    @Transactional(readOnly = true)
+    public Page<Product> list(ProductStatus status, String keyword, PageQuery page) {
+        List<Specification<Product>> conditions = new ArrayList<>();
+        if (status != null) {
+            conditions.add(ProductSpecifications.hasStatus(status));
+        }
+        if (keyword != null) {
+            conditions.add(ProductSpecifications.nameContains(keyword));
+        }
+        return products.findAll(Specification.allOf(conditions), page.toPageable(Sort.by("id").descending()));
+    }
+
+    private Product lockProduct(long productId) {
+        return products.findByIdForUpdate(productId).orElseThrow(ProductAdminService::productNotFound);
+    }
+
+    private static BusinessException productNotFound() {
+        return new BusinessException(CatalogErrorCode.PRODUCT_NOT_FOUND);
+    }
+
+    public record AdminProduct(long id, ProductStatus status, ProductDetails details, List<AdminVariant> variants,
+            Instant createdAt) {
+    }
+
+    public record AdminVariant(long id, Size size, StockLevel stock) {
+    }
+}

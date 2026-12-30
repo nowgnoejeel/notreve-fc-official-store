@@ -14,6 +14,6 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import(MySqlTestConfiguration.class)
+@Import({MySqlTestConfiguration.class, TestLogin.class})
 public @interface IntegrationTest {
 }
