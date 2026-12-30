@@ -242,7 +242,7 @@ member/security/SecurityConfig*
 - `record PaymentUnresolved(long orderId)`: 30분이 지나 결과를 모름. 주문은 `EXPIRED`, 사유 `결제 결과 확인 시간 초과`
 - `void PaymentCheckJob.run()`. 설정 `store.payments.check-cron`(기본 `*/10 * * * * *`, 테스트 `-`), `store.payments.notification-secret`(기본값 없음. 없으면 앱이 시작되지 않는다), `spring.task.scheduling.pool.size=4`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -250,19 +250,20 @@ member/security/SecurityConfig*
 | `알림으로_주문을_확정한다` | 확인 중 + 승인 알림 → `PAID`. 거절 알림 → `PAYMENT_FAILED` |
 | `같은_알림이_여러_번_와도_한_번만_처리한다` | 동시 10건 → 모두 204, `SALE` 이력 1건 |
 | `알림이_응답보다_먼저_와도_한_번만_처리한다` | 대역이 반환하기 전에 알림 처리 → 고객 응답 `PAID`, `SALE` 이력 1건 |
+| `결과가_아닌_알림은_무시한다`, `해석할_수_없는_알림은_400이다` | `PROCESSING` → 204, 확인 중 그대로. 서명은 맞지만 깨진 본문 → 400 |
 | `모르는_결제의_알림은_404다` | 404 `PAYMENT_NOT_FOUND` |
 | `응답이_유실돼도_조회해서_확정한다` | `Unknown` 뒤 조회 작업 → `PAID` |
 | `정한_간격으로_조회한다` | 요청 9초 뒤 0번, 10초 뒤 1번. 1분까지 10초, 이후 1분 간격 |
 | `기록이_없으면_1분_뒤부터_실패로_본다` | 50초의 `NotFound` → 확인 중, 60초 → `PAYMENT_FAILED`, 사유 `결제 기록 없음`, 선점 해제 |
-| `30분이_지나면_만료시킨다` | 29분 59초 → 선점 유지. 30분 → 결제 `UNKNOWN`, 주문 `EXPIRED`, 선점 해제 |
+| `요청하고_30분이_지나면_만료시킨다` | 29분 59초 → 선점 유지. 30분 → 결제 `UNKNOWN`, 주문 `EXPIRED`, 선점 해제 |
 | `주문_반영이_실패하면_결제도_되돌리고_다시_확정한다` | 선점 수량을 0으로 망가뜨림 → 결제 `REQUESTED`, 고친 뒤 조회 작업 → `PAID` |
 | `한_건이_실패해도_나머지를_확정한다` | 망가진 주문 1건 + 정상 1건 → 정상 주문은 `PAID` |
 | `만료와_승인이_겹쳐도_재고가_맞는다` | 30분이 지난 결제에 만료 작업과 거절 알림을 동시에, 20회 → 서버 오류 없음, 선점은 한 번만 풀림 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.payment.*'` → FAIL
-- [ ] **Step 3: 구현한다.** 작업은 먼저 30분이 지난 결제를 DB만으로 끝내고, 그다음 `next_check_at`이 지난 결제를 오래된 순으로 100건까지 조회한다. 결제마다 트랜잭션을 나눈다. 조회는 여러 서버가 겹쳐 실행해도 안전하다. 시간 테스트는 `requested_at`과 `next_check_at`을 옮겨 확인한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(payment): 결제 알림과 결과 조회 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.payment.*'` → FAIL
+- [x] **Step 3: 구현한다.** 작업은 먼저 30분이 지난 결제를 DB만으로 끝내고, 그다음 `next_check_at`이 지난 결제를 오래된 순으로 100건까지 조회한다. 결제마다 트랜잭션을 나눈다. 조회는 여러 서버가 겹쳐 실행해도 안전하다. 결제사가 느리거나 반영에 실패해도 다른 결제가 밀리지 않도록, 다음 조회 시각은 조회하기 전에 저장한다. 시간 테스트는 `requested_at`과 `next_check_at`을 옮겨 확인한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(payment): 결제 알림과 결과 조회 추가` 후 병합
 
 ### Task 5: 자동 환불과 늦은 승인
 

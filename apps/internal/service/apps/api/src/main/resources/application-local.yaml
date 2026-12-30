@@ -21,3 +21,6 @@ springdoc:
 store:
   images:
     directory: ./.local/images
+  payments:
+    # 가짜 결제 서버의 fakepay.notification-secret과 같아야 한다.
+    notification-secret: local-notification-secret

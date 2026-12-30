@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 다른 모듈이 쓰는 결제 기능. 결과는 {@link PaymentApproved}와 {@link PaymentRejected} 이벤트로 알린다. */
+/** 다른 모듈이 쓰는 결제 기능. 결과는 {@link PaymentApproved}, {@link PaymentRejected}, {@link PaymentUnresolved} 이벤트로 알린다. */
 @Service
 public class Payments {
 

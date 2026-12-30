@@ -7,6 +7,7 @@ import com.notrevefc.store.order.domain.OrderRepository;
 import com.notrevefc.store.order.domain.OrderStatus;
 import com.notrevefc.store.payment.PaymentApproved;
 import com.notrevefc.store.payment.PaymentRejected;
+import com.notrevefc.store.payment.PaymentUnresolved;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -43,8 +44,18 @@ class PaymentResultListener {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(PaymentRejected event) {
-        Order order = orders.findByIdForUpdate(event.orderId()).orElseThrow();
-        order.changeStatus(OrderStatus.PAYMENT_FAILED, event.reason(), null);
-        inventory.release(order.getId(), order.quantities(), event.reason());
+        release(event.orderId(), OrderStatus.PAYMENT_FAILED, event.reason());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(PaymentUnresolved event) {
+        release(event.orderId(), OrderStatus.EXPIRED, "결제 결과 확인 시간 초과");
+    }
+
+    private void release(long orderId, OrderStatus next, String reason) {
+        Order order = orders.findByIdForUpdate(orderId).orElseThrow();
+        order.changeStatus(next, reason, null);
+        inventory.release(order.getId(), order.quantities(), reason);
     }
 }

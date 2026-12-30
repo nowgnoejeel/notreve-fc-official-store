@@ -16,10 +16,14 @@ import org.springframework.context.annotation.Import;
         properties = {
                 // 동시에 실행한 테스트끼리 파일이 섞이지 않게 한다.
                 "store.images.directory=build/test-images/${random.uuid}",
-                // 만료 작업은 테스트에서 직접 실행한다.
-                "store.orders.expiration-cron=-"
+                // 주기적으로 실행하는 작업은 테스트에서 직접 실행한다.
+                "store.orders.expiration-cron=-",
+                "store.payments.check-cron=-",
+                "store.payments.notification-secret=" + IntegrationTest.NOTIFICATION_SECRET
         })
 @AutoConfigureMockMvc
 @Import({MySqlTestConfiguration.class, TestLogin.class, TestCatalog.class, TestPaymentGateway.class})
 public @interface IntegrationTest {
+
+    String NOTIFICATION_SECRET = "test-notification-secret";
 }
