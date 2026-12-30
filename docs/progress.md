@@ -4,13 +4,13 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료
+- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 ① 진행 중(Task 1 완료)
 - 브랜치: `develop`
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. 1-4 ①(가짜 결제 서버, 결제, 환불, 결과 조회)을 Task 1부터 구현한다. 계획: `docs/superpowers/plans/2026-12-30-phase1-4a-payment.md` (승인됨, 직접 구현)
+1. 1-4 ①(가짜 결제 서버, 결제, 환불, 결과 조회)을 Task 2부터 이어서 구현한다. 계획: `docs/superpowers/plans/2026-12-30-phase1-4a-payment.md` (승인됨, 직접 구현)
 2. 1-4 ②(주문 취소, 배송 상태, 이메일)의 구현 계획을 쓰고 승인받는다.
 
 ## 로컬 실행
@@ -20,6 +20,13 @@ docker compose -f infra/docker/compose.yaml up -d --wait
 cd apps/internal/service
 ./gradlew build
 ./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'
+```
+
+가짜 결제 서버는 따로 실행한다. 스토어와는 Task 3에서 연결한다.
+
+```bash
+cd apps/external/payment-gateway
+./gradlew bootRun
 ```
 
 - 상품 목록: http://localhost:8080/api/products (처음 실행하면 예시 상품이 만들어진다)
