@@ -1,15 +1,20 @@
 package com.notrevefc.store.order.web;
 
+import com.notrevefc.store.common.PageQuery;
+import com.notrevefc.store.common.PageResponse;
 import com.notrevefc.store.member.LoginMember;
+import com.notrevefc.store.order.application.OrderQueryService;
 import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.CreatedOrder;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,10 +28,13 @@ class OrderController {
 
     private final OrderService orderService;
     private final OrderReleaseService orderReleaseService;
+    private final OrderQueryService orderQueryService;
 
-    OrderController(OrderService orderService, OrderReleaseService orderReleaseService) {
+    OrderController(OrderService orderService, OrderReleaseService orderReleaseService,
+            OrderQueryService orderQueryService) {
         this.orderService = orderService;
         this.orderReleaseService = orderReleaseService;
+        this.orderQueryService = orderQueryService;
     }
 
     /** 새로 만들면 201, 같은 키로 만든 주문이 있으면 그 주문을 200으로 응답한다. */
@@ -37,6 +45,17 @@ class OrderController {
         CreatedOrder result = orderService.create(loginMember.id(), idempotencyKey.value(), request.toNewOrder());
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(OrderResponse.from(result.order()));
+    }
+
+    @GetMapping
+    PageResponse<OrderSummaryResponse> list(@AuthenticationPrincipal LoginMember loginMember,
+            @ParameterObject @Valid PageQuery page) {
+        return PageResponse.of(orderQueryService.list(loginMember.id(), page), OrderSummaryResponse::from);
+    }
+
+    @GetMapping("/{orderNumber}")
+    OrderResponse get(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber) {
+        return OrderResponse.from(orderQueryService.get(loginMember.id(), orderNumber));
     }
 
     /** 결제하기 전에만 취소할 수 있다. */
