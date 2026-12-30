@@ -1,0 +1,24 @@
+name: notreve-fc-official-store
+
+services:
+  mysql:
+    image: mysql:9.7
+    # 로컬에서만 쓰는 접속 정보다. 외부에 열리지 않도록 127.0.0.1에만 연결한다.
+    environment:
+      MYSQL_DATABASE: store
+      MYSQL_USER: store
+      MYSQL_PASSWORD: store
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 초기화 중인 임시 서버는 TCP를 열지 않으므로 TCP로 확인한다.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ustore -pstore --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  mysql-data:

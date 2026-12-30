@@ -1,0 +1,6 @@
+# infra/docker/compose.yaml의 MySQL에 연결한다. 로컬에서만 쓰는 값이다.
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/store
+    username: store
+    password: store

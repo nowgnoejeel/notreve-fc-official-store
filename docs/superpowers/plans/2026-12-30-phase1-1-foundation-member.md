@@ -79,12 +79,13 @@ infra/docker/compose.yaml
 **Interfaces:**
 - Produces: `@IntegrationTest` 애너테이션(`@SpringBootTest` + `@AutoConfigureMockMvc` + MySQL 컨테이너 `@ServiceConnection`), 플러그인 ID `notreve.java-conventions`, 프로젝트 `:platform`, `:apps:api`
 
-- [ ] **Step 1: Gradle 래퍼를 만든다.** Gradle이 설치돼 있지 않으므로 9.9.4 배포본을 임시 폴더에 받고, 공식 SHA-256과 비교한 뒤 `gradle wrapper --gradle-version 9.9.4`를 실행한다. `distributionSha256Sum`도 설정한다.
-- [ ] **Step 2: 빌드 파일을 작성한다.**
+- [x] **Step 1: Gradle 래퍼를 만든다.** Gradle이 설치돼 있지 않으므로 9.9.4 배포본을 임시 폴더에 받고, 공식 SHA-256과 비교한 뒤 `gradle wrapper --gradle-version 9.9.4`를 실행한다. `distributionSha256Sum`도 설정한다.
+- [x] **Step 2: 빌드 파일을 작성한다.**
   - `platform`: `java-platform`. `spring-boot-dependencies:4.2.1`과 `spring-modulith-bom:2.2.0`을 가져오고 `springdoc-openapi-starter-webmvc-ui:3.3.1`을 제약으로 둔다.
   - `notreve.java-conventions`: Java 25 toolchain, UTF-8, JUnit Platform, `:platform` 적용
+  - Spring Boot 플러그인은 `apps/api`에서 버전을 명시해 적용한다. `build-logic`의 의존성으로 넣으면 플러그인 ID로 찾지 못한다.
   - `apps/api`: starter `webmvc`, `data-jpa`, `validation`, `flyway`, `actuator`, `flyway-mysql`, `mysql-connector-j`, 테스트용 `testcontainers-mysql`, `spring-boot-testcontainers`
-- [ ] **Step 3: 실패하는 테스트를 작성한다.**
+- [x] **Step 3: 실패하는 테스트를 작성한다.**
 
 ```java
 @IntegrationTest
@@ -97,12 +98,12 @@ class StoreApplicationTest {
 }
 ```
 
-- [ ] **Step 4:** `./gradlew :apps:api:test` → `StoreApplication`이 없어 FAIL
-- [ ] **Step 5: 앱과 설정을 작성한다.** Global Constraints의 JPA 설정과 `hibernate.jdbc.time_zone: UTC`를 넣고, actuator는 `health`만 노출한다.
-- [ ] **Step 6:** `./gradlew build` → `BUILD SUCCESSFUL`
-- [ ] **Step 7: 로컬 DB를 작성한다.** `compose.yaml`에 `mysql:9.7`, DB `store`, `127.0.0.1:3306`, 이름 있는 볼륨, healthcheck. 접속 정보는 로컬 전용 값이며 `application-local.yaml`과 맞춘다.
-- [ ] **Step 8:** `docker compose -f infra/docker/compose.yaml up -d --wait` 후 `./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'` → `curl localhost:8080/actuator/health`가 `UP`
-- [ ] **Step 9: 커밋** `build: Spring Boot 멀티 프로젝트 구성`
+- [x] **Step 4:** `./gradlew :apps:api:test` → `StoreApplication`이 없어 FAIL
+- [x] **Step 5: 앱과 설정을 작성한다.** Global Constraints의 JPA 설정과 `hibernate.jdbc.time_zone: UTC`를 넣고, actuator는 `health`만 노출한다.
+- [x] **Step 6:** `./gradlew build` → `BUILD SUCCESSFUL`
+- [x] **Step 7: 로컬 DB를 작성한다.** `compose.yaml`에 `mysql:9.7`, 프로젝트 이름 `notreve-fc-official-store`, DB `store`, `127.0.0.1:3306`, 이름 있는 볼륨, healthcheck. 접속 정보는 로컬 전용 값이며 `application-local.yaml`과 맞춘다.
+- [x] **Step 8:** `docker compose -f infra/docker/compose.yaml up -d --wait` 후 `./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'` → `curl localhost:8080/actuator/health`가 `UP`
+- [x] **Step 9: 커밋** `build: Spring Boot 멀티 프로젝트 구성`
 
 ### Task 2: 모듈 경계 검사와 CI
 

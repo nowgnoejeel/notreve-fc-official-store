@@ -1,0 +1,16 @@
+plugins {
+    id 'java-platform'
+}
+
+javaPlatform {
+    allowDependencies()
+}
+
+dependencies {
+    api platform('org.springframework.boot:spring-boot-dependencies:4.2.1')
+    api platform('org.springframework.modulith:spring-modulith-bom:2.2.0')
+
+    constraints {
+        api 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
+    }
+}

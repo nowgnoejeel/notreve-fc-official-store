@@ -4,13 +4,23 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1 Task 1 시작 전 (코드 없음)
-- 브랜치: `develop`
+- 로드맵: **1단계 판매 핵심**, 1-1 Task 1 완료, Task 2 시작 전
+- 브랜치: `feature/project-setup` (Task 2까지 마치고 `develop`에 병합)
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. 1-1 구현 계획의 Task 1부터 구현한다: `docs/superpowers/plans/2026-12-30-phase1-1-foundation-member.md`
+1. 1-1 구현 계획의 Task 2를 구현한다: `docs/superpowers/plans/2026-12-30-phase1-1-foundation-member.md`
+   - `superpowers:executing-plans`와 `superpowers:test-driven-development` 스킬을 쓰고, `CLAUDE.md` 규칙과 다르면 `CLAUDE.md`를 따른다.
+
+## 로컬 실행
+
+```bash
+docker compose -f infra/docker/compose.yaml up -d --wait
+cd apps/internal/service
+./gradlew build
+./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'
+```
 
 ## 승인 대기
 
