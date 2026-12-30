@@ -1,0 +1,15 @@
+pluginManagement {
+    includeBuild 'build-logic'
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'notreve-store'
+
+include 'platform'
+include 'apps:api'
