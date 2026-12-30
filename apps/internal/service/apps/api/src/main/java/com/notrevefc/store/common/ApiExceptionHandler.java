@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -27,7 +28,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         List<InvalidField> errors = exception.getFieldErrors().stream()
-                .map(error -> new InvalidField(error.getField(), error.getDefaultMessage()))
+                .map(error -> new InvalidField(error.getField(), message(error)))
                 .toList();
         ProblemDetail body = problemDetail(CommonErrorCode.INVALID_INPUT);
         body.setProperty("errors", errors);
@@ -47,6 +48,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         return handleExceptionInternal(exception, problemDetail(CommonErrorCode.INVALID_INPUT), headers, status,
                 request);
+    }
+
+    /** 값을 변환하지 못한 오류의 기본 메시지에는 내부 타입 이름이 있어 보여주지 않는다. */
+    private static String message(FieldError error) {
+        return error.isBindingFailure() ? CommonErrorCode.INVALID_INPUT.message() : error.getDefaultMessage();
     }
 
     private static ProblemDetail problemDetail(ErrorCode errorCode) {

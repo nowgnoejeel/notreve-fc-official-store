@@ -43,7 +43,7 @@
 | 재고 조정 | 최종 수량이 아닌 증감량으로 입력한다. 그사이 팔린 수량을 덮어쓰지 않는다 |
 | 모듈 간 FK | 만들지 않는다. 옵션과 재고 행은 같은 트랜잭션에서 만들고 삭제하지 않는다 |
 | 이미지 | JPEG, PNG. 5MB, 가로세로 각 4,000px, 상품당 8장까지. `/images/{파일 이름}`으로 공개 |
-| 목록 | `page`는 0부터, `pageSize`는 1~60(기본 24). 정렬 `LATEST`(기본), `PRICE_ASC`, `PRICE_DESC`. 가격순은 할인가가 있으면 할인가로 비교한다 |
+| 목록 | `page`는 0~100,000, `pageSize`는 1~60(기본 24). 정렬 `LATEST`(기본), `PRICE_ASC`, `PRICE_DESC`. 가격순은 할인가가 있으면 할인가로 비교한다 |
 | 동시 수정 | 두 관리자가 같은 상품을 고치면 나중에 저장한 내용이 남는다 |
 
 ## Global Constraints
@@ -70,9 +70,9 @@
 ```
 inventory/
 ├─ Inventory.java, StockLevel.java                 다른 모듈에 공개
-├─ application/  StockService, InventoryErrorCode
-├─ domain/       Stock, StockChange, StockChangeType, 리포지토리
-└─ web/          StockAdminController
+├─ application/  StockService
+├─ domain/       Stock, StockChange, StockChangeType, InventoryErrorCode, 리포지토리
+└─ web/          StockAdminController, NotZero
 catalog/                                           공개 타입은 1-3에서 필요한 만큼 정한다
 ├─ application/  ProductAdminService, ProductImageService, PlayerService, BadgeService, ProductQueryService, CatalogErrorCode
 ├─ domain/       Product, ProductDetails, ProductVariant, ProductImage, Player, Badge, enum, 리포지토리
@@ -90,11 +90,13 @@ catalog/                                           공개 타입은 1-3에서 �
 **브랜치:** `feature/inventory`
 
 **Files:**
-- Create: `db/migration/V4__inventory.sql`, 위 구조의 `inventory/*`
+- Create: `db/migration/V4__inventory.sql`, 위 구조의 `inventory/*`, `common/{PageQuery,PageResponse}.java`
+- Modify: `common/ApiExceptionHandler.java`
 - Test: `inventory/StockTest.java`
 
 **Interfaces:**
 - Consumes: `LoginMember`, `BusinessException`, `ErrorCode`
+- Produces (`common`): 모든 목록 API가 쓰는 `record PageQuery(Integer page, Integer pageSize)`(`Pageable toPageable(Sort)`)와 `record PageResponse<T>`(`of(Page<E>, Function<E, T>)`)
 - Produces (`inventory` 최상위 패키지):
   - `record StockLevel(int onHand, int reserved) { int available(); }`
   - `class Inventory`
@@ -113,7 +115,7 @@ catalog/                                           공개 타입은 1-3에서 �
 
 선점 이력에 필요한 칸은 1-3에서 추가한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -125,13 +127,15 @@ catalog/                                           공개 타입은 1-3에서 �
 | `잘못된_수량과_빈_사유는_거절한다` | 입고 0, -1, 10001, 조정 0, 공백 사유, 201자 사유 → 400, `errors[].field` |
 | `없는_옵션은_404다` | 입고, 조정, 이력 모두 `STOCK_NOT_FOUND` |
 | `이력은_최신순으로_나눠_조회한다` | 3건을 `pageSize=2`로 조회 → 2건, 1건, `totalCount=3` |
+| `잘못된_페이지_조건은_입력_오류다` | `page` -1, 100001, `abc`, `pageSize` 0, 61 → 400, 메시지에 영문 변환 오류가 없음 |
+| `이미_있는_재고_행은_덮어쓰지_않는다` | 같은 ID로 `open` → 예외, 재고는 그대로 |
 | `고객은_재고를_바꿀_수_없다` | 403 `ACCESS_DENIED` |
 | `트랜잭션_없이_재고_행을_만들_수_없다` | `Inventory.open` → `IllegalTransactionStateException` |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*StockTest'` → FAIL
-- [ ] **Step 3: 구현한다.** `StockRepository.findByIdForUpdate`는 `MemberRepository`와 같은 방식의 `PESSIMISTIC_WRITE`다. 수량 규칙은 `Stock.receive(int)`, `Stock.adjust(int)`에 둔다. 재고 변경과 이력 저장은 한 트랜잭션이다. `Inventory`는 `StockService`에 위임한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(inventory): 재고 입고와 조정 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*StockTest'` → FAIL
+- [x] **Step 3: 구현한다.** `StockRepository.findByIdForUpdate`는 `MemberRepository`와 같은 방식의 `PESSIMISTIC_WRITE`다. 수량 규칙은 `Stock.receive(int)`, `Stock.adjust(int)`에 둔다. 재고 변경과 이력 저장은 한 트랜잭션이다. `Inventory`는 `StockService`에 위임한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(inventory): 재고 입고와 조정 추가` 후 병합
 
 ### Task 2: 상품 등록과 판매 상태
 
@@ -139,7 +143,6 @@ catalog/                                           공개 타입은 1-3에서 �
 
 **Files:**
 - Create: `db/migration/V5__product.sql`, `catalog/domain/{Product,ProductDetails,ProductVariant,ProductRepository,Category,Size,KitType,ProductStatus}.java`, `catalog/application/{ProductAdminService,CatalogErrorCode}.java`, `catalog/web/ProductAdminController.java`
-- Modify: `common/ApiExceptionHandler.java`
 - Test: `catalog/ProductAdminTest.java`
 
 **Interfaces:**
@@ -183,7 +186,7 @@ catalog/                                           공개 타입은 1-3에서 �
 | `없는_상품은_404다`, `고객은_상품을_관리할_수_없다` | 404 `PRODUCT_NOT_FOUND`, 403 `ACCESS_DENIED` |
 
 - [ ] **Step 2:** `--tests '*ProductAdminTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 분류와 사이즈는 `Product`의 컬렉션이다. 등록과 사이즈 추가는 옵션 저장 직후 같은 트랜잭션에서 `Inventory.open`을 호출한다. 할인가, 유니폼, 마킹 규칙은 `Product`에서 검사한다. `selling_price`는 읽기 전용으로 매핑한다. 목록 조건은 `@Valid @ModelAttribute` record로 받고, `ApiExceptionHandler`는 `FieldError.isBindingFailure()`이면 `입력한 내용을 확인해 주세요.`를 메시지로 쓴다. `q`는 이름 부분 일치이며 `%`, `_`, `\`를 이스케이프한다.
+- [ ] **Step 3: 구현한다.** 분류와 사이즈는 `Product`의 컬렉션이다. 등록과 사이즈 추가는 옵션 저장 직후 같은 트랜잭션에서 `Inventory.open`을 호출한다. 할인가, 유니폼, 마킹 규칙은 `Product`에서 검사한다. `selling_price`는 읽기 전용으로 매핑한다. 목록 조건은 `@Valid` record로 받고, 페이지 조건은 `PageQuery`를 함께 받는다. `q`는 이름 부분 일치이며 `%`, `_`, `\`를 이스케이프한다.
 - [ ] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
 - [ ] **Step 5: 커밋** `feat(catalog): 상품 등록과 판매 상태 추가` 후 병합
 
