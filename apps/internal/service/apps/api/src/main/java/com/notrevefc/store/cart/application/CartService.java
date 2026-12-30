@@ -13,7 +13,9 @@ import com.notrevefc.store.catalog.ItemSelection;
 import com.notrevefc.store.catalog.MarkingChoice;
 import com.notrevefc.store.common.BusinessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** 장바구니를 바꿀 때는 다른 조회보다 먼저 장바구니를 잠가, 동시 요청에도 최신 항목을 보고 한도를 지킨다. */
 @Service
@@ -23,10 +25,12 @@ public class CartService {
 
     private final CartItemRepository items;
     private final Catalog catalog;
+    private final TransactionTemplate transaction;
 
-    CartService(CartItemRepository items, Catalog catalog) {
+    CartService(CartItemRepository items, Catalog catalog, TransactionTemplate transaction) {
         this.items = items;
         this.catalog = catalog;
+        this.transaction = transaction;
     }
 
     @Transactional(readOnly = true)
@@ -38,11 +42,18 @@ public class CartService {
                 .toList());
     }
 
-    /** 같은 구성이 이미 있으면 수량을 더한다. */
-    @Transactional
+    /** 같은 구성이 이미 있으면 수량을 더한다. 장바구니를 먼저 만들어 커밋해야 하므로 트랜잭션 안에서 호출할 수 없다. */
+    @Transactional(propagation = Propagation.NEVER)
     public CartView add(long memberId, long variantId, MarkingChoice marking, Long badgeId, int quantity) {
-        items.lockCart(memberId);
-        ItemSelection selection = catalog.select(variantId, marking, badgeId);
+        items.createCart(memberId);
+        return transaction.execute(status -> {
+            items.lockCart(memberId);
+            addItem(memberId, catalog.select(variantId, marking, badgeId), quantity);
+            return get(memberId);
+        });
+    }
+
+    private void addItem(long memberId, ItemSelection selection, int quantity) {
         List<CartItem> current = items.findByMemberIdOrderById(memberId);
         current.stream()
                 .filter(item -> item.getSelection().equals(selection))
@@ -53,7 +64,6 @@ public class CartService {
                     }
                     items.save(new CartItem(memberId, selection, quantity));
                 });
-        return get(memberId);
     }
 
     @Transactional
