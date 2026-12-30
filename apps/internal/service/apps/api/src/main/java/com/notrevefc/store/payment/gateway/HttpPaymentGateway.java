@@ -46,14 +46,7 @@ class HttpPaymentGateway implements PaymentGateway {
     }
 
     private static GatewayResult toResult(PaymentResponse response) {
-        if (response == null || response.status() == null) {
-            return new GatewayResult.Unknown();
-        }
-        return switch (response.status()) {
-            case "APPROVED" -> response.amount() == null
-                    ? new GatewayResult.Unknown() : new GatewayResult.Approved(response.amount());
-            case "DECLINED" -> new GatewayResult.Declined();
-            default -> new GatewayResult.Unknown();
-        };
+        return response == null
+                ? new GatewayResult.Unknown() : GatewayResult.of(response.status(), response.amount());
     }
 }

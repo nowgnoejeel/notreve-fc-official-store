@@ -14,7 +14,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -29,11 +28,14 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
 
+    private static final String PAYMENT_NOTIFICATIONS = "/api/payments/notifications";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) throws Exception {
         return http
-                .csrf(CsrfConfigurer::spa)
+                // 결제 알림은 브라우저가 보내지 않고, 컨트롤러가 서명으로 확인한다.
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PAYMENT_NOTIFICATIONS))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
                 // 로그인 후 돌아갈 화면은 프론트엔드가 정한다. 켜 두면 로그인하지 않은 요청마다 세션이 생긴다.
                 .requestCache(RequestCacheConfigurer::disable)
@@ -49,7 +51,8 @@ class SecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         // 서버 오류가 권한 오류로 바뀌어 보이지 않게 한다.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/members", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/members", "/api/auth/login", PAYMENT_NOTIFICATIONS)
+                        .permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/images/**").permitAll()
                         // local이 아니면 springdoc이 꺼져 있어 404로 응답한다.

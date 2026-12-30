@@ -24,6 +24,11 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
+  task:
+    scheduling:
+      pool:
+        # 기본값인 1개면 느린 결제사 조회가 주문 만료를 막는다.
+        size: 4
   session:
     timeout: 2h
     jdbc:
@@ -57,3 +62,7 @@ store:
   orders:
     # 1분마다 결제 시간이 지난 주문을 만료시킨다.
     expiration-cron: "0 * * * * *"
+  payments:
+    # 10초마다 결과를 받지 못한 결제를 조회한다. 결제마다 다음 조회 시각은 따로 정한다.
+    check-cron: "*/10 * * * * *"
+    # 알림 서명을 확인하는 notification-secret은 환경마다 따로 정한다. 없으면 앱이 시작되지 않는다.
