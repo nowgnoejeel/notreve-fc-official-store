@@ -1,5 +1,6 @@
 package com.notrevefc.store.catalog.web;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -7,13 +8,16 @@ import java.util.Set;
 import com.notrevefc.store.catalog.application.ProductAdminService;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminProduct;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
+import com.notrevefc.store.catalog.application.ProductImageService;
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.Category;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductImage;
 import com.notrevefc.store.catalog.domain.ProductStatus;
 import com.notrevefc.store.catalog.domain.Size;
+import com.notrevefc.store.catalog.image.ImageStorage;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import jakarta.validation.Valid;
@@ -26,24 +30,30 @@ import jakarta.validation.constraints.Null;
 import jakarta.validation.groups.Default;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/admin/products")
 class ProductAdminController {
 
     private final ProductAdminService productAdminService;
+    private final ProductImageService productImageService;
 
-    ProductAdminController(ProductAdminService productAdminService) {
+    ProductAdminController(ProductAdminService productAdminService, ProductImageService productImageService) {
         this.productAdminService = productAdminService;
+        this.productImageService = productImageService;
     }
 
     @PostMapping
@@ -89,6 +99,24 @@ class ProductAdminController {
     AdminProductResponse changeBadges(@PathVariable long id, @Valid @RequestBody BadgesRequest request) {
         productAdminService.changeBadges(id, request.badgeIds());
         return response(id);
+    }
+
+    @PostMapping(path = "/{id}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    ImageResponse addImage(@PathVariable long id, @RequestParam MultipartFile file) throws IOException {
+        return ImageResponse.from(productImageService.add(id, file.getBytes()));
+    }
+
+    @DeleteMapping("/{id}/images/{imageId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteImage(@PathVariable long id, @PathVariable long imageId) {
+        productImageService.delete(id, imageId);
+    }
+
+    @PutMapping("/{id}/images/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void changeImageOrder(@PathVariable long id, @Valid @RequestBody ImageOrderRequest request) {
+        productImageService.changeOrder(id, request.imageIds());
     }
 
     private AdminProductResponse response(long id) {
@@ -157,6 +185,11 @@ class ProductAdminController {
             Set<@NotNull(message = "배지를 확인해 주세요.") Long> badgeIds) {
     }
 
+    record ImageOrderRequest(
+            @NotNull(message = "이미지 순서를 입력해 주세요.")
+            List<@NotNull(message = "이미지를 확인해 주세요.") Long> imageIds) {
+    }
+
     record ProductFilter(
             ProductStatus status,
 
@@ -174,7 +207,8 @@ class ProductAdminController {
 
     record AdminProductResponse(long id, ProductStatus status, String name, String description, int price,
             Integer salePrice, List<Category> categories, String season, KitType kitType, Integer markingPrice,
-            List<VariantResponse> variants, List<ProductBadgeResponse> badges, Instant createdAt) {
+            List<VariantResponse> variants, List<ImageResponse> images, List<ProductBadgeResponse> badges,
+            Instant createdAt) {
 
         private static AdminProductResponse from(AdminProduct product) {
             ProductDetails details = product.details();
@@ -182,6 +216,7 @@ class ProductAdminController {
                     details.price(), details.salePrice(), details.categories().stream().sorted().toList(),
                     details.season(), details.kitType(), details.markingPrice(),
                     product.variants().stream().map(VariantResponse::from).toList(),
+                    product.images().stream().map(ImageResponse::from).toList(),
                     product.badges().stream().map(ProductBadgeResponse::from).toList(), product.createdAt());
         }
     }
@@ -191,6 +226,13 @@ class ProductAdminController {
         private static VariantResponse from(AdminVariant variant) {
             return new VariantResponse(variant.id(), variant.size(), variant.stock().onHand(),
                     variant.stock().reserved(), variant.stock().available());
+        }
+    }
+
+    record ImageResponse(long id, String url) {
+
+        private static ImageResponse from(ProductImage image) {
+            return new ImageResponse(image.getId(), ImageStorage.urlOf(image.getFileName()));
         }
     }
 

@@ -278,22 +278,23 @@ catalog/                                           공개 타입은 1-3에서 �
 
 **Files:**
 - Create: `db/migration/V8__product_image.sql`, `catalog/domain/ProductImage.java`, `catalog/image/{ImageStorage,ImageProperties,ImageWebConfig}.java`, `catalog/application/ProductImageService.java`
-- Modify: `Product.java`, `ProductAdminController.java`, `CatalogErrorCode.java`, `ApiExceptionHandler.java`, `CommonErrorCode.java`, `SecurityConfig.java`, `application.yaml`, `application-local.yaml`, `.gitignore`, `IntegrationTest.java`, `ProductAdminTest.java`
+- Modify: `Product.java`, `ProductAdminController.java`, `CatalogErrorCode.java`, `ApiExceptionHandler.java`, `CommonErrorCode.java`, `SecurityConfig.java`, `application.yaml`, `application-local.yaml`, `.gitignore`, `IntegrationTest.java`, `ProductAdminTest.java`, `CatalogTables.java`, `ProductAdminService.java`
 - Test: `catalog/ProductImageTest.java`
 
 **Interfaces:**
 - Produces:
-  - `ImageStorage`: `String store(byte[] content)`(파일 이름 반환), `void delete(String fileName)`
-  - `ProductImageService.add(long productId, byte[] content)`
+  - `ImageStorage`: `String store(byte[] content)`(파일 이름 반환), `void delete(String fileName)`, `static String urlOf(String fileName)`
+  - `ProductImage ProductImageService.add(long productId, byte[] content)`
+  - 테스트용 `CatalogTables.addImage(JdbcTemplate, long productId)`: 판매할 수 있도록 이미지 행만 넣는다.
   - 관리자 상세 응답에 `images: [{id, url}]` 추가. `url`은 `/images/{파일 이름}`
-- 설정: `store.images.directory`(필수). `local`은 `./.local/images`, 테스트는 `build/test-images`
+- 설정: `store.images.directory`(필수). `local`은 `./.local/images`, 테스트는 `build/test-images/{무작위 이름}`
 - API (모두 `/api/admin/products/{id}/images`): `POST` multipart `file` 201 `{id, url}`, `DELETE /{imageId}` 204, `PUT /order` `{imageIds}` 204
 - 공개 API: `GET /images/{파일 이름}`
 - 오류: `IMAGE_INVALID` 400, `IMAGE_ORDER_INVALID` 400, `IMAGE_NOT_FOUND` 404, `IMAGE_LIMIT_EXCEEDED` 409, `IMAGE_REQUIRED` 409, 공통 `FILE_TOO_LARGE` 413
 
 **테이블 `product_image`:** `id`, `product_id`, `file_name varchar(50)` 고유, `sort_order int`, 인덱스 `(product_id, sort_order)`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -308,14 +309,14 @@ catalog/                                           공개 타입은 1-3에서 �
 | `판매_중인_상품의_마지막_이미지는_지울_수_없다` | 409 `IMAGE_REQUIRED` |
 | `저장_폴더_밖의_파일은_볼_수_없다` | `/images/..%2F` 형태의 요청 → 200이 아님 |
 
-- [ ] **Step 2:** `--tests '*ProductImageTest'` → FAIL
-- [ ] **Step 3: 구현한다.**
+- [x] **Step 2:** `--tests '*ProductImageTest'` → FAIL
+- [x] **Step 3: 구현한다.**
   - 형식과 크기는 `ImageIO`의 `ImageReader`로 머리 부분만 읽어 확인한다. 파일 이름은 `UUID` + 확인한 형식의 확장자다. 사용자가 보낸 이름은 쓰지 않는다.
-  - 추가: 파일을 먼저 저장하고 짧은 트랜잭션에서 DB에 기록한다. 기록에 실패하면 파일을 지운다. 삭제: DB 커밋 뒤 파일을 지운다. 그사이 서버가 멈추면 쓰지 않는 파일이 남을 수 있지만, 없는 파일을 가리키는 상품은 생기지 않는다.
-  - `spring.servlet.multipart.max-file-size=5MB`, `max-request-size=6MB`. 용량 초과와 `file`이 빠진 요청도 `code`가 있는 오류로 바꾼다.
+  - 추가: 파일을 먼저 저장하고 같은 트랜잭션에서 DB에 기록한다. 롤백되면 파일을 지운다. 삭제: DB 커밋 뒤 파일을 지운다. 그사이 서버가 멈추면 쓰지 않는 파일이 남을 수 있지만, 없는 파일을 가리키는 상품은 생기지 않는다.
+  - `spring.servlet.multipart.max-file-size=5MB`, `max-request-size=6MB`. 용량을 넘긴 요청도 오류 응답을 받을 수 있도록 `server.tomcat.max-swallow-size=20MB`로 늘린다. 용량 초과와 `file`이 빠진 요청도 `code`가 있는 오류로 바꾼다.
   - `GET /images/**`를 허용한다. Task 2의 상태 테스트는 이미지를 넣은 뒤 판매하도록 고친다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 상품 이미지 관리 추가` 후 병합
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 상품 이미지 관리 추가` 후 병합
 
 ### Task 6: 고객용 상품 목록, 검색, 상세
 

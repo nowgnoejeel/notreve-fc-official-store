@@ -7,6 +7,10 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   session:
     timeout: 2h
     jdbc:
@@ -14,6 +18,9 @@ spring:
       initialize-schema: never
 
 server:
+  tomcat:
+    # 용량을 넘긴 파일도 이만큼은 끝까지 읽어야 연결을 끊지 않고 오류를 알려줄 수 있다.
+    max-swallow-size: 20MB
   servlet:
     session:
       cookie:

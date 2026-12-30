@@ -11,6 +11,7 @@ import com.notrevefc.store.catalog.domain.BadgeRepository;
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
 import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductImage;
 import com.notrevefc.store.catalog.domain.ProductRepository;
 import com.notrevefc.store.catalog.domain.ProductSpecifications;
 import com.notrevefc.store.catalog.domain.ProductStatus;
@@ -85,7 +86,7 @@ public class ProductAdminService {
                         .map(variant -> new AdminVariant(variant.getId(), variant.getSize(),
                                 levels.get(variant.getId())))
                         .toList(),
-                product.getBadges(), product.getCreatedAt());
+                product.getImages(), product.getBadges(), product.getCreatedAt());
     }
 
     /**
@@ -115,7 +116,7 @@ public class ProductAdminService {
     }
 
     public record AdminProduct(long id, ProductStatus status, ProductDetails details, List<AdminVariant> variants,
-            List<Badge> badges, Instant createdAt) {
+            List<ProductImage> images, List<Badge> badges, Instant createdAt) {
     }
 
     public record AdminVariant(long id, Size size, StockLevel stock) {

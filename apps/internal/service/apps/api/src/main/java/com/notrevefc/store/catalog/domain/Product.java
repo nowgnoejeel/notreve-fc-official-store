@@ -30,6 +30,8 @@ import org.hibernate.type.SqlTypes;
 @Entity
 public class Product {
 
+    private static final int MAX_IMAGES = 8;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -63,6 +65,9 @@ public class Product {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.PERSIST)
     private List<ProductVariant> variants = new ArrayList<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.PERSIST, orphanRemoval = true)
+    private List<ProductImage> images = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(name = "product_badge", joinColumns = @JoinColumn(name = "product_id"),
@@ -129,9 +134,45 @@ public class Product {
         badges.addAll(newBadges);
     }
 
+    /** 새 이미지는 맨 뒤에 놓는다. */
+    public ProductImage addImage(String fileName) {
+        if (images.size() >= MAX_IMAGES) {
+            throw new BusinessException(CatalogErrorCode.IMAGE_LIMIT_EXCEEDED);
+        }
+        int sortOrder = images.stream().mapToInt(ProductImage::getSortOrder).max().orElse(-1) + 1;
+        ProductImage image = new ProductImage(this, fileName, sortOrder);
+        images.add(image);
+        return image;
+    }
+
+    /** @return 지운 이미지의 파일 이름 */
+    public String removeImage(long imageId) {
+        ProductImage image = images.stream()
+                .filter(candidate -> candidate.getId() == imageId)
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(CatalogErrorCode.IMAGE_NOT_FOUND));
+        if (status == ProductStatus.ON_SALE && images.size() == 1) {
+            throw new BusinessException(CatalogErrorCode.IMAGE_REQUIRED);
+        }
+        images.remove(image);
+        return image.getFileName();
+    }
+
+    /** @param imageIds 상품의 모든 이미지 ID를 한 번씩 담은 새 순서 */
+    public void changeImageOrder(List<Long> imageIds) {
+        List<Long> currentIds = images.stream().map(ProductImage::getId).sorted().toList();
+        if (!imageIds.stream().sorted().toList().equals(currentIds)) {
+            throw new BusinessException(CatalogErrorCode.IMAGE_ORDER_INVALID);
+        }
+        images.forEach(image -> image.moveTo(imageIds.indexOf(image.getId())));
+    }
+
     public void changeStatus(ProductStatus next) {
         if (!status.canChangeTo(next)) {
             throw new BusinessException(CatalogErrorCode.PRODUCT_STATUS_NOT_CHANGEABLE);
+        }
+        if (next == ProductStatus.ON_SALE && images.isEmpty()) {
+            throw new BusinessException(CatalogErrorCode.IMAGE_REQUIRED);
         }
         this.status = next;
     }
@@ -144,6 +185,11 @@ public class Product {
     /** {@link Size}를 선언한 순서로 반환한다. */
     public List<ProductVariant> getVariants() {
         return variants.stream().sorted(Comparator.comparing(ProductVariant::getSize)).toList();
+    }
+
+    /** 관리자가 정한 순서로 반환한다. */
+    public List<ProductImage> getImages() {
+        return images.stream().sorted(Comparator.comparing(ProductImage::getSortOrder)).toList();
     }
 
     /** 등록한 순서로 반환한다. */

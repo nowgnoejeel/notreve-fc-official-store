@@ -12,7 +12,9 @@ import org.springframework.context.annotation.Import;
 /** 실제 MySQL 컨테이너를 띄우는 통합 테스트. 쿠키 같은 서버 설정도 적용되도록 내장 서버를 함께 띄운다. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        // 동시에 실행한 테스트끼리 파일이 섞이지 않게 한다.
+        properties = "store.images.directory=build/test-images/${random.uuid}")
 @AutoConfigureMockMvc
 @Import({MySqlTestConfiguration.class, TestLogin.class})
 public @interface IntegrationTest {

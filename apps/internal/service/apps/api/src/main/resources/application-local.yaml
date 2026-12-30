@@ -13,3 +13,7 @@ springdoc:
     # 문서 화면에서 보내는 요청에도 CSRF 토큰을 넣는다.
     csrf:
       enabled: true
+
+store:
+  images:
+    directory: ./.local/images
