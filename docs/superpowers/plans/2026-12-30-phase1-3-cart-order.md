@@ -85,26 +85,32 @@ order/
 
 ---
 
-### Task 1: 선수 번호를 동시에 맞바꿀 때의 교착
+### Task 1: 선수의 시즌 제거와 동시 변경의 교착
 
 **브랜치:** `feature/player-number-swap`
 
 **Files:**
-- Modify: `catalog/application/PlayerService.java`, `catalog/domain/PlayerRepository.java`, `docs/backlog.md`
-- Test: `catalog/PlayerAdminTest.java`
+- Create: `db/migration/V9__player_without_season.sql`, `db/migration/V10__player_roster.sql`
+- Modify: `Player.java`, `PlayerRepository.java`, `PlayerService.java`, `ProductQueryService.java`, `CatalogErrorCode.java`, `LocalCatalogSeeder.java`, `PlayerAdminController.java`, `docs/backlog.md`
+- Test: `PlayerAdminTest.java`, `ProductBrowseTest.java`, `LocalCatalogSeederTest.java`
 
-- [ ] **Step 1: 테스트를 작성한다.** `두_선수의_번호를_동시에_맞바꿔도_서버_오류가_나지_않는다`: 7번과 9번 선수에게 동시에 9번과 7번을 요청하는 것을 30회 반복한다. 응답은 매번 둘 다 409 `PLAYER_NUMBER_DUPLICATED`이고 번호는 그대로다.
-- [ ] **Step 2:** `--tests '*PlayerAdminTest'`를 실행해 교착이 재현되는지 확인한다.
-- [ ] **Step 3: 결과에 따라 처리한다.** 실패하면(교착으로 500) 수정할 때 그 시즌의 선수를 모두 `(season, number)` 순서로 먼저 잠근다. 시즌은 엔티티 대신 값만 조회한다. 통과하면 코드는 고치지 않고 테스트만 남긴다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공. 백로그 항목을 지운다.
-- [ ] **Step 5: 커밋** 고쳤으면 `fix(catalog): 선수 번호를 동시에 맞바꿀 때 생기는 교착 해결`, 아니면 `test(catalog): 선수 번호 동시 변경 테스트 추가` 후 병합
+**결정 (2026-12-30 변경 승인):**
+- 선수에서 시즌을 없애고 지금 마킹할 수 있는 선수만 관리한다. 번호는 전체 명단에서 겹치지 않는다. 기존 데이터는 가장 최근 시즌의 선수만 남긴다.
+- 명단 전체를 잠그는 행(`player_roster`)을 하나 두고, 선수 등록·수정·삭제가 모두 그 행을 먼저 잠근다. 처음 계획한 "선수 행을 모두 잠그기"는 등록을 막지 못해, 수정과 등록·삭제가 겹칠 때의 교착이 오히려 늘었다.
+- API: `GET /api/admin/players`, `POST` `{name, number}`. 응답 항목은 `{id, name, number}`
+
+- [x] **Step 1:** 번호 맞바꾸기를 반복해 교착을 재현한다. 30회로는 나타나지 않고 5,000회 반복에서 매번 나타났다.
+- [x] **Step 2:** 선수 테스트에서 시즌을 빼고 실패를 확인한 뒤 시즌을 없앤다.
+- [x] **Step 3: 실패하는 테스트를 작성한다.** `선수_변경은_차례로_처리한다`: 명단을 잠가 둔 동안 수정, 등록, 삭제가 모두 기다리고, 풀면 200, 201, 204로 끝난다. 드물게 생기는 교착을 반복으로 찾는 대신 잠금을 확인한다.
+- [x] **Step 4:** 명단 잠금을 구현한다. `--tests '*PlayerAdminTest'` → PASS, `./gradlew build` → 성공. 백로그 항목을 지운다.
+- [x] **Step 5: 커밋** `refactor(catalog): 선수의 시즌 구분 제거`, `fix(catalog): 선수 변경이 겹칠 때 생기는 교착 해결` 후 병합
 
 ### Task 2: 장바구니와 마킹 선택
 
 **브랜치:** `feature/cart`
 
 **Files:**
-- Create: `db/migration/V9__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
+- Create: `db/migration/V11__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
 - Modify: `CatalogErrorCode.java`, `ProductRepository.java`, `docs/backlog.md`
 - Test: `cart/CartTest.java`. `catalog/CatalogTables`를 테스트 최상위 패키지의 공개 클래스 `StoreTables`로 옮기고 장바구니 테이블을 더한다. 판매 중인 상품을 만드는 도우미 `TestCatalog`를 추가한다.
 
@@ -123,7 +129,7 @@ order/
   - `POST /api/cart/items` `{variantId, quantity, marking: {playerId} 또는 {name, number}, badgeId}` → 201, 장바구니
   - `PUT /api/cart/items/{id}` `{quantity}` → 200, 장바구니
   - `DELETE /api/cart/items/{id}` → 204
-- 오류: `VARIANT_NOT_FOUND` 404(판매 중이 아닌 상품 포함), `MARKING_NOT_AVAILABLE` 400, `BADGE_NOT_AVAILABLE` 400, `PLAYER_NOT_FOUND` 404(다른 시즌 포함), `CART_ITEM_NOT_FOUND` 404, `CART_ITEM_LIMIT_EXCEEDED` 409, `CART_QUANTITY_EXCEEDED` 409
+- 오류: `VARIANT_NOT_FOUND` 404(판매 중이 아닌 상품 포함), `MARKING_NOT_AVAILABLE` 400, `BADGE_NOT_AVAILABLE` 400, `PLAYER_NOT_FOUND` 404, `CART_ITEM_NOT_FOUND` 404, `CART_ITEM_LIMIT_EXCEEDED` 409, `CART_QUANTITY_EXCEEDED` 409
 
 **테이블**
 - `cart`: 기본 키 `member_id`. 회원별로 잠그기 위한 행이다.
@@ -137,7 +143,7 @@ order/
 | `이름과_번호를_직접_입력해_담는다` | `O'NEIL`, 12자, 1, 99 가능. 소문자, 한글, 13자, 하이픈으로 시작, 0, 100 → 400 `INVALID_INPUT` |
 | `마킹은_선수와_직접_입력_중_하나만_고른다` | 선수와 이름을 함께, 이름만, 번호만, 빈 객체 → 400 `INVALID_INPUT` |
 | `배지만_붙일_수_있다` | `marking=null`, 배지 1개 → 201 |
-| `붙일_수_없는_마킹과_배지는_거절한다` | 마킹 불가 상품 → `MARKING_NOT_AVAILABLE`, 다른 시즌 선수 → `PLAYER_NOT_FOUND`, 연결되지 않은 배지 → `BADGE_NOT_AVAILABLE` |
+| `붙일_수_없는_마킹과_배지는_거절한다` | 마킹 불가 상품 → `MARKING_NOT_AVAILABLE`, 없는 선수 → `PLAYER_NOT_FOUND`, 연결되지 않은 배지 → `BADGE_NOT_AVAILABLE` |
 | `판매_중이_아닌_상품은_담을_수_없다` | 준비 중, 판매 중지, 없는 ID → 404 `VARIANT_NOT_FOUND` |
 | `같은_항목은_수량을_더하고_다르면_나눈다` | 같은 구성 2번 → 1항목. 마킹, 번호, 배지 중 하나라도 다르면 별도 항목 |
 | `한도를_넘으면_거절한다` | 6 + 5 → 409 `CART_QUANTITY_EXCEEDED`이고 수량은 6. 21번째 항목 → 409 `CART_ITEM_LIMIT_EXCEEDED`. 수량 0, 11 → 400 |
@@ -159,7 +165,7 @@ order/
 **브랜치:** `feature/inventory-reservation`
 
 **Files:**
-- Create: `db/migration/V10__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
+- Create: `db/migration/V12__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
 - Modify: `Inventory.java`, `StockService.java`, `Stock.java`, `StockChange.java`, `StockChangeType.java`, `StockRepository.java`, `StockAdminController.java`
 - Test: `inventory/StockReservationTest.java`
 
@@ -194,7 +200,7 @@ order/
 **브랜치:** `feature/order-create`
 
 **Files:**
-- Create: `db/migration/V11__orders.sql`, `member/AddressBook.java`, `order/`의 `CheckoutService`, `OrderService`, `domain/*`, `CheckoutController`, `OrderController`, `IdempotencyKey`, `OrderResponse`
+- Create: `db/migration/V13__orders.sql`, `member/AddressBook.java`, `order/`의 `CheckoutService`, `OrderService`, `domain/*`, `CheckoutController`, `OrderController`, `IdempotencyKey`, `OrderResponse`
 - Modify: `AddressDetails.java`(이동), `AddressService.java`, `BusinessException.java`, `ApiExceptionHandler.java`, `Concurrently.java`(요청마다 번호를 받는 형태 추가), `StoreTables.java`
 - Test: `order/ShippingRegionTest.java`(단위), `order/OrderCreateTest.java`
 

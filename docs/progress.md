@@ -4,13 +4,14 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 구현 계획 승인됨, 구현 시작 전
-- 브랜치: `develop`
+- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 진행 중(Task 1 완료)
+- 브랜치: `develop`. `feature/player-number-swap`이 남아 있으면 Task 1의 커밋이나 병합을 승인받는 중이다.
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. `docs/superpowers/plans/2026-12-30-phase1-3-cart-order.md`의 Task 1부터 직접 구현한다(`superpowers:executing-plans`).
+1. `feature/badge-without-season`에서 배지의 `season`을 없앤다(승인됨). 유니폼에만 연결, 연결된 배지 삭제 금지, 배지가 연결된 상품을 유니폼 분류에서 빼기 금지는 유지한다.
+2. `docs/superpowers/plans/2026-12-30-phase1-3-cart-order.md`의 Task 2부터 직접 구현한다(`superpowers:executing-plans`).
 
 ## 로컬 실행
 

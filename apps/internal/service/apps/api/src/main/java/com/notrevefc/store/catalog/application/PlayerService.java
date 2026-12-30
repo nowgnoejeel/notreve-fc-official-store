@@ -11,7 +11,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 번호가 겹치는지는 동시 요청에도 맞도록 DB의 고유 제약으로 판단한다. */
+/**
+ * 번호가 겹치는지는 동시 요청에도 맞도록 DB의 고유 제약으로 판단한다.
+ * 선수를 바꾸는 작업은 서로 교착되지 않도록 모두 명단을 먼저 잠근다.
+ */
 @Service
 public class PlayerService {
 
@@ -31,6 +34,7 @@ public class PlayerService {
 
     @Transactional
     public Player add(String name, int number) {
+        players.lockRoster();
         return save(new Player(name, number));
     }
 
@@ -58,6 +62,7 @@ public class PlayerService {
     }
 
     private Player lockPlayer(long playerId) {
+        players.lockRoster();
         return players.findByIdForUpdate(playerId)
                 .orElseThrow(() -> new BusinessException(CatalogErrorCode.PLAYER_NOT_FOUND));
     }

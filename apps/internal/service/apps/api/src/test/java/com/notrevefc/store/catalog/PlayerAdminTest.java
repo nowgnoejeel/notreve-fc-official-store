@@ -2,6 +2,7 @@ package com.notrevefc.store.catalog;
 
 import static com.notrevefc.store.CsrfCookie.csrfCookie;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -13,6 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
@@ -30,6 +35,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class PlayerAdminTest {
@@ -44,6 +50,9 @@ class PlayerAdminTest {
 
     @Autowired
     TestLogin testLogin;
+
+    @Autowired
+    TransactionTemplate transaction;
 
     private Session session;
 
@@ -83,6 +92,35 @@ class PlayerAdminTest {
 
         assertThat(Collections.frequency(statuses, 201)).isEqualTo(1);
         assertThat(Collections.frequency(statuses, 409)).isEqualTo(4);
+    }
+
+    /** 차례로 처리하지 않으면 두 선수의 번호를 동시에 맞바꿀 때 드물게 교착이 생긴다. */
+    @Test
+    void 선수_변경은_차례로_처리한다() throws Exception {
+        long harper = addedId("HARPER", 7);
+        long stone = addedId("STONE", 9);
+
+        try (var executor = Executors.newFixedThreadPool(3)) {
+            List<Future<ResultActions>> requests = transaction.execute(status -> {
+                jdbc.queryForObject("select id from player_roster for update", Integer.class);
+                List<Future<ResultActions>> waiting = List.of(
+                        executor.submit(() -> change(harper, "HARPER", 8)),
+                        executor.submit(() -> add("REED", 10)),
+                        executor.submit(() -> remove(stone)));
+                for (Future<ResultActions> request : waiting) {
+                    assertThatThrownBy(() -> request.get(500, TimeUnit.MILLISECONDS))
+                            .isInstanceOf(TimeoutException.class);
+                }
+                return waiting;
+            });
+
+            requests.get(0).get().andExpect(status().isOk());
+            requests.get(1).get().andExpect(status().isCreated());
+            requests.get(2).get().andExpect(status().isNoContent());
+        }
+
+        list().andExpect(jsonPath("$[*].name").value(contains("HARPER", "REED")))
+                .andExpect(jsonPath("$[*].number").value(contains(8, 10)));
     }
 
     @ParameterizedTest
