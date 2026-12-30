@@ -341,7 +341,9 @@ class ProductAdminTest {
 
     private long createdId(Map<String, Object> product) throws Exception {
         String body = create(product).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        return JsonPath.<Number>read(body, "$.id").longValue();
+        long id = JsonPath.<Number>read(body, "$.id").longValue();
+        CatalogTables.addImage(jdbc, id);
+        return id;
     }
 
     private ResultActions change(long id, Map<String, Object> product) throws Exception {

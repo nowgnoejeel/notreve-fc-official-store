@@ -24,3 +24,6 @@ node_modules/
 # OS
 .DS_Store
 Thumbs.db
+
+# 로컬에서 올린 상품 이미지
+.local/
