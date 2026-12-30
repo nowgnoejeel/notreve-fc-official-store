@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.notrevefc.store.IntegrationTest;
+import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.catalog.application.ProductQueryService;
 import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
@@ -49,7 +50,7 @@ class LocalCatalogSeederTest {
 
         @BeforeEach
         void 상품을_비우고_예시_상품을_만든다() {
-            CatalogTables.clear(jdbc);
+            StoreTables.clear(jdbc);
             seeder.run(new DefaultApplicationArguments());
         }
 

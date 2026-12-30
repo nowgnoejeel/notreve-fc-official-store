@@ -21,6 +21,10 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     @Query("select v from ProductVariant v where v.product.id in :productIds")
     List<ProductVariant> findVariants(Collection<Long> productIds);
 
+    /** 상품과 연결된 배지까지 함께 가져온다. */
+    @Query("select v from ProductVariant v join fetch v.product p left join fetch p.badges where v.id in :variantIds")
+    List<ProductVariant> findVariantsWithProduct(Collection<Long> variantIds);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id = :id")
     Optional<Product> findByIdForUpdate(long id);

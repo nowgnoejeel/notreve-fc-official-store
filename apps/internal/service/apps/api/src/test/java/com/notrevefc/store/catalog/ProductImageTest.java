@@ -33,6 +33,7 @@ import javax.imageio.ImageIO;
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
+import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.TestLogin;
 import com.notrevefc.store.TestLogin.Session;
 import com.notrevefc.store.catalog.image.ImageProperties;
@@ -77,7 +78,7 @@ class ProductImageTest {
 
     @BeforeEach
     void 이미지를_비우고_상품을_등록한다() throws Exception {
-        CatalogTables.clear(jdbc);
+        StoreTables.clear(jdbc);
         for (Path file : files()) {
             Files.delete(file);
         }

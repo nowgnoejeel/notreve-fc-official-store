@@ -17,6 +17,8 @@ import java.util.Set;
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.CsrfCookie;
 import com.notrevefc.store.IntegrationTest;
+import com.notrevefc.store.StoreTables;
+import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.catalog.application.BadgeService;
 import com.notrevefc.store.catalog.application.PlayerService;
 import com.notrevefc.store.catalog.application.ProductAdminService;
@@ -53,6 +55,9 @@ class ProductBrowseTest {
     JdbcTemplate jdbc;
 
     @Autowired
+    TestCatalog testCatalog;
+
+    @Autowired
     ProductAdminService productAdminService;
 
     @Autowired
@@ -69,7 +74,7 @@ class ProductBrowseTest {
 
     @BeforeEach
     void 상품을_비운다() {
-        CatalogTables.clear(jdbc);
+        StoreTables.clear(jdbc);
     }
 
     @Test
@@ -293,16 +298,11 @@ class ProductBrowseTest {
     }
 
     private long onSale(ProductDetails details, Size... sizes) {
-        long id = productAdminService.create(details, Set.of(sizes));
-        CatalogTables.addImage(jdbc, id);
-        productAdminService.changeStatus(id, ProductStatus.ON_SALE);
-        return id;
+        return testCatalog.onSale(details, sizes);
     }
 
     private void receive(long productId, Size size, int quantity) {
-        long variantId = jdbc.queryForObject("select id from product_variant where product_id = ? and size = ?",
-                Long.class, productId, size.name());
-        inventory.receive(variantId, quantity, "입고", null);
+        inventory.receive(testCatalog.variantId(productId, size), quantity, "입고", null);
     }
 
     private static ProductDetails training(String name, int price, Integer salePrice) {

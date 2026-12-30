@@ -16,6 +16,6 @@ import org.springframework.context.annotation.Import;
         // 동시에 실행한 테스트끼리 파일이 섞이지 않게 한다.
         properties = "store.images.directory=build/test-images/${random.uuid}")
 @AutoConfigureMockMvc
-@Import({MySqlTestConfiguration.class, TestLogin.class})
+@Import({MySqlTestConfiguration.class, TestLogin.class, TestCatalog.class})
 public @interface IntegrationTest {
 }
