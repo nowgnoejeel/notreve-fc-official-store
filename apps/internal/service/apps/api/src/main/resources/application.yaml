@@ -25,3 +25,10 @@ management:
     web:
       exposure:
         include: health
+
+# API 문서는 local 프로필에서만 켠다.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

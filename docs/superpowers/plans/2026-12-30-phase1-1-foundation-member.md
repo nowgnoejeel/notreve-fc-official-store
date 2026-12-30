@@ -25,6 +25,8 @@
 | CSRF | Spring Security의 `csrf.spa()`. `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보낸다 |
 | 배송지 | 전 세계에서 쓰는 국제 주소 형식(`address1`, `address2` 등), 회원당 최대 10개, 기본 배송지 1개 |
 | 관리자 계정 | `local` 프로필에서만 예시 계정을 자동 생성 |
+| 예시 계정 비밀번호 | 두 계정 모두 `password1!` |
+| API 문서 | 문서 경로는 항상 허용하고, `local`이 아니면 springdoc을 꺼서 404로 응답한다. 로그아웃은 필터가 처리해 자동으로 나오지 않으므로 소개 글에 적는다 |
 
 ## Global Constraints
 
@@ -268,7 +270,7 @@ class ModularityTest {
 - Modify: `SecurityConfig.java`, `application.yaml`, `application-local.yaml`, `docs/backlog.md`
 - Test: `member/LocalMemberSeederTest.java`, `ApiDocsTest.java`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -277,8 +279,8 @@ class ModularityTest {
 | `API_문서에_회원_API가_있다` | springdoc을 켠 상태에서 `/v3/api-docs` 200, `/api/members` 포함 |
 | `기본_프로필에서는_API_문서를_열지_않는다` | `/v3/api-docs`가 200이 아님 |
 
-- [ ] **Step 2:** `--tests '*LocalMemberSeederTest' --tests '*ApiDocsTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 생성기는 `@Profile("local")` `ApplicationRunner`다. API 문서도 `local`에서만 켠다. `docs/backlog.md`에 공개 서버의 관리자 계정 생성 방법과 로그인 시도 횟수 제한을 적고, 다시 볼 시점은 공개 배포 전으로 한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5:** 로컬에서 실행해 Swagger UI가 열리고 예시 계정으로 로그인되는지 확인
-- [ ] **Step 6: 커밋** `feat(member): 로컬 예시 계정 추가`, `feat(common): API 문서 화면 추가` 후 병합하고 푸시. CI 성공 확인.
+- [x] **Step 2:** `--tests '*LocalMemberSeederTest' --tests '*ApiDocsTest'` → FAIL
+- [x] **Step 3: 구현한다.** 생성기는 `@Profile("local")` `ApplicationRunner`다. API 문서도 `local`에서만 켠다. `docs/backlog.md`에 공개 서버의 관리자 계정 생성 방법과 로그인 시도 횟수 제한을 적고, 다시 볼 시점은 공개 배포 전으로 한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5:** 로컬에서 실행해 Swagger UI가 열리고 예시 계정으로 로그인되는지 확인
+- [x] **Step 6: 커밋** `feat(member): 로컬 예시 계정 추가`, `feat(common): API 문서 화면 추가` 후 병합하고 푸시. CI 성공 확인.
