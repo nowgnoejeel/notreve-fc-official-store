@@ -4,14 +4,13 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 진행 중(Task 1, 1-1 완료)
-- 브랜치: `develop`. `feature/badge-without-season`이 남아 있으면 Task 1-1의 커밋이나 병합을 승인받는 중이다.
+- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 진행 중(Task 1, 1-1, 1-2 완료)
+- 브랜치: `develop`. `feature/badge-lock`이 남아 있으면 Task 1-2의 커밋이나 병합을 승인받는 중이다.
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. `feature/badge-lock`에서 배지 등록·수정·삭제가 목록을 잠그는 행을 먼저 잠그게 해 교착을 막는다(승인됨. 선수의 `player_roster`와 같은 방식, `V12`). 이후 마이그레이션 번호는 하나씩 밀린다.
-2. `docs/superpowers/plans/2026-12-30-phase1-3-cart-order.md`의 Task 2부터 직접 구현한다(`superpowers:executing-plans`).
+1. `docs/superpowers/plans/2026-12-30-phase1-3-cart-order.md`의 Task 2부터 직접 구현한다(`superpowers:executing-plans`).
 
 ## 로컬 실행
 

@@ -17,6 +17,10 @@ public interface BadgeRepository extends JpaRepository<Badge, Long> {
     @Query("select b from Badge b where b.id = :id")
     Optional<Badge> findByIdForUpdate(long id);
 
+    /** 배지 목록 전체를 잠근다. */
+    @Query(value = "select id from badge_list for update", nativeQuery = true)
+    int lockList();
+
     /** 교착을 막기 위해 항상 ID 순서로 잠근다. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Badge b where b.id in :ids order by b.id")

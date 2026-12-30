@@ -11,7 +11,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 이름이 겹치는지는 동시 요청에도 맞도록 DB의 고유 제약으로 판단한다. */
+/**
+ * 이름이 겹치는지는 동시 요청에도 맞도록 DB의 고유 제약으로 판단한다.
+ * 배지를 바꾸는 작업은 서로 교착되지 않도록 모두 목록을 먼저 잠근다.
+ */
 @Service
 public class BadgeService {
 
@@ -31,6 +34,7 @@ public class BadgeService {
 
     @Transactional
     public Badge add(String name, int price) {
+        badges.lockList();
         return save(new Badge(name, price));
     }
 
@@ -63,6 +67,7 @@ public class BadgeService {
     }
 
     private Badge lockBadge(long badgeId) {
+        badges.lockList();
         return badges.findByIdForUpdate(badgeId)
                 .orElseThrow(() -> new BusinessException(CatalogErrorCode.BADGE_NOT_FOUND));
     }
