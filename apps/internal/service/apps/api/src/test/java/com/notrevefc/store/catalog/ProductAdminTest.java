@@ -232,6 +232,25 @@ class ProductAdminTest {
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
     }
 
+    /** 파운드로 보낸 금액이 1/100로 저장되지 않게 한다. */
+    @Test
+    void 소수_금액은_버림하지_않고_거절한다() throws Exception {
+        for (String field : List.of("price", "salePrice", "markingPrice")) {
+            create(kit(Map.of(field, 79.99))).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        }
+        assertThat(jdbc.queryForObject("select count(*) from product", Integer.class)).isZero();
+    }
+
+    @Test
+    void 상태를_숫자로_보내면_거절한다() throws Exception {
+        long id = createdId(kit(Map.of()));
+
+        send(put(PRODUCTS + "/" + id + "/status"), Map.of("status", 1)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        detail(id).andExpect(jsonPath("$.status").value("DRAFT"));
+    }
+
     @Test
     void 경계값까지는_저장한다() throws Exception {
         create(kit(Map.of("name", "가".repeat(100), "description", "가".repeat(2000), "price", 1_000_000,

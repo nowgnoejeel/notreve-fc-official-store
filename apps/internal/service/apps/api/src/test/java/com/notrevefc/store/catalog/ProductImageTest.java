@@ -146,6 +146,24 @@ class ProductImageTest {
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
     }
 
+    /** 서버가 요청 형식을 해석하다 실패하는 경우라 실제 HTTP로 보낸다. */
+    @ParameterizedTest
+    @ValueSource(strings = {"multipart/form-data", "multipart/form-data; boundary=test-boundary"})
+    void 형식이_깨진_업로드는_입력_오류다(String contentType) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + images()))
+                .header("Content-Type", contentType)
+                .header("Cookie", "XSRF-TOKEN=token; SESSION=" + session.cookie().getValue())
+                .header("X-XSRF-TOKEN", "token")
+                .POST(HttpRequest.BodyPublishers.ofString("--test-boundary\r\nContent-Disposition: form-data; name="))
+                .build();
+
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(JsonPath.<String>read(response.body(), "$.code")).isEqualTo("INVALID_INPUT");
+    }
+
     @Test
     void 아홉_번째_이미지는_거절한다() throws Exception {
         byte[] png = image("png", 10, 10);

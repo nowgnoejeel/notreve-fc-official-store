@@ -168,7 +168,8 @@ class ProductBrowseTest {
             found.addAll(JsonPath.<List<Integer>>read(body, "$.items[*].id"));
         }
 
-        assertThat(found).containsExactlyInAnyOrderElementsOf(created);
+        // 순서까지 확인해야 우연히 겹치지 않은 결과와 구분된다.
+        assertThat(found).containsExactlyElementsOf(sort.equals("PRICE_ASC") ? created : created.reversed());
     }
 
     @Test
