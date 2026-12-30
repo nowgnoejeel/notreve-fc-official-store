@@ -33,6 +33,8 @@ public class Member {
 
     private Instant createdAt;
 
+    private Long defaultAddressId;
+
     protected Member() {
     }
 
@@ -47,6 +49,15 @@ public class Member {
     /** 공백이나 대소문자만 다른 이메일을 같은 계정으로 다루기 위한 형식. */
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** @param addressId 남은 배송지가 없으면 {@code null} */
+    public void changeDefaultAddress(Long addressId) {
+        this.defaultAddressId = addressId;
+    }
+
+    public boolean isDefaultAddress(long addressId) {
+        return defaultAddressId != null && defaultAddressId == addressId;
     }
 
     public Long getId() {
@@ -67,5 +78,9 @@ public class Member {
 
     public Role getRole() {
         return role;
+    }
+
+    public Long getDefaultAddressId() {
+        return defaultAddressId;
     }
 }

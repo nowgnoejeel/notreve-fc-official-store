@@ -4,14 +4,15 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1 Task 4까지 완료, Task 5 시작 전
-- 브랜치: `develop`. 다음 작업은 `feature/member-address`에서 한다
+- 로드맵: **1단계 판매 핵심**, 1-1 Task 5까지 완료, Task 6 시작 전
+- 브랜치: `develop`. 다음 작업은 `feature/local-dev`에서 한다
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. `feature/member-address`에서 1-1 구현 계획의 Task 5를 구현한다: `docs/superpowers/plans/2026-12-30-phase1-1-foundation-member.md`
+1. `feature/local-dev`에서 1-1 구현 계획의 Task 6을 구현한다: `docs/superpowers/plans/2026-12-30-phase1-1-foundation-member.md`
    - `superpowers:executing-plans`와 `superpowers:test-driven-development` 스킬을 쓰고, `CLAUDE.md` 규칙과 다르면 `CLAUDE.md`를 따른다.
+   - 함께 고치기로 승인됨: `/addresses/abc`처럼 ID가 숫자가 아닌 요청의 400 응답에 `code`가 빠지는지 테스트로 확인하고, `ApiExceptionHandler`에서 `INVALID_INPUT`으로 응답하게 한다.
 
 ## 로컬 실행
 

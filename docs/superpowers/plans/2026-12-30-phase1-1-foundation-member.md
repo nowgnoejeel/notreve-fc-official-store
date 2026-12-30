@@ -210,8 +210,8 @@ class ModularityTest {
 **브랜치:** `feature/member-address`
 
 **Files:**
-- Create: `db/migration/V3__member_address.sql`, `member/domain/{Address,AddressRepository}.java`, `member/application/AddressService.java`, `member/web/AddressController.java`
-- Modify: `Member.java`
+- Create: `db/migration/V3__member_address.sql`, `member/domain/{Address,AddressDetails,AddressRepository}.java`, `member/application/AddressService.java`, `member/web/{AddressController,CountryCode}.java`
+- Modify: `Member.java`, `MemberRepository.java`, `MemberErrorCode.java`
 - Test: `member/AddressTest.java`
 
 **Interfaces:**
@@ -235,7 +235,7 @@ class ModularityTest {
 
 **기본 배송지**는 `member.default_address_id` 한 칸에 저장해 항상 최대 1개가 되게 한다. 배송지를 바꾸는 요청은 회원 행을 잠가 10개 제한과 기본값이 동시 요청에도 맞게 한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -246,13 +246,18 @@ class ModularityTest {
 | `기본_배송지를_바꾸면_하나만_기본이다` | 목록에서 `isDefault=true`가 정확히 1개 |
 | `기본_배송지를_지우면_최근에_추가한_배송지가_기본이_된다` | 가장 큰 `id`가 기본 |
 | `열한_번째_배송지는_거절한다` | 409, `code=ADDRESS_LIMIT_EXCEEDED` |
-| `9개일_때_동시에_추가해도_10개를_넘지_않는다` | 동시 요청 5건 → 총 10개 |
+| `아홉_개일_때_동시에_추가해도_10개를_넘지_않는다` | 동시 요청 5건 → 총 10개 |
 | `다른_회원의_배송지는_404다` | `PUT`, `DELETE`, `PUT /default` 모두 `ADDRESS_NOT_FOUND`이고 데이터는 그대로 |
+| `앞뒤_공백을_지우고_비어_있는_선택_항목은_null로_저장한다` | DB에 저장된 값 |
+| `필수_항목이_없으면_거절한다`, `길이_제한까지만_저장한다` | 400, 항목별 `errors` |
+| `배송지를_수정해도_기본_배송지는_그대로다` | `PUT` 200, `isDefault` 유지 |
+| `기본이_아닌_배송지를_지우면_기본_배송지는_그대로다` | 기본값 유지 |
+| `마지막_배송지를_지운_뒤_추가하면_다시_기본이_된다` | 빈 목록 → `isDefault=true` |
 
-- [ ] **Step 2:** `--tests '*AddressTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 국가 코드는 `Locale.getISOCountries()`로 검사한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(member): 배송지 관리 추가` 후 병합
+- [x] **Step 2:** `--tests '*AddressTest'` → FAIL
+- [x] **Step 3: 구현한다.** 국가 코드는 `Locale.getISOCountries()`로 검사한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(member): 배송지 관리 추가` 후 병합
 
 ### Task 6: 예시 계정과 API 문서
 
