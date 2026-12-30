@@ -153,7 +153,7 @@ member/security/SecurityConfig*
 - `void Cart.removeOrdered(long memberId, Map<Long, Integer> quantities)`: 장바구니를 잠그고 항목 ID별 수량을 뺀다. 남는 수량이 없으면 지우고, 이미 지워진 항목은 넘어간다.
 - `StockChangeType.SALE`: 수량은 음수, 사유 `결제 완료`. `onHandAfter`와 `reservedAfter`가 모두 줄어든다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -163,10 +163,10 @@ member/security/SecurityConfig*
 | `다시_팔_재고가_부족하면_아무것도_바꾸지_않는다` | 옵션 2개 중 1개 부족 → `false`, 이력 없음, 같은 트랜잭션의 다른 변경은 커밋됨 |
 | `주문한_수량만_장바구니에서_뺀다` | 3개 중 2개 → 1개 남음. 2개 중 2개 → 지워짐. 없는 항목과 다른 회원의 항목은 그대로 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*StockSaleTest' --tests '*CartTest'` → FAIL
-- [ ] **Step 3:** 구현한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(inventory): 판매 확정 추가`, `feat(cart): 주문한 항목 빼기 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*StockSaleTest' --tests '*CartTest'` → FAIL
+- [x] **Step 3:** 구현한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(inventory): 판매 확정 추가`, `feat(cart): 주문한 항목 빼기 추가` 후 병합
 
 ### Task 3: 결제 요청과 승인
 

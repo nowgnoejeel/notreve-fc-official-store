@@ -1,6 +1,7 @@
 package com.notrevefc.store.cart.application;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 import com.notrevefc.store.cart.CartLine;
@@ -90,6 +91,20 @@ public class CartService {
     public List<CartLine> lockLines(long memberId) {
         items.lockCart(memberId);
         return lines(memberId);
+    }
+
+    /** @param quantities 항목 ID별 수량 */
+    @Transactional
+    public void removeOrdered(long memberId, Map<Long, Integer> quantities) {
+        items.lockCart(memberId);
+        for (CartItem item : items.findByMemberIdOrderById(memberId)) {
+            int remaining = item.getQuantity() - quantities.getOrDefault(item.getId(), 0);
+            if (remaining > 0) {
+                item.changeQuantity(remaining);
+            } else {
+                items.delete(item);
+            }
+        }
     }
 
     /** 다른 회원의 항목은 존재 여부를 알리지 않고 없는 항목으로 다룬다. */
