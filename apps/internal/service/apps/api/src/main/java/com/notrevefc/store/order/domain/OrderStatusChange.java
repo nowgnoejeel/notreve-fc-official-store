@@ -54,4 +54,24 @@ public class OrderStatusChange {
         this.memberId = memberId;
         this.createdAt = Instant.now();
     }
+
+    public OrderStatus getFromStatus() {
+        return fromStatus;
+    }
+
+    public OrderStatus getToStatus() {
+        return toStatus;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public Long getMemberId() {
+        return memberId;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }

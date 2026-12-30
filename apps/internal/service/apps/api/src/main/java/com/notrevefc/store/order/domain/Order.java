@@ -118,6 +118,10 @@ public class Order {
         return orderNumber;
     }
 
+    public Long getMemberId() {
+        return memberId;
+    }
+
     public OrderStatus getStatus() {
         return status;
     }
@@ -138,6 +142,11 @@ public class Order {
         return address;
     }
 
+    /** 마킹이나 배지가 없으면 {@code null}. */
+    public Instant getCustomisationAgreedAt() {
+        return customisationAgreedAt;
+    }
+
     public Instant getExpiresAt() {
         return expiresAt;
     }
@@ -149,5 +158,10 @@ public class Order {
     /** 장바구니에 담은 순서로 반환한다. */
     public List<OrderItem> getItems() {
         return List.copyOf(items);
+    }
+
+    /** 오래된 순서로 반환한다. */
+    public List<OrderStatusChange> getStatusChanges() {
+        return List.copyOf(statusChanges);
     }
 }

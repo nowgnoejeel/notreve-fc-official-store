@@ -322,8 +322,8 @@ order/
 **브랜치:** `feature/order-query`
 
 **Files:**
-- Create: `order/application/OrderQueryService.java`, `order/web/OrderAdminController.java`
-- Modify: `OrderController.java`, `OrderRepository.java`
+- Create: `order/application/OrderQueryService.java`, `order/domain/OrderItemSummary.java`, `order/domain/OrderSpecifications.java`, `order/web/OrderAdminController.java`, `order/web/OrderSummaryResponse.java`
+- Modify: `OrderController.java`, `OrderRepository.java`, `Order.java`, `OrderStatusChange.java`
 - Test: `order/OrderQueryTest.java`
 
 **Interfaces:**
@@ -333,7 +333,7 @@ order/
   - `GET /api/admin/orders?status=&orderNumber=&page=&pageSize=` → 위 항목 + `memberId`. `orderNumber`는 전체 일치
   - `GET /api/admin/orders/{orderNumber}` → 주문 상세 + `memberId`, `customisationAgreedAt`, `statusChanges: [{from, to, reason, memberId, createdAt}]`(오래된 순)
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -344,8 +344,8 @@ order/
 | `고객은_관리자_조회를_쓸_수_없다` | 403 `ACCESS_DENIED` |
 | `주문이_늘어도_쿼리_수가_같다` | 주문 2건과 20건의 고객·관리자 목록 문장 수가 각각 같음 |
 
-- [ ] **Step 2:** `--tests '*OrderQueryTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 목록의 첫 상품명과 항목 수는 조회한 주문 ID로 한 번에 가져온다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5:** 로컬에서 예시 고객으로 담기 → 주문 확인 → 주문 → 다시 주문 → 취소를 실행한다. 주문 하나를 그대로 두고 10분 뒤 1분 안에 만료되는지, 예시 관리자로 이력이 보이는지 확인한다.
-- [ ] **Step 6: 커밋** `feat(order): 주문 내역과 관리자 조회 추가` 후 병합하고 푸시. CI 성공 확인.
+- [x] **Step 2:** `--tests '*OrderQueryTest'` → FAIL
+- [x] **Step 3: 구현한다.** 목록의 첫 상품명과 항목 수는 조회한 주문 ID로 한 번에 가져온다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5:** 로컬에서 예시 고객으로 담기 → 주문 확인 → 주문 → 다시 주문 → 취소를 실행한다. 주문 하나를 그대로 두고 10분 뒤 1분 안에 만료되는지, 예시 관리자로 이력이 보이는지 확인한다.
+- [x] **Step 6: 커밋** `feat(order): 주문 내역과 관리자 조회 추가` 후 병합하고 푸시. CI 성공 확인.
