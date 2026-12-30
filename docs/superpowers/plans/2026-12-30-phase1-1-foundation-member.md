@@ -6,7 +6,7 @@
 
 **Goal:** MySQL과 연결된 Spring Boot 모놀리스를 만들고, 가입·로그인·배송지 API를 CI에서 검증한다.
 
-**Architecture:** `apps/internal/service`는 Gradle 멀티 프로젝트다. `apps/api`가 실행 앱이고, 업무 모듈은 `com.notreve.store` 아래의 패키지다. Spring Modulith가 모듈 경계를 검사한다. 로그인은 MySQL에 저장하는 서버 세션을 쓴다.
+**Architecture:** `apps/internal/service`는 Gradle 멀티 프로젝트다. `apps/api`가 실행 앱이고, 업무 모듈은 `com.notrevefc.store` 아래의 패키지다. Spring Modulith가 모듈 경계를 검사한다. 로그인은 MySQL에 저장하는 서버 세션을 쓴다.
 
 **Tech Stack:** Java 25, Spring Boot 4.2.1, Spring Modulith 2.2.0, MySQL 9.7, Flyway, Spring Session JDBC, Testcontainers, springdoc 3.3.1, Gradle 9.9.4 (Groovy)
 
@@ -16,7 +16,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 기본 패키지 | `com.notreve.store` |
+| 기본 패키지 | `com.notrevefc.store` |
 | API 경로 | `/api/...`, 관리자는 `/api/admin/...` |
 | 오류 형식 | 표준 `ProblemDetail`에 `code` 추가. 입력 오류는 `errors: [{field, message}]`도 추가 |
 | 비밀번호 | 8~64자, 공백 없는 ASCII 문자. BCrypt로 저장 (72바이트 제한 때문에 ASCII로 한정) |
@@ -53,12 +53,12 @@
 apps/internal/service/
 ├─ settings.gradle, gradlew, gradle/wrapper/
 ├─ build-logic/                     included build
-│  └─ src/main/groovy/notreve.java-conventions.gradle
+│  └─ src/main/groovy/notrevefc.java-conventions.gradle
 ├─ platform/build.gradle            java-platform
 └─ apps/api/
    ├─ build.gradle
    └─ src/main/
-      ├─ java/com/notreve/store/
+      ├─ java/com/notrevefc/store/
       │  ├─ StoreApplication.java
       │  ├─ common/                 ErrorCode, BusinessException, ApiExceptionHandler
       │  └─ member/                 LoginMember, Role (공개)
@@ -76,15 +76,15 @@ infra/docker/compose.yaml
 
 **Files:**
 - Create: 위 구조의 Gradle 파일, `StoreApplication.java`, `application.yaml`, `application-local.yaml`, `infra/docker/compose.yaml`
-- Test: `apps/api/src/test/java/com/notreve/store/IntegrationTest.java`, `StoreApplicationTest.java`
+- Test: `apps/api/src/test/java/com/notrevefc/store/IntegrationTest.java`, `StoreApplicationTest.java`
 
 **Interfaces:**
-- Produces: `@IntegrationTest` 애너테이션(`@SpringBootTest` + `@AutoConfigureMockMvc` + MySQL 컨테이너 `@ServiceConnection`), 플러그인 ID `notreve.java-conventions`, 프로젝트 `:platform`, `:apps:api`
+- Produces: `@IntegrationTest` 애너테이션(`@SpringBootTest` + `@AutoConfigureMockMvc` + MySQL 컨테이너 `@ServiceConnection`), 플러그인 ID `notrevefc.java-conventions`, 프로젝트 `:platform`, `:apps:api`
 
 - [x] **Step 1: Gradle 래퍼를 만든다.** Gradle이 설치돼 있지 않으므로 9.9.4 배포본을 임시 폴더에 받고, 공식 SHA-256과 비교한 뒤 `gradle wrapper --gradle-version 9.9.4`를 실행한다. `distributionSha256Sum`도 설정한다.
 - [x] **Step 2: 빌드 파일을 작성한다.**
   - `platform`: `java-platform`. `spring-boot-dependencies:4.2.1`과 `spring-modulith-bom:2.2.0`을 가져오고 `springdoc-openapi-starter-webmvc-ui:3.3.1`을 제약으로 둔다.
-  - `notreve.java-conventions`: Java 25 toolchain, UTF-8, JUnit Platform, `:platform` 적용
+  - `notrevefc.java-conventions`: Java 25 toolchain, UTF-8, JUnit Platform, `:platform` 적용
   - Spring Boot 플러그인은 `apps/api`에서 버전을 명시해 적용한다. `build-logic`의 의존성으로 넣으면 플러그인 ID로 찾지 못한다.
   - `apps/api`: starter `webmvc`, `data-jpa`, `validation`, `flyway`, `actuator`, `flyway-mysql`, `mysql-connector-j`, 테스트용 `testcontainers-mysql`, `spring-boot-testcontainers`
 - [x] **Step 3: 실패하는 테스트를 작성한다.**
@@ -274,7 +274,7 @@ class ModularityTest {
 
 | 테스트 | 확인 |
 |---|---|
-| `로컬에서는_예시_계정을_한_번만_만든다` | 두 번 실행해도 `admin@notreve.local`(ADMIN), `fan@notreve.local`(CUSTOMER) 각 1건 |
+| `로컬에서는_예시_계정을_한_번만_만든다` | 두 번 실행해도 `admin@notrevefc.local`(ADMIN), `fan@notrevefc.local`(CUSTOMER) 각 1건 |
 | `기본_프로필에는_예시_계정_생성기가_없다` | `LocalMemberSeeder` 빈이 없음 |
 | `API_문서에_회원_API가_있다` | springdoc을 켠 상태에서 `/v3/api-docs` 200, `/api/members` 포함 |
 | `기본_프로필에서는_API_문서를_열지_않는다` | `/v3/api-docs`가 200이 아님 |

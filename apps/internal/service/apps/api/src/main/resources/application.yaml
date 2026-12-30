@@ -1,6 +1,6 @@
 spring:
   application:
-    name: notreve-store
+    name: api
   jpa:
     open-in-view: false
     hibernate:

@@ -9,7 +9,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'notreve-store'
+rootProject.name = 'service'
 
 include 'platform'
 include 'apps:api'

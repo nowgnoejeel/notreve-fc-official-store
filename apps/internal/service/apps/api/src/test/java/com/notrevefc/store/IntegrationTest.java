@@ -1,0 +1,19 @@
+package com.notrevefc.store;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+
+/** 실제 MySQL 컨테이너를 띄우는 통합 테스트. 쿠키 같은 서버 설정도 적용되도록 내장 서버를 함께 띄운다. */
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc
+@Import(MySqlTestConfiguration.class)
+public @interface IntegrationTest {
+}
