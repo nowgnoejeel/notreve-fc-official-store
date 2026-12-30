@@ -241,12 +241,14 @@ order/
   - 주문 상세: `{orderNumber, status, items: [{productId, productName, size, unitPrice, marking: {name, number, price}, badge: {name, price}, quantity, amount}], itemsAmount, shippingFee, totalAmount, address, expiresAt, createdAt}`. `unitPrice`는 마킹과 배지를 뺀 판매가
 - 오류: `CART_EMPTY` 409, `CART_ITEM_NOT_ON_SALE` 409(`cartItemIds`), `OUT_OF_STOCK` 409(`cartItemIds`), `ORDER_AMOUNT_CHANGED` 409(`totalAmount`), `CUSTOMISATION_AGREEMENT_REQUIRED` 400
 
+- 구현하며 정한 것: 장바구니가 비면 주문 확인도 409 `CART_EMPTY`다. 중복 방지 키는 대소문자를 구분한다. 필요한 헤더나 파라미터가 빠지면 모든 API가 400 `INVALID_INPUT`으로 응답한다.
+
 **테이블**
 - `orders`: `id`, `order_number varchar(20)` 고유, `member_id`, `idempotency_key varchar(64)`, `status varchar(20)`, `items_amount`, `shipping_fee`, `total_amount`, 배송지 칸(`member_address`와 같은 이름과 길이), `customisation_agreed_at null`, `expires_at`, `created_at`. 고유 `(member_id, idempotency_key)`, 인덱스 `(member_id, id)`, `(status, expires_at)`
 - `order_item`: `id`, `order_id`, `product_id`, `variant_id`, `product_name varchar(100)`, `size varchar(20)`, `unit_price`, `marking_name`, `marking_number`, `marking_price`, `badge_name varchar(50)`, `badge_price`, `quantity`, `amount`
 - `order_status_change`: `id`, `order_id`, `from_status null`, `to_status`, `reason varchar(200) null`, `member_id null`, `created_at`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -267,8 +269,8 @@ order/
 | `새_주문이_실패하면_이전_주문은_남는다` | 품절로 409 → 이전 주문 `PENDING_PAYMENT`, 선점 그대로 |
 | `여러_회원이_동시에_다시_주문해도_교착되지_않는다` | A와 B를 엇갈려 선점한 회원 20명이 동시에 반대 상품으로 다시 주문 → 모두 201, 선점 합계가 맞음 |
 
-- [ ] **Step 2:** `--tests 'com.notrevefc.store.order.*'` → FAIL
-- [ ] **Step 3: 구현한다.** 주문 생성 순서는 다음과 같다.
+- [x] **Step 2:** `--tests 'com.notrevefc.store.order.*'` → FAIL
+- [x] **Step 3: 구현한다.** 주문 생성 순서는 다음과 같다.
   1. 장바구니를 잠근다. 같은 회원의 주문은 여기서 차례로 처리된다.
   2. 같은 키의 주문이 있으면 반환한다. DB의 고유 제약은 마지막 안전장치다.
   3. 빈 장바구니, 배송지, 판매 가능 여부, 동의, 총액 순서로 확인한다.
@@ -277,8 +279,8 @@ order/
   6. 이전 주문을 취소해 선점을 풀고 새 주문을 선점한다. `NotEnoughStockException`은 `OUT_OF_STOCK`으로 바꾼다.
 
   주문 번호의 무작위 8자는 `SecureRandom`과 헷갈리는 글자를 뺀 `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`를 쓴다. `IdempotencyKey`는 `String` 생성자에서 형식을 검사하는 record다. 헤더 누락도 `ApiExceptionHandler`에서 `INVALID_INPUT`으로 바꾼다. 동시 주문 테스트는 실제 로그인 대신 `spring-security-test`의 `authentication(...)`을 쓴다.
-- [ ] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(order): 주문 생성과 재고 선점 추가` 후 병합
+- [x] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(order): 주문 생성과 재고 선점 추가` 후 병합
 
 ### Task 5: 주문 취소와 만료
 

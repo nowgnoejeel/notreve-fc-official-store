@@ -2,6 +2,7 @@ package com.notrevefc.store.member.domain;
 
 import java.time.Instant;
 
+import com.notrevefc.store.member.AddressDetails;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
