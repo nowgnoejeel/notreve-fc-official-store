@@ -118,12 +118,21 @@ order/
 - [x] **Step 2:** 예시 배지와 선수를 실제 이름으로 바꾸고, 로컬 DB를 새로 만들어 확인한다.
 - [x] **Step 3: 커밋** `refactor(catalog): 배지의 시즌 구분 제거`, `chore(catalog): 예시 배지와 선수를 실제 이름으로 변경` 후 병합
 
+### Task 1-2: 배지를 동시에 바꿀 때의 교착
+
+**브랜치:** `feature/badge-lock`
+
+**결정 (2026-12-30 추가 승인):** 배지에서도 이름을 맞바꾸거나 수정이 등록·삭제와 겹치면 교착이 생기는 것을 부하 테스트로 확인했다. 선수처럼 목록 전체를 잠그는 행(`badge_list`, `V12__badge_list.sql`)을 하나 두고, 등록·수정·삭제가 모두 그 행을 먼저 잠근다.
+
+- [x] **Step 1:** 실패하는 테스트 `배지_변경은_차례로_처리한다`를 작성하고 구현한다. `./gradlew build` → 성공
+- [x] **Step 2: 커밋** `fix(catalog): 배지 변경이 겹칠 때 생기는 교착 해결` 후 병합
+
 ### Task 2: 장바구니와 마킹 선택
 
 **브랜치:** `feature/cart`
 
 **Files:**
-- Create: `db/migration/V12__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
+- Create: `db/migration/V13__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
 - Modify: `CatalogErrorCode.java`, `ProductRepository.java`, `docs/backlog.md`
 - Test: `cart/CartTest.java`. `catalog/CatalogTables`를 테스트 최상위 패키지의 공개 클래스 `StoreTables`로 옮기고 장바구니 테이블을 더한다. 판매 중인 상품을 만드는 도우미 `TestCatalog`를 추가한다.
 
@@ -178,7 +187,7 @@ order/
 **브랜치:** `feature/inventory-reservation`
 
 **Files:**
-- Create: `db/migration/V13__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
+- Create: `db/migration/V14__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
 - Modify: `Inventory.java`, `StockService.java`, `Stock.java`, `StockChange.java`, `StockChangeType.java`, `StockRepository.java`, `StockAdminController.java`
 - Test: `inventory/StockReservationTest.java`
 
@@ -213,7 +222,7 @@ order/
 **브랜치:** `feature/order-create`
 
 **Files:**
-- Create: `db/migration/V14__orders.sql`, `member/AddressBook.java`, `order/`의 `CheckoutService`, `OrderService`, `domain/*`, `CheckoutController`, `OrderController`, `IdempotencyKey`, `OrderResponse`
+- Create: `db/migration/V15__orders.sql`, `member/AddressBook.java`, `order/`의 `CheckoutService`, `OrderService`, `domain/*`, `CheckoutController`, `OrderController`, `IdempotencyKey`, `OrderResponse`
 - Modify: `AddressDetails.java`(이동), `AddressService.java`, `BusinessException.java`, `ApiExceptionHandler.java`, `Concurrently.java`(요청마다 번호를 받는 형태 추가), `StoreTables.java`
 - Test: `order/ShippingRegionTest.java`(단위), `order/OrderCreateTest.java`
 

@@ -2,6 +2,7 @@ package com.notrevefc.store.catalog;
 
 import static com.notrevefc.store.CsrfCookie.csrfCookie;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
@@ -15,6 +16,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.jayway.jsonpath.JsonPath;
@@ -33,6 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class BadgeAdminTest {
@@ -51,6 +57,9 @@ class BadgeAdminTest {
 
     @Autowired
     TestLogin testLogin;
+
+    @Autowired
+    TransactionTemplate transaction;
 
     private Session session;
 
@@ -211,6 +220,35 @@ class BadgeAdminTest {
 
         assertThat(Collections.frequency(statuses, 201)).isEqualTo(1);
         assertThat(Collections.frequency(statuses, 409)).isEqualTo(4);
+    }
+
+    /** 차례로 처리하지 않으면 두 배지의 이름을 동시에 맞바꿀 때 드물게 교착이 생긴다. */
+    @Test
+    void 배지_변경은_차례로_처리한다() throws Exception {
+        long league = addedId(LEAGUE, 700);
+        long campaign = addedId(LEAGUE_CAMPAIGN, 1200);
+
+        try (var executor = Executors.newFixedThreadPool(3)) {
+            List<Future<ResultActions>> requests = transaction.execute(status -> {
+                jdbc.queryForObject("select id from badge_list for update", Integer.class);
+                List<Future<ResultActions>> waiting = List.of(
+                        executor.submit(() -> change(league, LEAGUE, 800)),
+                        executor.submit(() -> add("No Room For Racism", 500)),
+                        executor.submit(() -> remove(campaign)));
+                for (Future<ResultActions> request : waiting) {
+                    assertThatThrownBy(() -> request.get(500, TimeUnit.MILLISECONDS))
+                            .isInstanceOf(TimeoutException.class);
+                }
+                return waiting;
+            });
+
+            requests.get(0).get().andExpect(status().isOk());
+            requests.get(1).get().andExpect(status().isCreated());
+            requests.get(2).get().andExpect(status().isNoContent());
+        }
+
+        list().andExpect(jsonPath("$[*].name").value(contains(LEAGUE, "No Room For Racism")))
+                .andExpect(jsonPath("$[*].price").value(contains(800, 500)));
     }
 
     private static String kit(String name, String season, Integer markingPrice, boolean withSizes) {
