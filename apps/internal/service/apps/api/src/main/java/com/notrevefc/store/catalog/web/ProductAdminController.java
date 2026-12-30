@@ -7,6 +7,7 @@ import java.util.Set;
 import com.notrevefc.store.catalog.application.ProductAdminService;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminProduct;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
+import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.Category;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Product;
@@ -84,6 +85,12 @@ class ProductAdminController {
         return response(id);
     }
 
+    @PutMapping("/{id}/badges")
+    AdminProductResponse changeBadges(@PathVariable long id, @Valid @RequestBody BadgesRequest request) {
+        productAdminService.changeBadges(id, request.badgeIds());
+        return response(id);
+    }
+
     private AdminProductResponse response(long id) {
         return AdminProductResponse.from(productAdminService.get(id));
     }
@@ -145,6 +152,11 @@ class ProductAdminController {
     record StatusRequest(@NotNull(message = "상태를 선택해 주세요.") ProductStatus status) {
     }
 
+    record BadgesRequest(
+            @NotNull(message = "연결할 배지를 입력해 주세요.")
+            Set<@NotNull(message = "배지를 확인해 주세요.") Long> badgeIds) {
+    }
+
     record ProductFilter(
             ProductStatus status,
 
@@ -162,14 +174,15 @@ class ProductAdminController {
 
     record AdminProductResponse(long id, ProductStatus status, String name, String description, int price,
             Integer salePrice, List<Category> categories, String season, KitType kitType, Integer markingPrice,
-            List<VariantResponse> variants, Instant createdAt) {
+            List<VariantResponse> variants, List<ProductBadgeResponse> badges, Instant createdAt) {
 
         private static AdminProductResponse from(AdminProduct product) {
             ProductDetails details = product.details();
             return new AdminProductResponse(product.id(), product.status(), details.name(), details.description(),
                     details.price(), details.salePrice(), details.categories().stream().sorted().toList(),
                     details.season(), details.kitType(), details.markingPrice(),
-                    product.variants().stream().map(VariantResponse::from).toList(), product.createdAt());
+                    product.variants().stream().map(VariantResponse::from).toList(),
+                    product.badges().stream().map(ProductBadgeResponse::from).toList(), product.createdAt());
         }
     }
 
@@ -178,6 +191,13 @@ class ProductAdminController {
         private static VariantResponse from(AdminVariant variant) {
             return new VariantResponse(variant.id(), variant.size(), variant.stock().onHand(),
                     variant.stock().reserved(), variant.stock().available());
+        }
+    }
+
+    record ProductBadgeResponse(long id, String name, int price) {
+
+        private static ProductBadgeResponse from(Badge badge) {
+            return new ProductBadgeResponse(badge.getId(), badge.getName(), badge.getPrice());
         }
     }
 

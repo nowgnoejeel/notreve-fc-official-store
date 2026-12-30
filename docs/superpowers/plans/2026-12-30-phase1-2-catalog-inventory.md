@@ -234,12 +234,13 @@ catalog/                                           공개 타입은 1-3에서 �
 
 **Files:**
 - Create: `db/migration/V7__badge.sql`, `catalog/domain/{Badge,BadgeRepository}.java`, `catalog/application/BadgeService.java`, `catalog/web/BadgeAdminController.java`
-- Modify: `Product.java`, `ProductAdminService.java`, `ProductAdminController.java`, `CatalogErrorCode.java`
-- Test: `catalog/BadgeAdminTest.java`
+- Modify: `Product.java`, `ProductAdminService.java`, `ProductAdminController.java`, `CatalogErrorCode.java`, `ProductAdminTest.java`, `PlayerAdminTest.java`
+- Test: `catalog/BadgeAdminTest.java`, 테스트 도우미 `catalog/CatalogTables.java`
 
 **Interfaces:**
 - Produces:
-  - `long BadgeService.add(String season, String name, int price)`
+  - `Badge BadgeService.add(String season, String name, int price)`
+  - 테스트용 `CatalogTables.clear(JdbcTemplate)`: 상품과 재고 테이블을 모두 비운다. 이후 작업에서 테이블을 더하면 여기에도 더한다.
   - `void ProductAdminService.changeBadges(long productId, Set<Long> badgeIds)`
   - 관리자 상세 응답에 `badges: [{id, name, price}]` 추가. ID 순서
 - API:
@@ -251,7 +252,7 @@ catalog/                                           공개 타입은 1-3에서 �
 - `badge`: `id`, `season varchar(7)`, `name varchar(50)`, `price int`, 고유 `(season, name)`
 - `product_badge`: 기본 키 `(product_id, badge_id)`, 두 칸 모두 FK
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -263,12 +264,13 @@ catalog/                                           공개 타입은 1-3에서 �
 | `다른_시즌이나_유니폼이_아닌_상품에는_연결할_수_없다` | 400 `BADGE_NOT_ALLOWED`, 기존 연결은 그대로 |
 | `없는_배지는_연결할_수_없다` | 404 `BADGE_NOT_FOUND`, 기존 연결은 그대로 |
 | `연결된_배지는_삭제할_수_없다` | 409 `BADGE_IN_USE`. 연결을 풀면 204 |
+| `연결과_삭제가_겹쳐도_서버_오류가_나지_않는다` | 동시에 요청 → 연결 200·삭제 409 또는 삭제 204·연결 404 |
 | `배지가_연결된_상품은_시즌을_바꿀_수_없다` | 시즌 변경과 `KIT` 해제 → 409 `BADGE_SEASON_MISMATCH`. 다른 정보 수정은 200 |
 
-- [ ] **Step 2:** `--tests '*BadgeAdminTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 이름 중복과 사용 중 삭제는 고유 제약과 FK 위반을 오류 코드로 바꿔 동시 요청에도 지킨다. 연결 규칙은 `Product`에서 검사한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 시즌별 배지와 상품 연결 추가` 후 병합
+- [x] **Step 2:** `--tests '*BadgeAdminTest'` → FAIL
+- [x] **Step 3: 구현한다.** 이름 중복은 고유 제약 위반을 오류 코드로 바꾼다. 연결과 삭제는 모두 배지 행을 먼저 잠가, 동시에 요청해도 삭제된 배지가 연결되지 않게 한다. 연결 규칙은 `Product`에서 검사한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 시즌별 배지와 상품 연결 추가` 후 병합
 
 ### Task 5: 상품 이미지
 

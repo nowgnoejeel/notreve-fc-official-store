@@ -54,9 +54,7 @@ class ProductAdminTest {
 
     @BeforeEach
     void 상품을_비우고_관리자로_로그인한다() throws Exception {
-        for (String table : List.of("stock_change", "stock", "product_variant", "product_category", "product")) {
-            jdbc.update("delete from " + table);
-        }
+        CatalogTables.clear(jdbc);
         session = testLogin.loginOnly(Role.ADMIN);
     }
 

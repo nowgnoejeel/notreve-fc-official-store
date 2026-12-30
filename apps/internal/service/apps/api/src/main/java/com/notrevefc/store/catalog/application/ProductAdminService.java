@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.notrevefc.store.catalog.domain.Badge;
+import com.notrevefc.store.catalog.domain.BadgeRepository;
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
 import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -29,10 +31,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductAdminService {
 
     private final ProductRepository products;
+    private final BadgeRepository badges;
     private final Inventory inventory;
 
-    ProductAdminService(ProductRepository products, Inventory inventory) {
+    ProductAdminService(ProductRepository products, BadgeRepository badges, Inventory inventory) {
         this.products = products;
+        this.badges = badges;
         this.inventory = inventory;
     }
 
@@ -55,6 +59,17 @@ public class ProductAdminService {
         inventory.open(List.of(variant.getId()));
     }
 
+    /** 연결된 배지를 {@code badgeIds}로 모두 교체한다. */
+    @Transactional
+    public void changeBadges(long productId, Set<Long> badgeIds) {
+        Product product = lockProduct(productId);
+        List<Badge> newBadges = badges.findAllByIdForUpdate(badgeIds);
+        if (newBadges.size() != badgeIds.size()) {
+            throw new BusinessException(CatalogErrorCode.BADGE_NOT_FOUND);
+        }
+        product.changeBadges(newBadges);
+    }
+
     @Transactional
     public void changeStatus(long productId, ProductStatus status) {
         lockProduct(productId).changeStatus(status);
@@ -70,7 +85,7 @@ public class ProductAdminService {
                         .map(variant -> new AdminVariant(variant.getId(), variant.getSize(),
                                 levels.get(variant.getId())))
                         .toList(),
-                product.getCreatedAt());
+                product.getBadges(), product.getCreatedAt());
     }
 
     /**
@@ -100,7 +115,7 @@ public class ProductAdminService {
     }
 
     public record AdminProduct(long id, ProductStatus status, ProductDetails details, List<AdminVariant> variants,
-            Instant createdAt) {
+            List<Badge> badges, Instant createdAt) {
     }
 
     public record AdminVariant(long id, Size size, StockLevel stock) {
