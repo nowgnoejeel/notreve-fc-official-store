@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
+import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.TestLogin;
 import com.notrevefc.store.TestLogin.Session;
 import com.notrevefc.store.member.Role;
@@ -65,7 +66,7 @@ class BadgeAdminTest {
 
     @BeforeEach
     void 상품과_배지를_비우고_관리자로_로그인한다() throws Exception {
-        CatalogTables.clear(jdbc);
+        StoreTables.clear(jdbc);
         session = testLogin.loginOnly(Role.ADMIN);
     }
 

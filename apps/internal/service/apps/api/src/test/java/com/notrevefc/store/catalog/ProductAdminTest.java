@@ -20,6 +20,7 @@ import java.util.Map;
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
+import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.TestLogin;
 import com.notrevefc.store.TestLogin.Session;
 import com.notrevefc.store.member.Role;
@@ -54,7 +55,7 @@ class ProductAdminTest {
 
     @BeforeEach
     void 상품을_비우고_관리자로_로그인한다() throws Exception {
-        CatalogTables.clear(jdbc);
+        StoreTables.clear(jdbc);
         session = testLogin.loginOnly(Role.ADMIN);
     }
 
@@ -361,7 +362,7 @@ class ProductAdminTest {
     private long createdId(Map<String, Object> product) throws Exception {
         String body = create(product).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         long id = JsonPath.<Number>read(body, "$.id").longValue();
-        CatalogTables.addImage(jdbc, id);
+        StoreTables.addImage(jdbc, id);
         return id;
     }
 

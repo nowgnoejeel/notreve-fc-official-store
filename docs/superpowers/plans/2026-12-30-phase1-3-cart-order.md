@@ -133,12 +133,12 @@ order/
 
 **Files:**
 - Create: `db/migration/V13__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
-- Modify: `CatalogErrorCode.java`, `ProductRepository.java`, `docs/backlog.md`
+- Modify: `CatalogErrorCode.java`, `Product.java`, `ProductVariant.java`, `ProductRepository.java`, `docs/backlog.md`
 - Test: `cart/CartTest.java`. `catalog/CatalogTables`를 테스트 최상위 패키지의 공개 클래스 `StoreTables`로 옮기고 장바구니 테이블을 더한다. 판매 중인 상품을 만드는 도우미 `TestCatalog`를 추가한다.
 
 **Interfaces:**
 - Produces (`catalog`):
-  - `record MarkingChoice(Long playerId, String name, Integer number)`: 고객의 입력. 선수 ID만 있거나, 이름과 번호가 모두 있어야 한다.
+  - `record MarkingChoice(Long playerId, String name, Integer number)`: 고객의 입력. 선수 ID만 있거나, 이름과 번호가 모두 있어야 한다(`PlayerOrCustomMarking`으로 검사).
   - `record Marking(Long playerId, String name, int number)`: 담을 때의 이름과 번호. 직접 입력이면 `playerId`가 `null`
   - `record ItemSelection(long variantId, Marking marking, Long badgeId)`: `marking`과 `badgeId`는 없으면 `null`
   - `record ItemQuote(long productId, String productName, String imageUrl, String size, int price, Integer salePrice, int markingPrice, String badgeName, int badgePrice, boolean onSale)`, `int unitAmount()`: 판매가 + 마킹 + 배지. 없는 금액은 0
@@ -147,7 +147,7 @@ order/
   - `record CartLine(long id, ItemSelection selection, int quantity)`
   - `class Cart`: `List<CartLine> lines(long memberId)`, `List<CartLine> lockLines(long memberId)`(장바구니를 잠근다. `Propagation.MANDATORY`). 둘 다 담은 순서
 - API:
-  - `GET /api/cart` → `{items: [{id, productId, productName, imageUrl, variantId, size, price, salePrice, marking: {playerId, name, number, price}, badge: {id, name, price}, quantity, amount, onSale}], itemsAmount}`. `marking`, `badge`는 없으면 `null`. `itemsAmount`는 `onSale`인 항목의 합
+  - `GET /api/cart` → `{items: [{id, productId, productName, imageUrl, variantId, size, price, salePrice, marking: {playerId, name, number, price}, badge: {id, name, price}, quantity, amount, onSale}], itemsAmount}`. `marking`, `badge`는 없으면 `null`. 담은 뒤 배지가 삭제됐으면 `badge`의 `name`은 `null`, `price`는 0. `itemsAmount`는 `onSale`인 항목의 합
   - `POST /api/cart/items` `{variantId, quantity, marking: {playerId} 또는 {name, number}, badgeId}` → 201, 장바구니
   - `PUT /api/cart/items/{id}` `{quantity}` → 200, 장바구니
   - `DELETE /api/cart/items/{id}` → 204
@@ -157,7 +157,7 @@ order/
 - `cart`: 기본 키 `member_id`. 회원별로 잠그기 위한 행이다.
 - `cart_item`: `id`, `member_id`(FK `cart`), `variant_id`, `player_id null`, `marking_name varchar(20) null`, `marking_number int null`, `badge_id null`, `quantity int`, `created_at`, 인덱스 `(member_id, id)`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -170,6 +170,7 @@ order/
 | `같은_항목은_수량을_더하고_다르면_나눈다` | 같은 구성 2번 → 1항목. 마킹, 번호, 배지 중 하나라도 다르면 별도 항목 |
 | `한도를_넘으면_거절한다` | 6 + 5 → 409 `CART_QUANTITY_EXCEEDED`이고 수량은 6. 21번째 항목 → 409 `CART_ITEM_LIMIT_EXCEEDED`. 수량 0, 11 → 400 |
 | `동시에_담아도_한_항목에_수량이_맞는다` | 첫 장바구니에 같은 항목 1개씩 동시 5건 → 1항목, 수량 5 |
+| `장바구니를_잠그면_변경이_기다린다` | `Cart.lockLines`로 잠근 동안 담기가 기다리고, 풀면 201 |
 | `수량을_바꾸고_지운다` | 200, 204, 이후 404 `CART_ITEM_NOT_FOUND` |
 | `다른_회원의_항목은_바꿀_수_없다` | 수정과 삭제 404, 항목은 그대로 |
 | `담은_뒤_살_수_없게_된_항목을_알려준다` | 판매 중지, 마킹 중단, 선수 삭제, 선수 번호 변경, 배지 연결 해제 → `onSale=false`, 합계에서 제외 |
@@ -177,10 +178,10 @@ order/
 | `항목이_늘어도_쿼리_수가_같다` | 항목 2개와 10개의 조회 문장 수가 같음 |
 | `로그인해야_쓸_수_있다` | 401 `LOGIN_REQUIRED` |
 
-- [ ] **Step 2:** `--tests '*CartTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 직접 입력 이름은 `[A-Z][A-Z '-]{0,11}`이다. 장바구니를 바꿀 때는 `insert into cart ... on duplicate key update member_id = member_id`로 행을 만들면서 잠근 뒤 항목을 조회한다. 같은 항목인지는 잠근 상태에서 `ItemSelection`을 비교한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공. 백로그의 마킹 검사 항목을 지운다.
-- [ ] **Step 5: 커밋** `feat(cart): 장바구니와 마킹 선택 추가` 후 병합
+- [x] **Step 2:** `--tests '*CartTest'` → FAIL
+- [x] **Step 3: 구현한다.** 직접 입력 이름은 `[A-Z][A-Z '-]{0,11}`이다. 장바구니를 바꿀 때는 `insert into cart ... on duplicate key update member_id = member_id`로 행을 만들면서 잠근 뒤 항목을 조회한다. 같은 항목인지는 잠근 상태에서 `ItemSelection`을 비교한다.
+- [x] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공. 백로그의 마킹 검사 항목을 지운다.
+- [x] **Step 5: 커밋** `feat(cart): 장바구니와 마킹 선택 추가` 후 병합
 
 ### Task 3: 재고 선점과 해제
 

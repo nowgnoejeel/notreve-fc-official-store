@@ -38,6 +38,10 @@ public class ProductVariant {
         return id;
     }
 
+    public Product getProduct() {
+        return product;
+    }
+
     public Long getProductId() {
         return product.getId();
     }

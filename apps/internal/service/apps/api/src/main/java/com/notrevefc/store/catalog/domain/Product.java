@@ -215,6 +215,11 @@ public class Product {
         return salePrice;
     }
 
+    /** 이름과 번호를 마킹할 수 없으면 {@code null}이다. */
+    public Integer getMarkingPrice() {
+        return markingPrice;
+    }
+
     public ProductStatus getStatus() {
         return status;
     }
