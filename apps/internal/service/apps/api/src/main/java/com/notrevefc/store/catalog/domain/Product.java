@@ -44,6 +44,10 @@ public class Product {
 
     private Integer salePrice;
 
+    /** 실제 판매가. 정렬할 때만 쓰며 DB가 계산한다. */
+    @Column(insertable = false, updatable = false)
+    private int sellingPrice;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private ProductStatus status;

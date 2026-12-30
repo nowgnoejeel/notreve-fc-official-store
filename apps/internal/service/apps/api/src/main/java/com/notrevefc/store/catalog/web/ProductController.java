@@ -1,0 +1,123 @@
+package com.notrevefc.store.catalog.web;
+
+import java.util.List;
+
+import com.notrevefc.store.catalog.application.ProductQueryService;
+import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct;
+import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
+import com.notrevefc.store.catalog.application.ProductQueryService.ProductPage;
+import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
+import com.notrevefc.store.catalog.domain.Badge;
+import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.KitType;
+import com.notrevefc.store.catalog.domain.Player;
+import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductSort;
+import com.notrevefc.store.catalog.domain.Size;
+import com.notrevefc.store.catalog.image.ImageStorage;
+import com.notrevefc.store.common.PageQuery;
+import com.notrevefc.store.common.PageResponse;
+import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/products")
+class ProductController {
+
+    private final ProductQueryService productQueryService;
+
+    ProductController(ProductQueryService productQueryService) {
+        this.productQueryService = productQueryService;
+    }
+
+    @GetMapping
+    PageResponse<ListedProductResponse> list(@ParameterObject @Valid ProductListQuery query,
+            @ParameterObject @Valid PageQuery page) {
+        return PageResponse.of(productQueryService.list(query.toCondition(), page), ListedProductResponse::from);
+    }
+
+    @GetMapping("/{id}")
+    ProductResponse get(@PathVariable long id) {
+        return ProductResponse.from(productQueryService.get(id));
+    }
+
+    record ProductListQuery(
+            Category category,
+
+            Size size,
+
+            KitType kitType,
+
+            @jakarta.validation.constraints.Size(max = 50, message = "검색어는 50자 이내로 입력해 주세요.")
+            String q,
+
+            ProductSort sort) {
+
+        ProductListQuery {
+            q = q == null || q.isBlank() ? null : q.strip();
+            sort = sort == null ? ProductSort.LATEST : sort;
+        }
+
+        private ProductCondition toCondition() {
+            return new ProductCondition(category, size, kitType, q, sort);
+        }
+    }
+
+    record ListedProductResponse(long id, String name, int price, Integer salePrice, String imageUrl,
+            boolean soldOut) {
+
+        private static ListedProductResponse from(ListedProduct product) {
+            return new ListedProductResponse(product.id(), product.name(), product.price(), product.salePrice(),
+                    ImageStorage.urlOf(product.imageFileName()), product.soldOut());
+        }
+    }
+
+    /** @param marking 이름과 번호를 마킹할 수 없으면 {@code null} */
+    record ProductResponse(long id, String name, String description, int price, Integer salePrice,
+            List<Category> categories, String season, KitType kitType, List<String> images,
+            List<SizeResponse> variants, MarkingResponse marking, List<BadgeOptionResponse> badges) {
+
+        private static ProductResponse from(ProductPage product) {
+            ProductDetails details = product.details();
+            return new ProductResponse(product.id(), details.name(), details.description(), details.price(),
+                    details.salePrice(), details.categories().stream().sorted().toList(), details.season(),
+                    details.kitType(), product.imageFileNames().stream().map(ImageStorage::urlOf).toList(),
+                    product.sizes().stream().map(SizeResponse::from).toList(),
+                    details.markingPrice() == null ? null : MarkingResponse.of(details.markingPrice(),
+                            product.players()),
+                    product.badges().stream().map(BadgeOptionResponse::from).toList());
+        }
+    }
+
+    record SizeResponse(long id, Size size, boolean soldOut) {
+
+        private static SizeResponse from(SizeOption option) {
+            return new SizeResponse(option.variantId(), option.size(), option.soldOut());
+        }
+    }
+
+    record MarkingResponse(int price, List<PlayerOptionResponse> players) {
+
+        private static MarkingResponse of(int price, List<Player> players) {
+            return new MarkingResponse(price, players.stream().map(PlayerOptionResponse::from).toList());
+        }
+    }
+
+    record PlayerOptionResponse(long id, String name, int number) {
+
+        private static PlayerOptionResponse from(Player player) {
+            return new PlayerOptionResponse(player.getId(), player.getName(), player.getNumber());
+        }
+    }
+
+    record BadgeOptionResponse(long id, String name, int price) {
+
+        private static BadgeOptionResponse from(Badge badge) {
+            return new BadgeOptionResponse(badge.getId(), badge.getName(), badge.getPrice());
+        }
+    }
+}

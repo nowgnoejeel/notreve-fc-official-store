@@ -1,5 +1,7 @@
 package com.notrevefc.store.catalog.domain;
 
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
 /** 상품 목록의 조건. */
@@ -10,6 +12,24 @@ public final class ProductSpecifications {
 
     public static Specification<Product> hasStatus(ProductStatus status) {
         return (product, query, builder) -> builder.equal(product.get("status"), status);
+    }
+
+    public static Specification<Product> inCategory(Category category) {
+        return (product, query, builder) -> builder.isMember(category, product.get("categories"));
+    }
+
+    /** 품절이어도 그 사이즈로 등록한 상품이면 포함한다. */
+    public static Specification<Product> hasSize(Size size) {
+        return (product, query, builder) -> {
+            Subquery<Integer> variants = query.subquery(Integer.class);
+            Root<ProductVariant> variant = variants.from(ProductVariant.class);
+            return builder.exists(variants.select(builder.literal(1))
+                    .where(builder.equal(variant.get("product"), product), builder.equal(variant.get("size"), size)));
+        };
+    }
+
+    public static Specification<Product> hasKitType(KitType kitType) {
+        return (product, query, builder) -> builder.equal(product.get("kitType"), kitType);
     }
 
     /** 이름의 일부가 같은 상품. {@code %}와 {@code _}도 글자 그대로 찾는다. */
