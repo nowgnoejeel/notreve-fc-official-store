@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: payment-gateway
+  threads:
+    virtual:
+      # 지연하는 동안 OS 스레드를 붙잡지 않는다.
+      enabled: true
+  main:
+    # 가상 스레드만 남아도 서버가 꺼지지 않게 한다.
+    keep-alive: true
+
+server:
+  port: 9090
+  # 인증이 없는 테스트용 서버이므로 외부에 열지 않는다.
+  address: 127.0.0.1
+
+fakepay:
+  notification-url: http://localhost:8080/api/payments/notifications
+  # 로컬에서만 쓰는 값이다. 스토어의 값과 같아야 한다.
+  notification-secret: local-notification-secret
+  delay:
+    median: 200ms
+    p99: 1s
+    max: 3s
+  lost-response-hold: 30s
+  late-approval-after: 35m

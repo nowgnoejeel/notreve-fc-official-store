@@ -101,7 +101,7 @@ member/security/SecurityConfig*
 - Test: `src/test/java/com/fakepay/PaymentGatewayTest.java`, `ResponseDelayTest.java`
 
 **Interfaces (스토어와의 약속):**
-- `POST /payments` `{reference, amount, currency: "GBP", cardToken}` → 200 `{reference, status, amount, refundedAmount}`. `status`는 `PROCESSING`, `APPROVED`, `DECLINED`. 같은 `reference`를 다시 보내면 새로 결제하지 않고 처음 결과를 준다.
+- `POST /payments` `{reference, amount, currency: "GBP", cardToken}` → 200 `{reference, status, amount, refundedAmount}`. `status`는 `PROCESSING`, `APPROVED`, `DECLINED`. 같은 `reference`를 다시 보내면 새로 결제하지 않고 처음 결과를 준다. 처음 결제가 아직 처리 중이면 `PROCESSING`이다.
 - `GET /payments/{reference}` → 200 같은 형식, 없으면 404
 - `POST /payments/{reference}/refunds` `{refundReference, amount}` → 200 `{refundReference, status: "REFUNDED", amount}`. 같은 `refundReference`는 한 번만 환불한다. 환불 실패 카드는 502, 승인되지 않았거나 남은 금액보다 많으면 409
 - 알림: `POST {notification-url}` `{reference, status, amount}`, 헤더 `Fakepay-Signature: t=<epoch 초>,v1=<hex>`. 서명 대상은 `<t>.<본문>`. 2xx가 아니면 1초, 5초, 30초 뒤에 새로 서명해 다시 보낸다.
@@ -117,7 +117,7 @@ member/security/SecurityConfig*
 | `tok_amount_mismatch` | 요청보다 100펜스 많게 승인 |
 | `tok_late_approval` | 응답을 30초 붙잡고 `PROCESSING`으로 있다가 35분 뒤 승인하고 알림 |
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** 알림은 JDK `HttpServer`로 받는다. 시간 설정은 짧게 바꾼다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** 알림은 JDK `HttpServer`로 받는다. 시간 설정은 짧게 바꾼다.
 
 | 테스트 | 확인 |
 |---|---|
@@ -129,13 +129,15 @@ member/security/SecurityConfig*
 | `알림에_서명한다` | 받은 본문으로 계산한 HMAC과 같음. 중복 카드는 3번 |
 | `알림이_실패하면_다시_보낸다` | 첫 응답 500 → 두 번째 알림이 옴 |
 | `환불은_한_번만_한다` | 같은 `refundReference` 동시 10건 → `refundedAmount`는 한 번 값. 실패 카드 502, 금액 초과 409 |
-| `지연이_스레드를_점유하지_않는다` | 지연 1초 고정, 동시 1,000건 → 모두 200, 10초 안에 끝남 |
+| `환불할_수_없는_결제는_거절한다` | 거절된 결제 409, 없는 결제 404, 환불 실패 카드 502 |
+| `잘못된_요청은_거절한다` | 빈 본문, 빈 번호, 금액 0, GBP가 아닌 통화 → 400 |
+| `지연이_스레드를_점유하지_않는다` | 지연 3초 고정, 동시 1,000건 → 모두 200, 10초 안에 끝남. 1초로는 스레드 200개를 점유해도 5초에 끝나 구분할 수 없다 |
 | `지연은_설정한_분포를_따른다` | 시드를 고정한 10만 개의 중앙값과 p99가 설정의 ±5%, 최댓값은 `delay.max` 이하 |
 
-- [ ] **Step 2:** `./gradlew test` → FAIL
-- [ ] **Step 3: 구현한다.** `spring.threads.virtual.enabled=true`, `spring.main.keep-alive=true`. 기록은 `ConcurrentHashMap`에 두고 같은 결제의 변경은 `compute`로 처리한다. 지연은 로그 정규분포이고 `sigma = ln(p99 / median) / 2.326`이다. 잠금을 쥔 채 지연하지 않는다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(external): 가짜 결제 서버 추가` 후 병합하고 푸시. CI의 두 작업이 모두 성공하는지 확인.
+- [x] **Step 2:** `./gradlew test` → FAIL
+- [x] **Step 3: 구현한다.** `spring.threads.virtual.enabled=true`, `spring.main.keep-alive=true`. 기록은 `ConcurrentHashMap`에 두고 같은 결제의 변경은 `compute`로 처리한다. 지연은 로그 정규분포이고 `sigma = ln(p99 / median) / 2.326`이다. 잠금을 쥔 채 지연하지 않는다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(external): 가짜 결제 서버 추가` 후 병합하고 푸시. CI의 두 작업이 모두 성공하는지 확인.
 
 ### Task 2: 판매 확정과 주문한 항목 빼기
 
