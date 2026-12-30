@@ -105,12 +105,25 @@ order/
 - [x] **Step 4:** 명단 잠금을 구현한다. `--tests '*PlayerAdminTest'` → PASS, `./gradlew build` → 성공. 백로그 항목을 지운다.
 - [x] **Step 5: 커밋** `refactor(catalog): 선수의 시즌 구분 제거`, `fix(catalog): 선수 변경이 겹칠 때 생기는 교착 해결` 후 병합
 
+### Task 1-1: 배지의 시즌 제거
+
+**브랜치:** `feature/badge-without-season`
+
+**결정 (2026-12-30 추가 승인):** 시즌이 바뀌어도 같은 배지를 쓰므로 배지에서 시즌을 없앤다. 이름은 전체에서 겹치지 않는다. 마이그레이션(`V11__badge_without_season.sql`)은 시즌 칸만 없앤다. 기존 데이터는 로컬 예시 데이터뿐이라 DB를 지우고 새로 만들었다.
+
+- API: `GET /api/admin/badges`, `POST` `{name, price}`. 응답 항목은 `{id, name, price}`
+- 오류: `BADGE_NOT_ALLOWED` 400(`KIT`가 아닌 상품에 연결), `BADGE_STILL_LINKED` 409(배지가 연결된 채로 `KIT`에서 뺌. `BADGE_SEASON_MISMATCH`를 대신함)
+
+- [x] **Step 1:** 테스트에서 배지의 시즌을 빼고 실패를 확인한 뒤 구현한다. `./gradlew build` → 성공
+- [x] **Step 2:** 예시 배지와 선수를 실제 이름으로 바꾸고, 로컬 DB를 새로 만들어 확인한다.
+- [x] **Step 3: 커밋** `refactor(catalog): 배지의 시즌 구분 제거`, `chore(catalog): 예시 배지와 선수를 실제 이름으로 변경` 후 병합
+
 ### Task 2: 장바구니와 마킹 선택
 
 **브랜치:** `feature/cart`
 
 **Files:**
-- Create: `db/migration/V11__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
+- Create: `db/migration/V12__cart.sql`, 파일 구조의 `catalog` 공개 타입과 `ItemQuoteService`, `cart/*`
 - Modify: `CatalogErrorCode.java`, `ProductRepository.java`, `docs/backlog.md`
 - Test: `cart/CartTest.java`. `catalog/CatalogTables`를 테스트 최상위 패키지의 공개 클래스 `StoreTables`로 옮기고 장바구니 테이블을 더한다. 판매 중인 상품을 만드는 도우미 `TestCatalog`를 추가한다.
 
@@ -165,7 +178,7 @@ order/
 **브랜치:** `feature/inventory-reservation`
 
 **Files:**
-- Create: `db/migration/V12__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
+- Create: `db/migration/V13__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
 - Modify: `Inventory.java`, `StockService.java`, `Stock.java`, `StockChange.java`, `StockChangeType.java`, `StockRepository.java`, `StockAdminController.java`
 - Test: `inventory/StockReservationTest.java`
 
@@ -200,7 +213,7 @@ order/
 **브랜치:** `feature/order-create`
 
 **Files:**
-- Create: `db/migration/V13__orders.sql`, `member/AddressBook.java`, `order/`의 `CheckoutService`, `OrderService`, `domain/*`, `CheckoutController`, `OrderController`, `IdempotencyKey`, `OrderResponse`
+- Create: `db/migration/V14__orders.sql`, `member/AddressBook.java`, `order/`의 `CheckoutService`, `OrderService`, `domain/*`, `CheckoutController`, `OrderController`, `IdempotencyKey`, `OrderResponse`
 - Modify: `AddressDetails.java`(이동), `AddressService.java`, `BusinessException.java`, `ApiExceptionHandler.java`, `Concurrently.java`(요청마다 번호를 받는 형태 추가), `StoreTables.java`
 - Test: `order/ShippingRegionTest.java`(단위), `order/OrderCreateTest.java`
 

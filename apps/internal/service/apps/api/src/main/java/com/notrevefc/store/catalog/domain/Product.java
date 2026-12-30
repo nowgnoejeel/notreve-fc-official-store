@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import com.notrevefc.store.common.BusinessException;
@@ -92,9 +91,8 @@ public class Product {
 
     public void change(ProductDetails details) {
         validate(details);
-        // 유니폼이 아닌 상품은 시즌이 없으므로 분류를 바꾸는 경우도 함께 막는다.
-        if (!badges.isEmpty() && !Objects.equals(season, details.season())) {
-            throw new BusinessException(CatalogErrorCode.BADGE_SEASON_MISMATCH);
+        if (!badges.isEmpty() && !details.categories().contains(Category.KIT)) {
+            throw new BusinessException(CatalogErrorCode.BADGE_STILL_LINKED);
         }
         this.name = details.name();
         this.description = details.description();
@@ -131,7 +129,7 @@ public class Product {
 
     /** 연결할 배지를 {@code newBadges}로 모두 교체한다. */
     public void changeBadges(Collection<Badge> newBadges) {
-        if (!newBadges.stream().allMatch(badge -> badge.getSeason().equals(season))) {
+        if (!newBadges.isEmpty() && !categories.contains(Category.KIT)) {
             throw new BusinessException(CatalogErrorCode.BADGE_NOT_ALLOWED);
         }
         badges.retainAll(newBadges);

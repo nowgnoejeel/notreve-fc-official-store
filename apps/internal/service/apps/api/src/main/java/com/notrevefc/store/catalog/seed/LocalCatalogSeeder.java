@@ -75,8 +75,8 @@ public class LocalCatalogSeeder implements ApplicationRunner {
         }
         PLAYERS.forEach((number, name) -> playerService.add(name, number));
         Set<Long> badgeIds = Set.of(
-                badgeService.add(SEASON, "리그 배지", 700).getId(),
-                badgeService.add(SEASON, "리그 + 인종차별 반대 배지", 1_200).getId());
+                badgeService.add("리그 배지", 700).getId(),
+                badgeService.add("리그 + 인종차별 반대 배지", 1_200).getId());
         // 대표 상품이 최신순 목록의 앞에 오도록 거꾸로 등록한다.
         samples().reversed().forEach(sample -> create(sample, badgeIds));
     }

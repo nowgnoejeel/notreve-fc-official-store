@@ -245,8 +245,8 @@ class ProductBrowseTest {
 
     @Test
     void 연결된_배지를_보여준다() throws Exception {
-        long league = badgeService.add(SEASON, "리그 배지", 700).getId();
-        long campaign = badgeService.add(SEASON, "리그 + 인종차별 반대 배지", 1200).getId();
+        long league = badgeService.add("리그 배지", 700).getId();
+        long campaign = badgeService.add("리그 + 인종차별 반대 배지", 1200).getId();
         long id = onSale(kit(KitType.HOME, Set.of(Category.KIT), null), Size.M);
         productAdminService.changeBadges(id, Set.of(league, campaign));
 

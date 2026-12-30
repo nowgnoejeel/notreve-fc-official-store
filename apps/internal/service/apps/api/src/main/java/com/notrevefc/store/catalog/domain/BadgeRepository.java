@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface BadgeRepository extends JpaRepository<Badge, Long> {
 
-    List<Badge> findBySeasonOrderById(String season);
+    List<Badge> findAllByOrderById();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Badge b where b.id = :id")

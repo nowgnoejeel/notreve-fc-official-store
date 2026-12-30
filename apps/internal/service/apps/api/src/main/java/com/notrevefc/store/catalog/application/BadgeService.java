@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BadgeService {
 
-    private static final String NAME_UNIQUE_KEY = "uk_badge_season_name";
+    private static final String NAME_UNIQUE_KEY = "uk_badge_name";
 
     private final BadgeRepository badges;
 
@@ -25,13 +25,13 @@ public class BadgeService {
 
     /** 등록한 순서로 반환한다. */
     @Transactional(readOnly = true)
-    public List<Badge> list(String season) {
-        return badges.findBySeasonOrderById(season);
+    public List<Badge> list() {
+        return badges.findAllByOrderById();
     }
 
     @Transactional
-    public Badge add(String season, String name, int price) {
-        return save(new Badge(season, name, price));
+    public Badge add(String name, int price) {
+        return save(new Badge(name, price));
     }
 
     @Transactional
