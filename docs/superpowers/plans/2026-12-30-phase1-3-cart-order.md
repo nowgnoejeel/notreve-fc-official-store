@@ -190,7 +190,7 @@ order/
 **Files:**
 - Create: `db/migration/V14__stock_reservation.sql`, `inventory/NotEnoughStockException.java`
 - Modify: `Inventory.java`, `StockService.java`, `Stock.java`, `StockChange.java`, `StockChangeType.java`, `StockRepository.java`, `StockAdminController.java`
-- Test: `inventory/StockReservationTest.java`
+- Test: `inventory/StockReservationTest.java`. `Concurrently`에 HTTP 요청이 아닌 작업을 동시에 실행하는 `call`을 더한다.
 
 **Interfaces:**
 - Produces (`Inventory`, 모두 `Propagation.MANDATORY`. `quantities`는 옵션 ID별 수량):
@@ -202,7 +202,7 @@ order/
 
 **테이블 `stock_change`:** `reserved_after int not null`(기존 행은 0), `order_id bigint null`을 추가한다. 종류에 `RESERVATION`(수량 양수), `RELEASE`(음수)를 더한다. 이때 수량은 선점 수량의 증감이고 실재고는 그대로다. 선점의 사유는 `주문 선점`이다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -213,10 +213,10 @@ order/
 | `선점한_것보다_많이_풀_수_없다` | `IllegalStateException`, 재고는 그대로 |
 | `트랜잭션_없이_선점할_수_없다` | `IllegalTransactionStateException` |
 
-- [ ] **Step 2:** `--tests '*StockReservationTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 수량 규칙은 `Stock.reserve(int)`, `Stock.release(int)`에 둔다.
-- [ ] **Step 4:** `--tests '*Stock*Test'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(inventory): 재고 선점과 해제 추가` 후 병합
+- [x] **Step 2:** `--tests '*StockReservationTest'` → FAIL
+- [x] **Step 3: 구현한다.** 수량 규칙은 `Stock.reserve(int)`, `Stock.release(int)`에 둔다.
+- [x] **Step 4:** `--tests '*Stock*Test'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(inventory): 재고 선점과 해제 추가` 후 병합
 
 ### Task 4: 주문 확인과 주문 생성
 

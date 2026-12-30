@@ -29,23 +29,33 @@ public class StockChange {
 
     private int onHandAfter;
 
+    private int reservedAfter;
+
     private String reason;
 
     private Long adminId;
+
+    private Long orderId;
 
     private Instant createdAt;
 
     protected StockChange() {
     }
 
-    /** @param stock 수량을 바꾼 뒤의 재고 */
-    public StockChange(Stock stock, StockChangeType type, int quantity, String reason, Long adminId) {
+    /**
+     * @param stock 수량을 바꾼 뒤의 재고
+     * @param adminId 관리자가 직접 바꾸지 않았으면 {@code null}
+     * @param orderId 주문 때문에 바뀐 것이 아니면 {@code null}
+     */
+    public StockChange(Stock stock, StockChangeType type, int quantity, String reason, Long adminId, Long orderId) {
         this.variantId = stock.getVariantId();
         this.type = type;
         this.quantity = quantity;
         this.onHandAfter = stock.level().onHand();
+        this.reservedAfter = stock.level().reserved();
         this.reason = reason;
         this.adminId = adminId;
+        this.orderId = orderId;
         this.createdAt = Instant.now();
     }
 
@@ -65,12 +75,20 @@ public class StockChange {
         return onHandAfter;
     }
 
+    public int getReservedAfter() {
+        return reservedAfter;
+    }
+
     public String getReason() {
         return reason;
     }
 
     public Long getAdminId() {
         return adminId;
+    }
+
+    public Long getOrderId() {
+        return orderId;
     }
 
     public Instant getCreatedAt() {

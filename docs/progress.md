@@ -4,13 +4,13 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 진행 중(Task 1, 1-1, 1-2, 2 완료)
-- 브랜치: `develop`. `feature/cart`가 남아 있으면 Task 2의 커밋이나 병합을 승인받는 중이다.
+- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 진행 중(Task 1, 1-1, 1-2, 2, 3 완료)
+- 브랜치: `develop`. `feature/inventory-reservation`이 남아 있으면 Task 3의 커밋이나 병합을 승인받는 중이다.
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. `docs/superpowers/plans/2026-12-30-phase1-3-cart-order.md`의 Task 3부터 직접 구현한다(`superpowers:executing-plans`).
+1. `docs/superpowers/plans/2026-12-30-phase1-3-cart-order.md`의 Task 4부터 직접 구현한다(`superpowers:executing-plans`).
 
 ## 로컬 실행
 

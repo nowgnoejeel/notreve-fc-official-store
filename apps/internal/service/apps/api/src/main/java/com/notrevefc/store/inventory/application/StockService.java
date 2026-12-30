@@ -1,12 +1,15 @@
 package com.notrevefc.store.inventory.application;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import com.notrevefc.store.common.BusinessException;
 import com.notrevefc.store.common.PageQuery;
+import com.notrevefc.store.inventory.NotEnoughStockException;
 import com.notrevefc.store.inventory.StockLevel;
 import com.notrevefc.store.inventory.domain.InventoryErrorCode;
 import com.notrevefc.store.inventory.domain.Stock;
@@ -57,6 +60,43 @@ public class StockService {
                 adminId);
     }
 
+    /** 재고 행을 ID 순서로 한 번에 잠근다. */
+    @Transactional
+    public void lock(Collection<Long> variantIds) {
+        findAllForUpdate(variantIds);
+    }
+
+    /**
+     * @param quantities 옵션 ID별 수량
+     * @throws NotEnoughStockException 하나라도 부족할 때. 아무것도 선점하지 않는다.
+     */
+    @Transactional
+    public void reserve(long orderId, Map<Long, Integer> quantities) {
+        List<Stock> locked = findAllForUpdate(quantities.keySet());
+        Set<Long> notEnough = locked.stream()
+                .filter(stock -> !stock.canReserve(quantities.get(stock.getVariantId())))
+                .map(Stock::getVariantId)
+                .collect(Collectors.toSet());
+        if (!notEnough.isEmpty()) {
+            throw new NotEnoughStockException(notEnough);
+        }
+        for (Stock stock : locked) {
+            int quantity = quantities.get(stock.getVariantId());
+            stock.reserve(quantity);
+            changes.save(new StockChange(stock, StockChangeType.RESERVATION, quantity, "주문 선점", null, orderId));
+        }
+    }
+
+    /** @param quantities 옵션 ID별 수량 */
+    @Transactional
+    public void release(long orderId, Map<Long, Integer> quantities, String reason) {
+        for (Stock stock : findAllForUpdate(quantities.keySet())) {
+            int quantity = quantities.get(stock.getVariantId());
+            stock.release(quantity);
+            changes.save(new StockChange(stock, StockChangeType.RELEASE, -quantity, reason, null, orderId));
+        }
+    }
+
     /** 최신순으로 반환한다. */
     @Transactional(readOnly = true)
     public Page<StockChange> changes(long variantId, PageQuery page) {
@@ -70,8 +110,17 @@ public class StockService {
             String reason, Long adminId) {
         Stock stock = stocks.findByIdForUpdate(variantId).orElseThrow(StockService::stockNotFound);
         change.accept(stock);
-        changes.save(new StockChange(stock, type, quantity, reason, adminId));
+        changes.save(new StockChange(stock, type, quantity, reason, adminId, null));
         return stock.level();
+    }
+
+    private List<Stock> findAllForUpdate(Collection<Long> variantIds) {
+        Set<Long> ids = Set.copyOf(variantIds);
+        List<Stock> locked = stocks.findAllByIdForUpdate(ids);
+        if (locked.size() != ids.size()) {
+            throw stockNotFound();
+        }
+        return locked;
     }
 
     private static BusinessException stockNotFound() {
