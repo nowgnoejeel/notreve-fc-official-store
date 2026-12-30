@@ -33,4 +33,31 @@ public class Inventory {
     public StockLevel receive(long variantId, int quantity, String reason, Long adminId) {
         return stockService.receive(variantId, quantity, reason, adminId);
     }
+
+    /** 재고 행을 옵션 ID 순서로 한 번에 잠근다. 선점과 해제를 함께 할 때 관련된 옵션을 모두 모아 먼저 호출한다. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lock(Collection<Long> variantIds) {
+        stockService.lock(variantIds);
+    }
+
+    /**
+     * 주문이 재고를 선점한다. 주문과 함께 저장되거나 취소되도록 주문을 저장한 트랜잭션에서 호출해야 한다.
+     *
+     * @param quantities 옵션 ID별 수량
+     * @throws NotEnoughStockException 하나라도 부족할 때. 아무것도 선점하지 않는다.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void reserve(long orderId, Map<Long, Integer> quantities) {
+        stockService.reserve(orderId, quantities);
+    }
+
+    /**
+     * 주문이 선점한 재고를 푼다. 주문 상태를 바꾼 트랜잭션에서 호출해야 한다.
+     *
+     * @param quantities 옵션 ID별 수량
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void release(long orderId, Map<Long, Integer> quantities, String reason) {
+        stockService.release(orderId, quantities, reason);
+    }
 }

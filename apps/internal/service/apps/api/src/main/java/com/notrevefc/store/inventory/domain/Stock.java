@@ -35,6 +35,24 @@ public class Stock {
         onHand += quantity;
     }
 
+    public boolean canReserve(int quantity) {
+        return quantity <= level().available();
+    }
+
+    public void reserve(int quantity) {
+        if (!canReserve(quantity)) {
+            throw new IllegalStateException("판매 가능한 수량보다 많이 선점할 수 없습니다: " + variantId);
+        }
+        reserved += quantity;
+    }
+
+    public void release(int quantity) {
+        if (quantity > reserved) {
+            throw new IllegalStateException("선점한 수량보다 많이 풀 수 없습니다: " + variantId);
+        }
+        reserved -= quantity;
+    }
+
     public Long getVariantId() {
         return variantId;
     }

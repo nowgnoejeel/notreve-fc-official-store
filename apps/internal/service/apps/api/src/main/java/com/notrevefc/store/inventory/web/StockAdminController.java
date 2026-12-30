@@ -95,12 +95,13 @@ class StockAdminController {
         }
     }
 
-    record StockChangeResponse(long id, StockChangeType type, int quantity, int onHandAfter, String reason,
-            Long adminId, Instant createdAt) {
+    record StockChangeResponse(long id, StockChangeType type, int quantity, int onHandAfter, int reservedAfter,
+            String reason, Long adminId, Long orderId, Instant createdAt) {
 
         private static StockChangeResponse from(StockChange change) {
             return new StockChangeResponse(change.getId(), change.getType(), change.getQuantity(),
-                    change.getOnHandAfter(), change.getReason(), change.getAdminId(), change.getCreatedAt());
+                    change.getOnHandAfter(), change.getReservedAfter(), change.getReason(), change.getAdminId(),
+                    change.getOrderId(), change.getCreatedAt());
         }
     }
 }

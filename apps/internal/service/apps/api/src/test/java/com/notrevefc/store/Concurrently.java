@@ -2,6 +2,7 @@ package com.notrevefc.store;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -15,22 +16,27 @@ public final class Concurrently {
 
     /** 같은 요청을 동시에 보내고 응답 상태를 모은다. */
     public static List<Integer> send(int requests, Request request) throws Exception {
+        return call(requests, () -> request.send().andReturn().getResponse().getStatus());
+    }
+
+    /** 같은 작업을 동시에 실행하고 결과를 모은다. 하나라도 예외로 끝나면 실패한다. */
+    public static <T> List<T> call(int times, Callable<T> task) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
-        List<Integer> statuses = new ArrayList<>();
-        try (var executor = Executors.newFixedThreadPool(requests)) {
-            List<Future<Integer>> futures = new ArrayList<>();
-            for (int i = 0; i < requests; i++) {
+        List<T> results = new ArrayList<>();
+        try (var executor = Executors.newFixedThreadPool(times)) {
+            List<Future<T>> futures = new ArrayList<>();
+            for (int i = 0; i < times; i++) {
                 futures.add(executor.submit(() -> {
                     start.await();
-                    return request.send().andReturn().getResponse().getStatus();
+                    return task.call();
                 }));
             }
             start.countDown();
-            for (Future<Integer> future : futures) {
-                statuses.add(future.get());
+            for (Future<T> future : futures) {
+                results.add(future.get());
             }
         }
-        return statuses;
+        return results;
     }
 
     public interface Request {
