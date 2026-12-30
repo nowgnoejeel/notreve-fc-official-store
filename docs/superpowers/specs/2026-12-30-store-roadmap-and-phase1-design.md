@@ -84,15 +84,26 @@
 
 - 백엔드: Java, Spring Boot, JPA, MySQL [결정]
 - 프론트엔드: Next.js [결정]
-- 버전은 구현 시작 시점의 안정 버전(LTS 우선)을 쓴다. [제안]
+- 1-1에서 쓸 기술: Java 25, Spring Boot 4.2.1, MySQL 9.7 LTS, Gradle(Groovy), Spring Modulith, Flyway, Testcontainers, Spring Session JDBC, springdoc [결정]
 
 ```
-backend/        스토어 모놀리스
-fake-external/  가짜 결제 서버 (3단계에서 환율 API 추가)
-frontend/       Next.js 고객 화면 + 관리자 화면
-docs/           설계, 기술 결정 기록, 실행 안내
-compose.yaml    MySQL · Mailpit · 가짜 서버 · 백엔드 · 프론트엔드
+apps/
+├─ external/          통제하지 않는 외부 시스템의 대역 (가짜 결제 서버, 3단계에서 환율 API)
+└─ internal/          직접 만들고 운영하는 스토어
+   ├─ client/         프론트엔드 워크스페이스
+   │  ├─ apps/web     Next.js 앱. 관리자 화면은 /admin 경로에 둔다
+   │  └─ packages/    공유 코드
+   └─ service/        백엔드 Gradle 멀티 프로젝트
+      ├─ apps/api     Spring Boot 모놀리스. 업무 모듈은 이 안의 패키지다
+      ├─ build-logic/ 공유 Gradle 빌드 규칙
+      └─ platform/    내부 BOM (라이브러리 버전 관리)
+infra/
+├─ docker/            Compose와 컨테이너 설정
+└─ k6/                부하 테스트 스크립트 (4단계)
+docs/                 설계, 기술 결정 기록, 진행 상황
 ```
+
+폴더 구조는 사용자가 설계했다. [결정] 스토어와 `external`은 HTTP로만 통신하고 코드를 공유하지 않는다. [결정]
 
 ### 모듈
 | 모듈 | 책임 |

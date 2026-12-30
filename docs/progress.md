@@ -4,21 +4,17 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1 구현 계획 준비 중 (코드 없음)
+- 로드맵: **1단계 판매 핵심**, 1-1 Task 1 시작 전 (코드 없음)
 - 브랜치: `develop`
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. 사용자가 만든 레포 구조(`apps/`, `infra/`)를 바르게 이해했는지 확인받는다.
-2. 설계 문서 5장의 폴더 구조를 확인된 구조로 고치고, 아래 기술 선택도 옮긴다.
-3. GitHub 원격 저장소를 연결한다.
-4. 1-1 구현 계획을 `docs/superpowers/plans/`에 작성하고 승인받는다. `superpowers:writing-plans` 스킬을 쓴다.
+1. 1-1 구현 계획의 Task 1부터 구현한다: `docs/superpowers/plans/2026-12-30-phase1-1-foundation-member.md`
 
 ## 승인 대기
 
-- 레포 구조 해석
-- 원격 저장소의 공개 범위
+- (1-3 설계 때) 영국이 아닌 배송지로 주문하면 어떻게 할지. 배송지는 전 세계 주소를 받지만, 1단계 배송은 영국 내 일반 배송뿐이고 해외 배송은 3단계에 있다.
 
 ## 1단계 분할 (승인됨)
 
@@ -29,10 +25,6 @@
 - [ ] 1-3 장바구니, 주문, 재고 선점·만료
 - [ ] 1-4 가짜 결제 서버, 결제, 취소·환불, 배송 상태, 이메일
 - [ ] 1-5 Next.js 고객·관리자 화면, README
-
-## 1-1 기술 선택 (승인됨)
-
-Java 25, Spring Boot 4.2.1, MySQL 9.7 LTS, Gradle (Groovy), Spring Modulith, Flyway, Testcontainers, Spring Session JDBC, springdoc
 
 ## 로드맵
 
