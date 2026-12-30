@@ -53,6 +53,15 @@ public class Stock {
         reserved -= quantity;
     }
 
+    /** 선점한 수량을 판매한다. */
+    public void sell(int quantity) {
+        if (quantity > reserved) {
+            throw new IllegalStateException("선점한 수량보다 많이 팔 수 없습니다: " + variantId);
+        }
+        onHand -= quantity;
+        reserved -= quantity;
+    }
+
     public Long getVariantId() {
         return variantId;
     }
