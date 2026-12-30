@@ -11,11 +11,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 번호가 겹치는지는 동시 요청에도 맞도록 DB의 고유 제약으로 판단한다. */
+/**
+ * 번호가 겹치는지는 동시 요청에도 맞도록 DB의 고유 제약으로 판단한다.
+ * 선수를 바꾸는 작업은 서로 교착되지 않도록 모두 명단을 먼저 잠근다.
+ */
 @Service
 public class PlayerService {
 
-    private static final String NUMBER_UNIQUE_KEY = "uk_player_season_number";
+    private static final String NUMBER_UNIQUE_KEY = "uk_player_number";
 
     private final PlayerRepository players;
 
@@ -25,13 +28,14 @@ public class PlayerService {
 
     /** 번호순으로 반환한다. */
     @Transactional(readOnly = true)
-    public List<Player> list(String season) {
-        return players.findBySeasonOrderByNumber(season);
+    public List<Player> list() {
+        return players.findAllByOrderByNumber();
     }
 
     @Transactional
-    public Player add(String season, String name, int number) {
-        return save(new Player(season, name, number));
+    public Player add(String name, int number) {
+        players.lockRoster();
+        return save(new Player(name, number));
     }
 
     @Transactional
@@ -58,6 +62,7 @@ public class PlayerService {
     }
 
     private Player lockPlayer(long playerId) {
+        players.lockRoster();
         return players.findByIdForUpdate(playerId)
                 .orElseThrow(() -> new BusinessException(CatalogErrorCode.PLAYER_NOT_FOUND));
     }

@@ -12,7 +12,7 @@ public enum CatalogErrorCode implements ErrorCode {
     KIT_INFO_INVALID(HttpStatus.BAD_REQUEST, "시즌과 유니폼 종류는 유니폼 분류에만, 둘 다 입력해야 합니다."),
     MARKING_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "유니폼만 마킹할 수 있습니다."),
     PLAYER_NOT_FOUND(HttpStatus.NOT_FOUND, "선수를 찾을 수 없습니다."),
-    PLAYER_NUMBER_DUPLICATED(HttpStatus.CONFLICT, "이 시즌에 이미 등록된 번호입니다."),
+    PLAYER_NUMBER_DUPLICATED(HttpStatus.CONFLICT, "이미 등록된 번호입니다."),
     BADGE_NOT_FOUND(HttpStatus.NOT_FOUND, "배지를 찾을 수 없습니다."),
     BADGE_NAME_DUPLICATED(HttpStatus.CONFLICT, "이 시즌에 이미 등록된 배지 이름입니다."),
     BADGE_IN_USE(HttpStatus.CONFLICT, "상품에 연결된 배지는 삭제할 수 없습니다."),

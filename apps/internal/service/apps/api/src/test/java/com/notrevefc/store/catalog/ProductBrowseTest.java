@@ -228,10 +228,9 @@ class ProductBrowseTest {
     }
 
     @Test
-    void 마킹_가능한_유니폼은_그_시즌_선수를_보여준다() throws Exception {
-        playerService.add(SEASON, "HARPER", 9);
-        long stone = playerService.add(SEASON, "STONE", 1).getId();
-        playerService.add("2025-26", "OLDMAN", 5);
+    void 마킹_가능한_유니폼은_현재_선수를_보여준다() throws Exception {
+        playerService.add("HARPER", 9);
+        long stone = playerService.add("STONE", 1).getId();
         long markable = onSale(kit(KitType.HOME, Set.of(Category.KIT), 1500), Size.M);
         long notMarkable = onSale(kit(KitType.AWAY, Set.of(Category.KIT), null), Size.M);
 
