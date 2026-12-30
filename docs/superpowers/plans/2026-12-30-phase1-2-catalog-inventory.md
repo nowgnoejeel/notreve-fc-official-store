@@ -362,15 +362,16 @@ catalog/                                           공개 타입은 1-3에서 �
 **브랜치:** `feature/catalog-seed`
 
 **Files:**
-- Create: `catalog/seed/LocalCatalogSeeder.java`
+- Create: `catalog/seed/{LocalCatalogSeeder,SampleImage}.java`
+- Modify: `application.yaml`, `ApiExceptionHandler.java`(아래 최종 검토)
 - Test: `catalog/LocalCatalogSeederTest.java`
 
 **Interfaces:**
 - Consumes: `ProductAdminService`, `ProductImageService`, `PlayerService`, `BadgeService`, `Inventory.receive`
 
-**예시 데이터:** 2026-27 시즌의 가상 선수 11명과 결정 표의 배지 2종. 배지는 예시 유니폼 모두에 연결한다. 상품 12건은 모든 분류와 유니폼 종류를 하나 이상 포함하고, 판매 중 10건, 준비 중 1건, 판매 중지 1건이다. 전체 품절 상품과 일부 사이즈만 품절인 상품을 하나씩 둔다. 클리어런스 상품에는 모두 할인가를 넣는다. 이미지는 단색 배경과 유니폼 도형을 Java2D로 그려 만든다.
+**예시 데이터:** 2026-27 시즌의 가상 선수 11명과 결정 표의 배지 2종. 배지는 예시 유니폼 모두에 연결한다. 상품 12건은 모든 분류와 유니폼 종류를 하나 이상 포함하고, 판매 중 10건, 준비 중 1건, 판매 중지 1건이다. 전체 품절 상품과 일부 사이즈만 품절인 상품을 하나씩 둔다. 클리어런스 상품에는 모두 할인가를 넣는다. 이미지는 단색 배경과 유니폼, 머플러, 머그컵 도형을 Java2D로 그려 만든다. 중간에 실패하면 일부만 남지 않도록 한 트랜잭션에서 만든다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -378,8 +379,14 @@ catalog/                                           공개 타입은 1-3에서 �
 | `예시_상품은_모든_분류와_유니폼_종류를_포함한다` | `Category`, `KitType`의 모든 값 |
 | `기본_프로필에는_예시_상품_생성기가_없다` | `LocalCatalogSeeder` 빈이 없음 |
 
-- [ ] **Step 2:** `--tests '*LocalCatalogSeederTest'` → FAIL
-- [ ] **Step 3: 구현한다.** `@Profile("local")` `ApplicationRunner`다. 상품이 하나라도 있으면 아무것도 하지 않는다. 리포지토리 대신 위 서비스를 호출해 업무 규칙과 재고 이력을 그대로 거친다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5:** 로컬에서 실행해 목록, 상세, 이미지가 로그인 없이 열리고, 예시 관리자로 입고하면 품절이 풀리는지 확인
-- [ ] **Step 6: 커밋** `feat(catalog): 로컬 예시 상품 추가` 후 병합하고 푸시. CI 성공 확인.
+- [x] **Step 2:** `--tests '*LocalCatalogSeederTest'` → FAIL
+- [x] **Step 3: 구현한다.** `@Profile("local")` `ApplicationRunner`다. 상품이 하나라도 있으면 아무것도 하지 않는다. 리포지토리 대신 위 서비스를 호출해 업무 규칙과 재고 이력을 그대로 거친다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5:** 로컬에서 실행해 목록, 상세, 이미지가 로그인 없이 열리고, 예시 관리자로 입고하면 품절이 풀리는지 확인
+- [x] **Step 6: 커밋** `feat(catalog): 로컬 예시 상품 추가` 후 병합하고 푸시. CI 성공 확인.
+
+### 최종 검토에서 고친 것
+
+- 소수로 보낸 금액과 수량(`79.99` → 79), 숫자로 보낸 enum(`1` → `ON_SALE`)을 다른 값으로 저장하지 않고 400으로 거절한다.
+- 형식이 깨진 업로드 요청에 500이 아닌 400으로 응답한다.
+- 가격이 같은 상품의 페이지 테스트가 순서까지 확인하게 한다.

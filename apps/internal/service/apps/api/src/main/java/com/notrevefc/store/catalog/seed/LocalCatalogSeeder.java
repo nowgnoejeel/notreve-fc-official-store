@@ -1,0 +1,152 @@
+package com.notrevefc.store.catalog.seed;
+
+import java.awt.Color;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.notrevefc.store.catalog.application.BadgeService;
+import com.notrevefc.store.catalog.application.PlayerService;
+import com.notrevefc.store.catalog.application.ProductAdminService;
+import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
+import com.notrevefc.store.catalog.application.ProductImageService;
+import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.KitType;
+import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductRepository;
+import com.notrevefc.store.catalog.domain.ProductStatus;
+import com.notrevefc.store.catalog.domain.Size;
+import com.notrevefc.store.inventory.Inventory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 로컬에서 바로 둘러볼 수 있는 예시 상품을 만든다. 관리자 API와 같은 서비스를 거쳐 업무 규칙과 이력을 그대로 지킨다. */
+@Component
+@Profile("local")
+public class LocalCatalogSeeder implements ApplicationRunner {
+
+    private static final String SEASON = "2026-27";
+    private static final int MARKING_PRICE = 1_500;
+    private static final int STOCK = 50;
+
+    private static final Set<Size> ADULT_SIZES = Set.of(Size.S, Size.M, Size.L, Size.XL, Size.XXL);
+    private static final Set<Size> KIDS_SIZES = Set.of(Size.AGE_7_8, Size.AGE_9_10, Size.AGE_11_12, Size.AGE_13_14);
+    private static final Set<Size> ONE_SIZE = Set.of(Size.ONE_SIZE);
+
+    private static final Color GREEN = new Color(0x14532D);
+    private static final Color CREAM = new Color(0xF5E9C8);
+    private static final Color ORANGE = new Color(0xEA580C);
+    private static final Color PURPLE = new Color(0x6B21A8);
+    private static final Color CHARCOAL = new Color(0x27272A);
+
+    /** 가상 선수. 실제 선수의 이름이 아니다. */
+    private static final Map<Integer, String> PLAYERS = Map.ofEntries(
+            Map.entry(1, "WHITLOCK"), Map.entry(2, "ASHBOURNE"), Map.entry(3, "FENWICK"), Map.entry(4, "MARLOWE"),
+            Map.entry(5, "THORNBURY"), Map.entry(6, "KESTREL"), Map.entry(7, "HOLLOWAY"), Map.entry(8, "PEMBERTON"),
+            Map.entry(9, "HARGRAVE"), Map.entry(10, "LOCK-RIDGE"), Map.entry(11, "O'MARROW"));
+
+    private final ProductRepository products;
+    private final ProductAdminService productAdminService;
+    private final ProductImageService productImageService;
+    private final PlayerService playerService;
+    private final BadgeService badgeService;
+    private final Inventory inventory;
+
+    LocalCatalogSeeder(ProductRepository products, ProductAdminService productAdminService,
+            ProductImageService productImageService, PlayerService playerService, BadgeService badgeService,
+            Inventory inventory) {
+        this.products = products;
+        this.productAdminService = productAdminService;
+        this.productImageService = productImageService;
+        this.playerService = playerService;
+        this.badgeService = badgeService;
+        this.inventory = inventory;
+    }
+
+    /** 중간에 실패하면 일부만 남지 않도록 한 트랜잭션에서 만든다. */
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+        if (products.count() > 0) {
+            return;
+        }
+        PLAYERS.forEach((number, name) -> playerService.add(SEASON, name, number));
+        Set<Long> badgeIds = Set.of(
+                badgeService.add(SEASON, "리그 배지", 700).getId(),
+                badgeService.add(SEASON, "리그 + 인종차별 반대 배지", 1_200).getId());
+        // 대표 상품이 최신순 목록의 앞에 오도록 거꾸로 등록한다.
+        samples().reversed().forEach(sample -> create(sample, badgeIds));
+    }
+
+    private void create(Sample sample, Set<Long> badgeIds) {
+        long productId = productAdminService.create(sample.details(), sample.sizes());
+        productImageService.add(productId, sample.image());
+        if (sample.details().kitType() != null) {
+            productAdminService.changeBadges(productId, badgeIds);
+        }
+        for (AdminVariant variant : productAdminService.get(productId).variants()) {
+            if (!sample.soldOutSizes().contains(variant.size())) {
+                inventory.receive(variant.id(), STOCK, "예시 데이터", null);
+            }
+        }
+        if (sample.status() != ProductStatus.DRAFT) {
+            productAdminService.changeStatus(productId, ProductStatus.ON_SALE);
+        }
+        if (sample.status() == ProductStatus.STOPPED) {
+            productAdminService.changeStatus(productId, ProductStatus.STOPPED);
+        }
+    }
+
+    private static List<Sample> samples() {
+        return List.of(
+                kit("2026-27 홈 레플리카 유니폼", 8_000, KitType.HOME, Category.MEN, ADULT_SIZES, GREEN, CREAM),
+                kit("2026-27 원정 레플리카 유니폼", 8_000, KitType.AWAY, Category.MEN, ADULT_SIZES, CREAM, GREEN)
+                        .soldOut(Set.of(Size.S, Size.M)),
+                kit("2026-27 서드 레플리카 유니폼", 8_000, KitType.THIRD, Category.MEN, ADULT_SIZES, PURPLE, CREAM),
+                kit("2026-27 골키퍼 유니폼", 8_500, KitType.GOALKEEPER, Category.MEN, ADULT_SIZES, ORANGE, CHARCOAL),
+                kit("2026-27 여성 홈 레플리카 유니폼", 8_000, KitType.HOME, Category.WOMEN, ADULT_SIZES, GREEN, CREAM),
+                kit("2026-27 키즈 홈 레플리카 유니폼", 6_500, KitType.HOME, Category.KIDS, KIDS_SIZES, GREEN, CREAM),
+                item("트레이닝 티셔츠", 3_500, null, Set.of(Category.TRAINING, Category.MEN), ADULT_SIZES,
+                        SampleImage.SHIRT.draw(CHARCOAL, ORANGE)),
+                item("여성 트레이닝 티셔츠", 3_500, null, Set.of(Category.TRAINING, Category.WOMEN), ADULT_SIZES,
+                        SampleImage.SHIRT.draw(PURPLE, ORANGE)).status(ProductStatus.STOPPED),
+                item("1986 레트로 홈 셔츠", 4_500, null, Set.of(Category.RETRO, Category.MEN), ADULT_SIZES,
+                        SampleImage.SHIRT.draw(GREEN, ORANGE)).soldOut(ADULT_SIZES),
+                item("클래식 머플러", 1_500, null, Set.of(Category.ACCESSORY), ONE_SIZE,
+                        SampleImage.SCARF.draw(GREEN, CREAM)),
+                item("2025-26 트레이닝 티셔츠", 3_000, 1_500, Set.of(Category.CLEARANCE, Category.TRAINING, Category.MEN),
+                        ADULT_SIZES, SampleImage.SHIRT.draw(ORANGE, CREAM)),
+                item("구단 머그컵", 1_200, null, Set.of(Category.ACCESSORY), ONE_SIZE,
+                        SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT));
+    }
+
+    private static Sample kit(String name, int price, KitType type, Category category, Set<Size> sizes, Color color,
+            Color trim) {
+        return new Sample(
+                new ProductDetails(name, name + "입니다. 이름과 번호, 소매 배지를 추가할 수 있습니다.", price, null,
+                        Set.of(Category.KIT, category), SEASON, type, MARKING_PRICE),
+                sizes, Set.of(), ProductStatus.ON_SALE, SampleImage.SHIRT.draw(color, trim));
+    }
+
+    private static Sample item(String name, int price, Integer salePrice, Set<Category> categories, Set<Size> sizes,
+            byte[] image) {
+        return new Sample(
+                new ProductDetails(name, name + "입니다.", price, salePrice, categories, null, null, null),
+                sizes, Set.of(), ProductStatus.ON_SALE, image);
+    }
+
+    private record Sample(ProductDetails details, Set<Size> sizes, Set<Size> soldOutSizes, ProductStatus status,
+            byte[] image) {
+
+        private Sample soldOut(Set<Size> soldOutSizes) {
+            return new Sample(details, sizes, soldOutSizes, status, image);
+        }
+
+        private Sample status(ProductStatus status) {
+            return new Sample(details, sizes, soldOutSizes, status, image);
+        }
+    }
+}
