@@ -113,7 +113,7 @@ class StoreApplicationTest {
 - Create: `.github/workflows/ci.yml`, `common/package-info.java`
 - Test: `ModularityTest.java`
 
-- [ ] **Step 1: 경계 검사 테스트를 작성한다.**
+- [x] **Step 1: 경계 검사 테스트를 작성한다.**
 
 ```java
 class ModularityTest {
@@ -123,10 +123,10 @@ class ModularityTest {
 }
 ```
 
-- [ ] **Step 2: 검사가 실제로 동작하는지 확인한다.** 임시 모듈 `a`, `b`를 만들어 `b`가 `a.internal`의 타입을 참조하게 한다. `./gradlew test --tests '*ModularityTest'` → FAIL. 임시 모듈을 지우면 PASS.
-- [ ] **Step 3: CI를 작성한다.** `main`과 `develop`의 push와 pull request에서 실행한다. `actions/checkout@v7`, `actions/setup-java@v6`(temurin 25), `gradle/actions/setup-gradle@v6`, 작업 폴더 `apps/internal/service`, 명령 `./gradlew build`, 권한 `contents: read`.
-- [ ] **Step 4: 커밋** `test: 모듈 경계 검사 추가`, `ci: 빌드와 테스트 자동화`
-- [ ] **Step 5:** 병합하고 푸시한 뒤 `gh run watch` → 성공
+- [x] **Step 2: 검사가 실제로 동작하는지 확인한다.** 임시 모듈 `a`, `b`를 만들어 `b`가 `a.internal`의 타입을 참조하게 한다. `./gradlew test --tests '*ModularityTest'` → FAIL. 임시 모듈을 지우면 PASS.
+- [x] **Step 3: CI를 작성한다.** `main`과 `develop`의 push와 pull request에서 실행한다. `actions/checkout@v7`, `actions/setup-java@v6`(temurin 25), `gradle/actions/setup-gradle@v6`, 작업 폴더 `apps/internal/service`, 명령 `./gradlew build`, 권한 `contents: read`.
+- [x] **Step 4: 커밋** `test: 모듈 경계 검사 추가`, `ci: 빌드와 테스트 자동화`
+- [x] **Step 5:** 병합하고 푸시한 뒤 `gh run watch` → 성공
 
 ### Task 3: 회원 가입
 
