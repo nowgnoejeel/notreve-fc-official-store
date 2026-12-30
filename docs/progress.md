@@ -4,13 +4,21 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1 완료, 1-2 설계 시작 전
-- 브랜치: `develop`. 기능 브랜치는 1-2 계획을 승인받은 뒤 만든다
+- 로드맵: **1단계 판매 핵심**, 1-1 완료, 이름 정리 후 1-2 설계 시작
+- 브랜치: `develop`. 이름 정리에 쓸 브랜치 이름은 시작할 때 승인받는다
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. 1-2 카탈로그, 마킹, 재고의 구현 계획을 쓰고 승인받는다. 설계 문서의 1단계 내용을 바탕으로 한다.
+1. 1-2를 시작하기 전에 이름의 `notreve`를 `notrevefc`로 통일한다. 기능 변경 없이 이름만 바꾸고, 1-1 구현 계획에 적힌 이름도 함께 고친다.
+   - 루트 패키지: `com.notreve.store` → `com.notrevefc.store`
+   - `apps/internal/service/settings.gradle`의 `rootProject.name`: `notreve-store` → `service`
+   - `application.yaml`의 `spring.application.name`: `notreve-store` → `api`
+   - Gradle 플러그인 ID와 파일 이름: `notreve.java-conventions` → `notrevefc.java-conventions`
+   - 예시 계정의 이메일: `@notreve.local` → `@notrevefc.local`. 아래 로컬 실행의 계정도 고친다.
+   - 그대로 둔다: 구단 이름 `Notreve FC`, 레포와 Docker Compose의 이름 `notreve-fc-official-store`
+   - 로컬 DB에는 이전 이메일의 예시 계정과, 이전 `LoginMember` 클래스 이름이 저장돼 읽을 수 없는 로그인 세션이 남는다. 정리하는 방법을 시작할 때 함께 승인받는다.
+2. 1-2 카탈로그, 마킹, 재고의 구현 계획을 쓰고 승인받는다. 설계 문서의 1단계 내용을 바탕으로 한다.
 
 ## 로컬 실행
 
