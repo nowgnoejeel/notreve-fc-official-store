@@ -3,9 +3,13 @@ package com.notreve.store.member.application;
 import com.notreve.store.common.ErrorCode;
 import org.springframework.http.HttpStatus;
 
-enum MemberErrorCode implements ErrorCode {
+public enum MemberErrorCode implements ErrorCode {
 
-    EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 가입된 이메일입니다.");
+    EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
+    // 가입 여부를 알 수 없도록 없는 이메일과 틀린 비밀번호를 구분하지 않는다.
+    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."),
+    LOGIN_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다.");
 
     private final HttpStatus status;
     private final String message;

@@ -1,8 +1,8 @@
 package com.notreve.store.member;
 
+import static com.notreve.store.CsrfCookie.csrfCookie;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -140,7 +140,7 @@ class MemberSignupTest {
 
     @Test
     void 읽을_수_없는_본문은_잘못된_입력이다() throws Exception {
-        mvc.perform(post("/api/members").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{"))
+        mvc.perform(post("/api/members").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
     }
@@ -156,7 +156,7 @@ class MemberSignupTest {
 
     private ResultActions signUp(String email, String password, String name) throws Exception {
         return mvc.perform(post("/api/members")
-                .with(csrf())
+                .with(csrfCookie())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"email": %s, "password": %s, "name": %s}

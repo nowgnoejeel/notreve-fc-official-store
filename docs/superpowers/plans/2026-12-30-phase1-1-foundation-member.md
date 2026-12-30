@@ -171,35 +171,39 @@ class ModularityTest {
 **브랜치:** `feature/member-login`
 
 **Files:**
-- Create: `db/migration/V2__spring_session.sql`, `member/LoginMember.java`, `member/web/AuthController.java`, `member/security/MemberUserDetailsService.java`
-- Modify: `SecurityConfig.java`, `MemberController.java`, `application.yaml`
-- Test: `member/LoginTest.java`, `member/AuthorizationTest.java`
+- Create: `db/migration/V2__spring_session.sql`, `member/LoginMember.java`, `member/web/{AuthController,MemberResponse}.java`, `member/security/MemberUserDetailsService.java`
+- Modify: `SecurityConfig.java`, `MemberController.java`, `MemberService.java`, `MemberErrorCode.java`, `Member.java`, `MemberRepository.java`, `application.yaml`
+- Test: `member/LoginTest.java`, `member/AuthorizationTest.java`, `CsrfCookie.java`, `IntegrationTest.java`, `MemberSignupTest.java`
 
 **Interfaces:**
 - Consumes: `Role`, `Member.normalizeEmail`
-- Produces: `record LoginMember(long id, Role role) implements Serializable`. 다른 모듈의 컨트롤러는 `@AuthenticationPrincipal LoginMember`로 받는다.
+- Produces: `record LoginMember(long id, Role role) implements AuthenticatedPrincipal, Serializable`. `getName()`은 회원 ID다. 다른 모듈의 컨트롤러는 `@AuthenticationPrincipal LoginMember`로 받는다.
+  - 테스트용 `CsrfCookie.csrfCookie()`: CSRF 토큰을 실제 쿠키와 헤더로 보낸다. `with(csrf())`는 함께 쓰는 필터 설정을 바꾸므로 쓰지 않는다.
 - API: `POST /api/auth/login` `{email, password}` → 200 `{id, email, name, role}`, `POST /api/auth/logout` → 204, `GET /api/members/me` → 200
 
 **주의:** Spring Session의 `PRINCIPAL_NAME`은 `VARCHAR(100)`이라 긴 이메일을 담지 못한다. 인증 객체의 `getName()`은 회원 ID를 돌려줘야 한다. 비밀번호 해시는 세션에 저장하지 않는다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
-| `로그인하면_내_정보를_볼_수_있다` | `SESSION` 쿠키로 `/api/members/me` 200 |
+| `로그인하면_내_정보를_볼_수_있다` | `SESSION` 쿠키로 `/api/members/me` 200, 쿠키는 `HttpOnly`, `SameSite=Lax` |
 | `가입할_때와_대소문자가_달라도_로그인된다` | 200 |
 | `없는_이메일과_틀린_비밀번호의_응답이_같다` | 둘 다 401, `code=LOGIN_FAILED`, 같은 본문 |
+| `비밀번호_길이_제한을_넘겨도_로그인_실패로_응답한다` | 100자 비밀번호 → 401, `code=LOGIN_FAILED` |
+| `빠진_입력은_항목별로_알려준다` | 이메일이나 비밀번호 없음 → 400, `code=INVALID_INPUT` |
 | `로그인하면_세션_ID가_바뀐다` | 로그인 전후 `SESSION` 쿠키 값이 다름 |
 | `이메일이_100자를_넘어도_로그인된다` | 200 |
+| `세션은_회원_ID로_저장하고_비밀번호_해시를_담지_않는다` | `PRINCIPAL_NAME`은 회원 ID, 유지 시간은 2시간 |
 | `로그아웃하면_기존_쿠키를_쓸_수_없다` | 204 후 `/me` 401 |
 | `CSRF_토큰이_없으면_거절한다` | 토큰 없음 403, 쿠키 값을 헤더로 보내면 200 (`with(csrf())`를 쓰지 않고 확인) |
-| `로그인하지_않으면_401이다` | `code=LOGIN_REQUIRED` |
+| `로그인하지_않으면_401이다` | `code=LOGIN_REQUIRED`, 세션을 만들지 않음 |
 | `고객은_관리자_API에_접근할_수_없다` | 테스트용 `/api/admin/ping`: 고객 403 `ACCESS_DENIED`, 관리자 200 |
 
-- [ ] **Step 2:** `--tests '*LoginTest' --tests '*AuthorizationTest'` → FAIL
-- [ ] **Step 3: 구현한다.** starter `session-jdbc`를 추가한다. V2는 Spring Session 4.2.0의 `schema-mysql.sql`을 그대로 쓰고, 자동 스키마 생성은 끈다. 로그인은 `AuthenticationManager`로 인증하고 세션 ID를 바꾼 뒤 `SecurityContextRepository`에 저장한다. `/api/admin/**`는 `ADMIN`만 허용한다. 401과 403도 `ProblemDetail`로 응답한다. 세션 유지 시간과 쿠키는 위 결정 표를 따른다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(member): 세션 로그인과 권한 추가` 후 병합
+- [x] **Step 2:** `--tests '*LoginTest' --tests '*AuthorizationTest'` → FAIL
+- [x] **Step 3: 구현한다.** starter `session-jdbc`를 추가한다. V2는 Spring Session 4.2.0의 `schema-mysql.sql`을 그대로 쓰고, 자동 스키마 생성은 끈다. 로그인은 `AuthenticationManager`로 인증하고 세션 ID를 바꾼 뒤 `SecurityContextRepository`에 저장한다. `/api/admin/**`는 `ADMIN`만 허용한다. 401과 403도 `ProblemDetail`로 응답한다. 로그인하지 않은 요청이 세션을 만들지 않도록 요청 캐시를 끈다. 세션 유지 시간과 쿠키는 위 결정 표를 따른다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(member): 세션 로그인과 권한 추가` 후 병합
 
 ### Task 5: 배송지
 

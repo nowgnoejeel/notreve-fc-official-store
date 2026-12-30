@@ -38,6 +38,11 @@ public class MemberService {
         }
     }
 
+    /** 로그인한 뒤 회원이 없어졌으면 다시 로그인하게 한다. */
+    public Member getLoginMember(long id) {
+        return members.findById(id).orElseThrow(() -> new BusinessException(MemberErrorCode.LOGIN_REQUIRED));
+    }
+
     private static boolean isEmailDuplicated(DataIntegrityViolationException exception) {
         return exception.getCause() instanceof ConstraintViolationException violation
                 && violation.getConstraintName() != null

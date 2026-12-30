@@ -1,5 +1,6 @@
 package com.notreve.store.member.web;
 
+import com.notreve.store.member.LoginMember;
 import com.notreve.store.member.application.MemberService;
 import com.notreve.store.member.domain.Member;
 import jakarta.validation.Valid;
@@ -9,6 +10,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +33,11 @@ class MemberController {
     SignUpResponse signUp(@Valid @RequestBody SignUpRequest request) {
         long id = memberService.signUp(request.email(), request.password(), request.name());
         return new SignUpResponse(id, request.email(), request.name());
+    }
+
+    @GetMapping("/me")
+    MemberResponse me(@AuthenticationPrincipal LoginMember loginMember) {
+        return MemberResponse.from(memberService.getLoginMember(loginMember.id()));
     }
 
     record SignUpRequest(
