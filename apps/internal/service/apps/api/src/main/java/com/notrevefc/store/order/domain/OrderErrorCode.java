@@ -10,7 +10,9 @@ public enum OrderErrorCode implements ErrorCode {
     OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족한 항목이 있습니다."),
     ORDER_AMOUNT_CHANGED(HttpStatus.CONFLICT, "주문 금액이 바뀌었습니다. 새 금액을 확인해 주세요."),
     CUSTOMISATION_AGREEMENT_REQUIRED(HttpStatus.BAD_REQUEST,
-            "마킹이나 배지가 있는 상품은 결제 후 취소할 수 없습니다. 동의해 주세요.");
+            "마킹이나 배지가 있는 상품은 결제 후 취소할 수 없습니다. 동의해 주세요."),
+    ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
+    ORDER_NOT_CANCELLABLE(HttpStatus.CONFLICT, "취소할 수 없는 주문입니다.");
 
     private final HttpStatus status;
     private final String message;
