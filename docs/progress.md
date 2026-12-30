@@ -4,13 +4,13 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 진행 중 (7개 작업 중 Task 1 재고, Task 2 상품 완료)
+- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 진행 중 (7개 작업 중 Task 1 재고, Task 2 상품, Task 3 선수 명단 완료)
 - 브랜치: `develop`
 - 갱신일: 2026-12-30
 
 ## 다음 할 일
 
-1. 1-2 구현 계획의 Task 3 선수 명단을 `feature/catalog-player`에서 구현한다. 계획: `docs/superpowers/plans/2026-12-30-phase1-2-catalog-inventory.md`
+1. 1-2 구현 계획의 Task 4 배지를 `feature/catalog-badge`에서 구현한다. 계획: `docs/superpowers/plans/2026-12-30-phase1-2-catalog-inventory.md`
 
 ## 로컬 실행
 
