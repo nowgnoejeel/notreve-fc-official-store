@@ -73,7 +73,7 @@ public class ProductQueryService {
                 variants.stream()
                         .map(variant -> new SizeOption(variant.getId(), variant.getSize(), isSoldOut(variant, levels)))
                         .toList(),
-                details.markingPrice() == null ? List.of() : players.findBySeasonOrderByNumber(details.season()),
+                details.markingPrice() == null ? List.of() : players.findAllByOrderByNumber(),
                 product.getBadges());
     }
 

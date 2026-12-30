@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface PlayerRepository extends JpaRepository<Player, Long> {
 
-    List<Player> findBySeasonOrderByNumber(String season);
+    List<Player> findAllByOrderByNumber();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Player p where p.id = :id")

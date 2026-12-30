@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PlayerService {
 
-    private static final String NUMBER_UNIQUE_KEY = "uk_player_season_number";
+    private static final String NUMBER_UNIQUE_KEY = "uk_player_number";
 
     private final PlayerRepository players;
 
@@ -25,13 +25,13 @@ public class PlayerService {
 
     /** 번호순으로 반환한다. */
     @Transactional(readOnly = true)
-    public List<Player> list(String season) {
-        return players.findBySeasonOrderByNumber(season);
+    public List<Player> list() {
+        return players.findAllByOrderByNumber();
     }
 
     @Transactional
-    public Player add(String season, String name, int number) {
-        return save(new Player(season, name, number));
+    public Player add(String name, int number) {
+        return save(new Player(name, number));
     }
 
     @Transactional

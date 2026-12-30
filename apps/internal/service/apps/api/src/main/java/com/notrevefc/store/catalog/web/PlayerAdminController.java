@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,14 +35,14 @@ class PlayerAdminController {
     }
 
     @GetMapping
-    List<PlayerResponse> list(@ParameterObject @Valid SeasonQuery query) {
-        return playerService.list(query.season()).stream().map(PlayerResponse::from).toList();
+    List<PlayerResponse> list() {
+        return playerService.list().stream().map(PlayerResponse::from).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     PlayerResponse add(@Valid @RequestBody AddRequest request) {
-        return PlayerResponse.from(playerService.add(request.season(), request.name(), request.number()));
+        return PlayerResponse.from(playerService.add(request.name(), request.number()));
     }
 
     @PutMapping("/{id}")
@@ -58,10 +57,6 @@ class PlayerAdminController {
     }
 
     record AddRequest(
-            @NotNull(message = "시즌을 입력해 주세요.")
-            @Season
-            String season,
-
             @NotNull(message = "이름을 입력해 주세요.")
             @Pattern(regexp = NAME_FORMAT, message = NAME_MESSAGE)
             String name,
@@ -95,10 +90,10 @@ class PlayerAdminController {
         return value == null ? null : value.strip();
     }
 
-    record PlayerResponse(long id, String season, String name, int number) {
+    record PlayerResponse(long id, String name, int number) {
 
         private static PlayerResponse from(Player player) {
-            return new PlayerResponse(player.getId(), player.getSeason(), player.getName(), player.getNumber());
+            return new PlayerResponse(player.getId(), player.getName(), player.getNumber());
         }
     }
 }

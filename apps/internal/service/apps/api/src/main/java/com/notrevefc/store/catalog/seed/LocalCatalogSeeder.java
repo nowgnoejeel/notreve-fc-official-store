@@ -73,7 +73,7 @@ public class LocalCatalogSeeder implements ApplicationRunner {
         if (products.count() > 0) {
             return;
         }
-        PLAYERS.forEach((number, name) -> playerService.add(SEASON, name, number));
+        PLAYERS.forEach((number, name) -> playerService.add(name, number));
         Set<Long> badgeIds = Set.of(
                 badgeService.add(SEASON, "리그 배지", 700).getId(),
                 badgeService.add(SEASON, "리그 + 인종차별 반대 배지", 1_200).getId());
