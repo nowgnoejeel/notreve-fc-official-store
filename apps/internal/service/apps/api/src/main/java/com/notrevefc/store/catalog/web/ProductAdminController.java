@@ -1,0 +1,192 @@
+package com.notrevefc.store.catalog.web;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+
+import com.notrevefc.store.catalog.application.ProductAdminService;
+import com.notrevefc.store.catalog.application.ProductAdminService.AdminProduct;
+import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
+import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.KitType;
+import com.notrevefc.store.catalog.domain.Product;
+import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductStatus;
+import com.notrevefc.store.catalog.domain.Size;
+import com.notrevefc.store.common.PageQuery;
+import com.notrevefc.store.common.PageResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
+import jakarta.validation.groups.Default;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/admin/products")
+class ProductAdminController {
+
+    private final ProductAdminService productAdminService;
+
+    ProductAdminController(ProductAdminService productAdminService) {
+        this.productAdminService = productAdminService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    AdminProductResponse create(
+            @Validated({Default.class, OnCreate.class}) @RequestBody ProductRequest request) {
+        return response(productAdminService.create(request.toDetails(), request.sizes()));
+    }
+
+    @GetMapping
+    PageResponse<ProductSummaryResponse> list(@ParameterObject @Valid ProductFilter filter,
+            @ParameterObject @Valid PageQuery page) {
+        return PageResponse.of(productAdminService.list(filter.status(), filter.q(), page),
+                ProductSummaryResponse::from);
+    }
+
+    @GetMapping("/{id}")
+    AdminProductResponse get(@PathVariable long id) {
+        return response(id);
+    }
+
+    @PutMapping("/{id}")
+    AdminProductResponse change(@PathVariable long id,
+            @Validated({Default.class, OnChange.class}) @RequestBody ProductRequest request) {
+        productAdminService.change(id, request.toDetails());
+        return response(id);
+    }
+
+    @PostMapping("/{id}/variants")
+    @ResponseStatus(HttpStatus.CREATED)
+    AdminProductResponse addSize(@PathVariable long id, @Valid @RequestBody SizeRequest request) {
+        productAdminService.addSize(id, request.size());
+        return response(id);
+    }
+
+    @PutMapping("/{id}/status")
+    AdminProductResponse changeStatus(@PathVariable long id, @Valid @RequestBody StatusRequest request) {
+        productAdminService.changeStatus(id, request.status());
+        return response(id);
+    }
+
+    private AdminProductResponse response(long id) {
+        return AdminProductResponse.from(productAdminService.get(id));
+    }
+
+    private interface OnCreate {
+    }
+
+    private interface OnChange {
+    }
+
+    /** @param sizes 등록할 때만 보낸다. 등록한 뒤에는 사이즈 추가 API를 쓴다. */
+    record ProductRequest(
+            @NotBlank(message = "상품명을 입력해 주세요.")
+            @jakarta.validation.constraints.Size(max = 100, message = "상품명은 100자 이내로 입력해 주세요.")
+            String name,
+
+            @NotBlank(message = "설명을 입력해 주세요.")
+            @jakarta.validation.constraints.Size(max = 2000, message = "설명은 2000자 이내로 입력해 주세요.")
+            String description,
+
+            @NotNull(message = "정가를 입력해 주세요.")
+            @Min(value = 1, message = "정가는 1펜스 이상으로 입력해 주세요.")
+            @Max(value = 1_000_000, message = "정가는 1000000펜스 이하로 입력해 주세요.")
+            Integer price,
+
+            @Min(value = 1, message = "할인가는 1펜스 이상으로 입력해 주세요.")
+            Integer salePrice,
+
+            @NotEmpty(message = "분류를 하나 이상 선택해 주세요.")
+            Set<@NotNull(message = "분류를 확인해 주세요.") Category> categories,
+
+            @Season
+            String season,
+
+            KitType kitType,
+
+            @Min(value = 1, message = "마킹 금액은 1펜스 이상으로 입력해 주세요.")
+            @Max(value = 10_000, message = "마킹 금액은 10000펜스 이하로 입력해 주세요.")
+            Integer markingPrice,
+
+            @NotEmpty(groups = OnCreate.class, message = "사이즈를 하나 이상 선택해 주세요.")
+            @Null(groups = OnChange.class, message = "사이즈는 사이즈 추가로 등록해 주세요.")
+            Set<@NotNull(message = "사이즈를 확인해 주세요.") Size> sizes) {
+
+        ProductRequest {
+            name = strip(name);
+            description = strip(description);
+        }
+
+        private ProductDetails toDetails() {
+            return new ProductDetails(name, description, price, salePrice, categories, season, kitType,
+                    markingPrice);
+        }
+    }
+
+    record SizeRequest(@NotNull(message = "사이즈를 선택해 주세요.") Size size) {
+    }
+
+    record StatusRequest(@NotNull(message = "상태를 선택해 주세요.") ProductStatus status) {
+    }
+
+    record ProductFilter(
+            ProductStatus status,
+
+            @jakarta.validation.constraints.Size(max = 50, message = "검색어는 50자 이내로 입력해 주세요.")
+            String q) {
+
+        ProductFilter {
+            q = q == null || q.isBlank() ? null : q.strip();
+        }
+    }
+
+    private static String strip(String value) {
+        return value == null ? null : value.strip();
+    }
+
+    record AdminProductResponse(long id, ProductStatus status, String name, String description, int price,
+            Integer salePrice, List<Category> categories, String season, KitType kitType, Integer markingPrice,
+            List<VariantResponse> variants, Instant createdAt) {
+
+        private static AdminProductResponse from(AdminProduct product) {
+            ProductDetails details = product.details();
+            return new AdminProductResponse(product.id(), product.status(), details.name(), details.description(),
+                    details.price(), details.salePrice(), details.categories().stream().sorted().toList(),
+                    details.season(), details.kitType(), details.markingPrice(),
+                    product.variants().stream().map(VariantResponse::from).toList(), product.createdAt());
+        }
+    }
+
+    record VariantResponse(long id, Size size, int onHand, int reserved, int available) {
+
+        private static VariantResponse from(AdminVariant variant) {
+            return new VariantResponse(variant.id(), variant.size(), variant.stock().onHand(),
+                    variant.stock().reserved(), variant.stock().available());
+        }
+    }
+
+    record ProductSummaryResponse(long id, String name, int price, Integer salePrice, ProductStatus status,
+            Instant createdAt) {
+
+        private static ProductSummaryResponse from(Product product) {
+            return new ProductSummaryResponse(product.getId(), product.getName(), product.getPrice(),
+                    product.getSalePrice(), product.getStatus(), product.getCreatedAt());
+        }
+    }
+}

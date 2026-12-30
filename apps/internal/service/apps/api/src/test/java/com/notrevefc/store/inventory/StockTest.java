@@ -10,20 +10,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 
+import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
+import com.notrevefc.store.TestLogin;
+import com.notrevefc.store.TestLogin.Session;
 import com.notrevefc.store.member.Role;
-import com.notrevefc.store.member.domain.Member;
-import com.notrevefc.store.member.domain.MemberRepository;
-import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.IllegalTransactionStateException;
@@ -44,7 +39,6 @@ class StockTest {
 
     private static final long VARIANT = 101;
     private static final long UNKNOWN_VARIANT = 999;
-    private static final String PASSWORD = "password1!";
 
     @Autowired
     MockMvc mvc;
@@ -53,10 +47,7 @@ class StockTest {
     JdbcTemplate jdbc;
 
     @Autowired
-    MemberRepository members;
-
-    @Autowired
-    PasswordEncoder passwordEncoder;
+    TestLogin testLogin;
 
     @Autowired
     Inventory inventory;
@@ -64,17 +55,14 @@ class StockTest {
     @Autowired
     TransactionTemplate transaction;
 
-    private long adminId;
-    private Cookie session;
+    private Session session;
 
     @BeforeEach
     void 재고_행을_만들고_관리자로_로그인한다() throws Exception {
         jdbc.update("delete from stock_change");
         jdbc.update("delete from stock");
-        jdbc.update("delete from member");
         open(VARIANT);
-        adminId = members.save(member("admin@example.com", Role.ADMIN)).getId();
-        session = login("admin@example.com");
+        session = testLogin.loginOnly(Role.ADMIN);
     }
 
     @Test
@@ -90,7 +78,7 @@ class StockTest {
                 .andExpect(jsonPath("$.items[0].quantity").value(10))
                 .andExpect(jsonPath("$.items[0].onHandAfter").value(10))
                 .andExpect(jsonPath("$.items[0].reason").value("첫 입고"))
-                .andExpect(jsonPath("$.items[0].adminId").value(adminId))
+                .andExpect(jsonPath("$.items[0].adminId").value(session.memberId()))
                 .andExpect(jsonPath("$.items[0].createdAt").isNotEmpty());
     }
 
@@ -124,7 +112,7 @@ class StockTest {
 
     @Test
     void 동시에_입고해도_수량이_맞는다() throws Exception {
-        List<Integer> statuses = concurrently(20, () -> receive(VARIANT, 1, "입고"));
+        List<Integer> statuses = Concurrently.send(20, () -> receive(VARIANT, 1, "입고"));
 
         assertThat(statuses).containsOnly(200);
         assertThat(onHand()).isEqualTo(20);
@@ -136,7 +124,7 @@ class StockTest {
     void 동시에_줄여도_음수가_되지_않는다() throws Exception {
         setStock(5, 0);
 
-        List<Integer> statuses = concurrently(10, () -> adjust(VARIANT, -1, "파손"));
+        List<Integer> statuses = Concurrently.send(10, () -> adjust(VARIANT, -1, "파손"));
 
         assertThat(Collections.frequency(statuses, 200)).isEqualTo(5);
         assertThat(Collections.frequency(statuses, 409)).isEqualTo(5);
@@ -216,8 +204,7 @@ class StockTest {
 
     @Test
     void 고객은_재고를_바꿀_수_없다() throws Exception {
-        members.save(member("fan@example.com", Role.CUSTOMER));
-        session = login("fan@example.com");
+        session = testLogin.loginOnly(Role.CUSTOMER);
 
         receive(VARIANT, 1, "입고").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
@@ -280,7 +267,7 @@ class StockTest {
 
     private ResultActions change(long variantId, String path, String quantity, String reason) throws Exception {
         return mvc.perform(post("/api/admin/stocks/" + variantId + "/" + path)
-                .with(csrfCookie()).cookie(session)
+                .with(csrfCookie()).cookie(session.cookie())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"quantity": %s, "reason": "%s"}
@@ -288,46 +275,6 @@ class StockTest {
     }
 
     private ResultActions changes(long variantId, String query) throws Exception {
-        return mvc.perform(get("/api/admin/stocks/" + variantId + "/changes" + query).cookie(session));
-    }
-
-    private static List<Integer> concurrently(int requests, Request request) throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        List<Integer> statuses = new ArrayList<>();
-        try (var executor = Executors.newFixedThreadPool(requests)) {
-            List<Future<Integer>> futures = new ArrayList<>();
-            for (int i = 0; i < requests; i++) {
-                futures.add(executor.submit(() -> {
-                    start.await();
-                    return request.send().andReturn().getResponse().getStatus();
-                }));
-            }
-            start.countDown();
-            for (Future<Integer> future : futures) {
-                statuses.add(future.get());
-            }
-        }
-        return statuses;
-    }
-
-    private Member member(String email, Role role) {
-        return new Member(email, passwordEncoder.encode(PASSWORD), "김팬", role);
-    }
-
-    private Cookie login(String email) throws Exception {
-        Cookie cookie = mvc.perform(post("/api/auth/login").with(csrfCookie())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"email": "%s", "password": "%s"}
-                                """.formatted(email, PASSWORD)))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getCookie("SESSION");
-        assertThat(cookie).isNotNull();
-        return cookie;
-    }
-
-    private interface Request {
-
-        ResultActions send() throws Exception;
+        return mvc.perform(get("/api/admin/stocks/" + variantId + "/changes" + query).cookie(session.cookie()));
     }
 }
