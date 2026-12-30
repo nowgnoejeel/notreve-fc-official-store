@@ -110,6 +110,13 @@ public class Order {
                 .collect(Collectors.groupingBy(OrderItem::getVariantId, Collectors.summingInt(OrderItem::getQuantity)));
     }
 
+    /** 주문한 장바구니 항목 ID별 수량. 항목 ID를 저장하기 전에 만든 주문은 비어 있다. */
+    public Map<Long, Integer> cartItemQuantities() {
+        return items.stream()
+                .filter(item -> item.getCartItemId() != null)
+                .collect(Collectors.toMap(OrderItem::getCartItemId, OrderItem::getQuantity));
+    }
+
     public Long getId() {
         return id;
     }

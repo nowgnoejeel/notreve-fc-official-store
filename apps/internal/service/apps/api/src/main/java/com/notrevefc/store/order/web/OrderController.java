@@ -3,6 +3,7 @@ package com.notrevefc.store.order.web;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import com.notrevefc.store.member.LoginMember;
+import com.notrevefc.store.order.application.OrderPaymentService;
 import com.notrevefc.store.order.application.OrderQueryService;
 import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
@@ -10,6 +11,7 @@ import com.notrevefc.store.order.application.OrderService.CreatedOrder;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,12 +29,14 @@ import org.springframework.web.bind.annotation.RestController;
 class OrderController {
 
     private final OrderService orderService;
+    private final OrderPaymentService orderPaymentService;
     private final OrderReleaseService orderReleaseService;
     private final OrderQueryService orderQueryService;
 
-    OrderController(OrderService orderService, OrderReleaseService orderReleaseService,
-            OrderQueryService orderQueryService) {
+    OrderController(OrderService orderService, OrderPaymentService orderPaymentService,
+            OrderReleaseService orderReleaseService, OrderQueryService orderQueryService) {
         this.orderService = orderService;
+        this.orderPaymentService = orderPaymentService;
         this.orderReleaseService = orderReleaseService;
         this.orderQueryService = orderQueryService;
     }
@@ -58,6 +62,13 @@ class OrderController {
         return OrderResponse.from(orderQueryService.get(loginMember.id(), orderNumber));
     }
 
+    /** 거절돼도 200으로 응답하고 결과는 주문 상태로 알린다. 이미 결제를 요청한 주문은 다시 결제하지 않는다. */
+    @PostMapping("/{orderNumber}/payment")
+    OrderResponse pay(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber,
+            @Valid @RequestBody PaymentRequest request) {
+        return OrderResponse.from(orderPaymentService.pay(loginMember.id(), orderNumber, request.cardToken()));
+    }
+
     /** 결제하기 전에만 취소할 수 있다. */
     @PostMapping("/{orderNumber}/cancel")
     OrderResponse cancel(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber) {
@@ -80,5 +91,12 @@ class OrderController {
         private NewOrder toNewOrder() {
             return new NewOrder(addressId, expectedTotal, Boolean.TRUE.equals(customisationAgreed));
         }
+    }
+
+    /** @param cardToken 카드 번호 대신 받는 테스트용 토큰 */
+    record PaymentRequest(
+            @NotNull(message = "카드를 선택해 주세요.")
+            @Pattern(regexp = "tok_[a-z_]{1,40}", message = "카드 토큰의 형식이 올바르지 않습니다.")
+            String cardToken) {
     }
 }

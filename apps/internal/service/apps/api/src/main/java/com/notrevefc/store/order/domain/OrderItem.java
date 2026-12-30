@@ -1,5 +1,6 @@
 package com.notrevefc.store.order.domain;
 
+import com.notrevefc.store.cart.CartLine;
 import com.notrevefc.store.catalog.ItemQuote;
 import com.notrevefc.store.catalog.ItemSelection;
 import jakarta.persistence.Entity;
@@ -19,6 +20,9 @@ public class OrderItem {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Order order;
+
+    /** 이 값을 저장하기 전에 만든 주문은 {@code null}. */
+    private Long cartItemId;
 
     private Long productId;
 
@@ -47,7 +51,9 @@ public class OrderItem {
     protected OrderItem() {
     }
 
-    public OrderItem(ItemSelection selection, ItemQuote quote, int quantity) {
+    public OrderItem(CartLine line, ItemQuote quote) {
+        ItemSelection selection = line.selection();
+        this.cartItemId = line.id();
         this.productId = quote.productId();
         this.variantId = selection.variantId();
         this.productName = quote.productName();
@@ -60,7 +66,7 @@ public class OrderItem {
         this.markingPrice = quote.markingPrice();
         this.badgeName = quote.badgeName();
         this.badgePrice = quote.badgePrice();
-        this.quantity = quantity;
+        this.quantity = line.quantity();
         this.amount = quote.unitAmount() * quantity;
     }
 
@@ -74,6 +80,11 @@ public class OrderItem {
 
     public boolean hasBadge() {
         return badgeName != null;
+    }
+
+    /** 이 값을 저장하기 전에 만든 주문은 {@code null}. */
+    public Long getCartItemId() {
+        return cartItemId;
     }
 
     public Long getProductId() {

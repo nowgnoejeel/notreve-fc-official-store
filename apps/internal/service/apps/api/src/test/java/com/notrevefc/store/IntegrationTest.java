@@ -20,6 +20,6 @@ import org.springframework.context.annotation.Import;
                 "store.orders.expiration-cron=-"
         })
 @AutoConfigureMockMvc
-@Import({MySqlTestConfiguration.class, TestLogin.class, TestCatalog.class})
+@Import({MySqlTestConfiguration.class, TestLogin.class, TestCatalog.class, TestPaymentGateway.class})
 public @interface IntegrationTest {
 }

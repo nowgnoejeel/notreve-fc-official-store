@@ -8,6 +8,12 @@ spring:
     datatype:
       enum:
         fail-on-numbers-for-enums: true
+  http:
+    serviceclient:
+      payment:
+        # 넘으면 실패가 아니라 결과를 모르는 것으로 다룬다.
+        connect-timeout: 1s
+        read-timeout: 5s
   jpa:
     open-in-view: false
     hibernate:
