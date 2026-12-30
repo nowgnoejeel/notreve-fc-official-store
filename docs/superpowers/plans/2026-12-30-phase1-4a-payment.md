@@ -197,14 +197,15 @@ member/security/SecurityConfig*
 - `payment`: `id`, `order_id` 고유, `member_id`, `reference varchar(36)` 고유(UUID), `amount`, `status varchar(20)`(`REQUESTED`, `APPROVED`, `DECLINED`, `FAILED`, `UNKNOWN`), `approved_amount null`, `requested_at`, `resolved_at null`, `next_check_at null`, 인덱스 `(next_check_at)`
 - `order_item`에 `cart_item_id bigint null` 추가. 기존 주문은 비어 있다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
-| `결제사_응답을_결과로_바꾼다` | 승인, 거절, 404 → 각 결과. `PROCESSING`, 500, 깨진 본문, 응답 시간 초과, 연결 거부 → `Unknown` |
+| `결제사_응답을_결과로_바꾼다` 등 `HttpPaymentGatewayTest` | 승인, 거절 → 각 결과. 404는 조회할 때만 `NotFound`이고 승인 요청에서는 `Unknown`. `PROCESSING`, 모르는 상태, 금액 없음, 400, 500, 깨진 본문, 응답 시간 초과, 연결 거부, 연결 끊김 → `Unknown` |
 | `승인되면_주문을_확정한다` | 200 `PAID`, 재고 (5, 2) → (3, 0), 장바구니 비움, 이력 `PAYMENT_CONFIRMING` → `PAID` |
 | `거절되면_선점을_풀고_장바구니는_남긴다` | 200 `PAYMENT_FAILED`, 사유 `결제 거절`, `reserved=0`, 장바구니 그대로, 다시 주문 가능 |
 | `결과를_모르면_확인_중으로_남긴다` | 200 `PAYMENT_CONFIRMING`, 10분이 지나 만료 작업을 실행해도 선점 유지 |
+| `반영에_실패하면_확인_중으로_남긴다` | 금액 불일치, 예상하지 못한 오류, 재고 행 손상 → 200 `PAYMENT_CONFIRMING`, 결제 `REQUESTED`, 장바구니와 실재고 그대로 |
 | `연달아_결제해도_한_번만_요청한다` | 동시 10건 → 모두 200, 결제사 호출 1번, 결제 1건 |
 | `결제하는_동안_더_담은_수량은_남는다` | 2개 주문, 승인 직전에 1개 추가 → 장바구니 1개 |
 | `결제할_수_없는_주문은_거절한다` | 취소, 만료, 결제 실패, 만료 작업 전이지만 10분이 지남 → 409, 결제사 호출 없음 |
@@ -214,16 +215,16 @@ member/security/SecurityConfig*
 | `결제사를_호출하는_동안_트랜잭션이_없다` | 대역 안에서 `isActualTransactionActive()`가 `false` |
 | `카드_토큰을_저장하지_않는다` | 형식이 틀리면 400. `payment`의 모든 칸에 토큰이 없음 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*PaymentGatewayTest' --tests '*OrderPaymentTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 순서는 다음과 같다.
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*PaymentGatewayTest' --tests '*OrderPaymentTest'` → FAIL
+- [x] **Step 3: 구현한다.** 순서는 다음과 같다.
   1. 트랜잭션: 주문을 잠그고 상태와 만료 시각을 확인해 `PAYMENT_CONFIRMING`으로 바꾸고 `Payments.request`를 호출한다.
   2. 트랜잭션 밖: `Payments.approve`
   3. `PaymentService.apply`의 트랜잭션: 결제 잠금 → 이벤트 → `PaymentResultListener`(`@EventListener`)가 장바구니, 주문, 재고 순으로 처리한다.
   4. 주문을 다시 조회해 응답한다.
 
   승인 금액이 다르면 Task 5 전까지는 예외로 되돌려 확인 중으로 남긴다.
-- [ ] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(payment): 결제 요청과 승인 추가` 후 병합
+- [x] **Step 4:** 같은 명령 → PASS, `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(payment): 결제 요청과 승인 추가` 후 병합
 
 ### Task 4: 결제 알림과 결과 조회
 

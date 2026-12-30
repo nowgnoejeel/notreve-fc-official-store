@@ -88,7 +88,7 @@ public class OrderService {
                     line -> !quotes.get(lines.indexOf(line)).onSale());
         }
         List<OrderItem> items = IntStream.range(0, lines.size())
-                .mapToObj(i -> new OrderItem(lines.get(i).selection(), quotes.get(i), lines.get(i).quantity()))
+                .mapToObj(i -> new OrderItem(lines.get(i), quotes.get(i)))
                 .toList();
         Order order = new Order(memberId, idempotencyKey, address, items, request.customisationAgreed());
         if (order.getTotalAmount() != request.expectedTotal()) {
