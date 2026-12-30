@@ -1,10 +1,10 @@
 package com.notrevefc.store.member.application;
 
 import com.notrevefc.store.common.BusinessException;
+import com.notrevefc.store.common.ConstraintViolations;
 import com.notrevefc.store.member.Role;
 import com.notrevefc.store.member.domain.Member;
 import com.notrevefc.store.member.domain.MemberRepository;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,7 +31,7 @@ public class MemberService {
         try {
             return members.saveAndFlush(member).getId();
         } catch (DataIntegrityViolationException exception) {
-            if (isEmailDuplicated(exception)) {
+            if (ConstraintViolations.isViolationOf(exception, EMAIL_UNIQUE_KEY)) {
                 throw new BusinessException(MemberErrorCode.EMAIL_DUPLICATED);
             }
             throw exception;
@@ -41,11 +41,5 @@ public class MemberService {
     /** 로그인한 뒤 회원이 없어졌으면 다시 로그인하게 한다. */
     public Member getLoginMember(long id) {
         return members.findById(id).orElseThrow(() -> new BusinessException(MemberErrorCode.LOGIN_REQUIRED));
-    }
-
-    private static boolean isEmailDuplicated(DataIntegrityViolationException exception) {
-        return exception.getCause() instanceof ConstraintViolationException violation
-                && violation.getConstraintName() != null
-                && violation.getConstraintName().endsWith(EMAIL_UNIQUE_KEY);
     }
 }
