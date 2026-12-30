@@ -50,7 +50,7 @@ class PlayerAdminTest {
 
     @BeforeEach
     void 선수를_비우고_관리자로_로그인한다() throws Exception {
-        jdbc.update("delete from player");
+        CatalogTables.clear(jdbc);
         session = testLogin.loginOnly(Role.ADMIN);
     }
 
