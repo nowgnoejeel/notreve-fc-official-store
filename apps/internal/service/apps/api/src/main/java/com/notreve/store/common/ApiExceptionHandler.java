@@ -1,0 +1,51 @@
+package com.notreve.store.common;
+
+import java.util.List;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+/** 오류를 {@code code}가 있는 {@link ProblemDetail}로 응답한다. */
+@RestControllerAdvice
+class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler
+    ProblemDetail handleBusinessException(BusinessException exception) {
+        return problemDetail(exception.errorCode());
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        List<InvalidField> errors = exception.getFieldErrors().stream()
+                .map(error -> new InvalidField(error.getField(), error.getDefaultMessage()))
+                .toList();
+        ProblemDetail body = problemDetail(CommonErrorCode.INVALID_INPUT);
+        body.setProperty("errors", errors);
+        return handleExceptionInternal(exception, body, headers, status, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return handleExceptionInternal(exception, problemDetail(CommonErrorCode.INVALID_INPUT), headers, status,
+                request);
+    }
+
+    private static ProblemDetail problemDetail(ErrorCode errorCode) {
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(errorCode.status(), errorCode.message());
+        body.setProperty("code", errorCode.code());
+        return body;
+    }
+
+    private record InvalidField(String field, String message) {
+    }
+}

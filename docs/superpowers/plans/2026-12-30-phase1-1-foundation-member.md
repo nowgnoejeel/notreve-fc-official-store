@@ -133,7 +133,7 @@ class ModularityTest {
 **브랜치:** `feature/member-signup`
 
 **Files:**
-- Create: `db/migration/V1__member.sql`, `common/*`, `member/Role.java`, `member/domain/{Member,MemberRepository}.java`, `member/application/MemberService.java`, `member/web/MemberController.java`, `member/security/SecurityConfig.java`
+- Create: `db/migration/V1__member.sql`, `common/*`, `member/Role.java`, `member/domain/{Member,MemberRepository}.java`, `member/application/{MemberService,MemberErrorCode}.java`, `member/web/MemberController.java`, `member/security/SecurityConfig.java`
 - Test: `member/MemberSignupTest.java`
 
 **Interfaces:**
@@ -147,7 +147,7 @@ class ModularityTest {
 
 **테이블 `member`:** `id bigint` 자동 증가, `email varchar(254) collate utf8mb4_0900_as_cs` 고유, `password_hash varchar(100)`, `name varchar(50)`, `role varchar(20)`, `created_at datetime(6)`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -156,12 +156,15 @@ class ModularityTest {
 | `대소문자만_다른_이메일은_중복이다` | 409, `code=EMAIL_DUPLICATED` |
 | `같은_이메일로_동시에_가입하면_한_건만_성공한다` | 동시 요청 10건 → 201 1건, 409 9건 |
 | `잘못된_입력은_항목별로_알려준다` | 비밀번호 7자, 65자, 한글 포함, 빈 이름 → 400, `code=INVALID_INPUT`, `errors[].field` |
+| `길이_제한을_넘는_이메일과_이름은_거절한다` | 254자 넘는 이메일, 51자 이름 → 400 |
+| `비밀번호는_8자부터_64자까지_쓸_수_있다` | 8자, 64자 → 201 |
+| `읽을_수_없는_본문은_잘못된_입력이다` | 깨진 JSON → 400, `code=INVALID_INPUT` |
 | `응답에_비밀번호가_없다` | 응답 본문에 `password`가 없음 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*MemberSignupTest'` → FAIL
-- [ ] **Step 3: 구현한다.** starter `security`를 추가한다. `SecurityConfig`는 `csrf.spa()`를 쓰고 `POST /api/members`, `/actuator/health`를 허용하며 나머지는 인증을 요구한다. 중복은 고유 제약 위반을 `EMAIL_DUPLICATED`로 바꿔 처리한다. 비밀번호는 `PasswordEncoderFactories.createDelegatingPasswordEncoder()`로 저장한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(member): 회원 가입 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*MemberSignupTest'` → FAIL
+- [x] **Step 3: 구현한다.** starter `security`를 추가한다. `SecurityConfig`는 `csrf.spa()`를 쓰고 `POST /api/members`, `/actuator/health`를 허용하며 나머지는 인증을 요구한다. 서버 오류가 403으로 바뀌지 않도록 `ERROR` 디스패치도 허용한다. 중복은 고유 제약 위반을 `EMAIL_DUPLICATED`로 바꿔 처리한다. 비밀번호는 `PasswordEncoderFactories.createDelegatingPasswordEncoder()`로 저장한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(member): 회원 가입 추가` 후 병합
 
 ### Task 4: 로그인과 권한
 
