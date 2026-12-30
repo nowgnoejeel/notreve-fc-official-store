@@ -60,4 +60,26 @@ public class Inventory {
     public void release(long orderId, Map<Long, Integer> quantities, String reason) {
         stockService.release(orderId, quantities, reason);
     }
+
+    /**
+     * 주문이 선점한 재고를 판매로 확정한다. 주문 상태를 바꾼 트랜잭션에서 호출해야 한다.
+     *
+     * @param quantities 옵션 ID별 수량
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void sell(long orderId, Map<Long, Integer> quantities) {
+        stockService.sell(orderId, quantities);
+    }
+
+    /**
+     * 선점이 풀린 주문의 재고를 다시 선점해 바로 판매한다. 주문 상태를 바꾼 트랜잭션에서 호출해야 한다.
+     * 부족할 때 예외를 던지면 그 트랜잭션을 커밋할 수 없게 되므로 결과로 알린다.
+     *
+     * @param quantities 옵션 ID별 수량
+     * @return 하나라도 부족하면 아무것도 바꾸지 않고 {@code false}
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean sellIfAvailable(long orderId, Map<Long, Integer> quantities) {
+        return stockService.sellIfAvailable(orderId, quantities);
+    }
 }

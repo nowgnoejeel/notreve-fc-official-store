@@ -5,6 +5,7 @@ import static com.notrevefc.store.TestCatalog.kit;
 import static com.notrevefc.store.TestCatalog.training;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.nullValue;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -49,6 +51,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
@@ -344,6 +347,33 @@ class CartTest {
     }
 
     @Test
+    void 주문한_수량만_장바구니에서_뺀다() throws Exception {
+        long variant = kitVariant();
+        long ordered = addedItem(variant, 3, 1);
+        long orderedAll = addedItem(variant, 2, 2);
+        long reduced = addedItem(variant, 1, 3);
+        long notOrdered = addedItem(variant, 1, 4);
+        long member = session.memberId();
+        session = testLogin.loginOnly(Role.CUSTOMER);
+        long others = addedItem(variant, 2, 1);
+
+        // reduced는 주문한 뒤 수량을 줄인 항목이고, 999_999는 이미 지운 항목이다.
+        transaction.executeWithoutResult(status -> cart.removeOrdered(member,
+                Map.of(ordered, 2, orderedAll, 2, reduced, 2, others, 1, 999_999L, 1)));
+
+        assertThat(cart.lines(member)).extracting(CartLine::id, CartLine::quantity)
+                .containsExactly(tuple(ordered, 1), tuple(notOrdered, 1));
+        assertThat(cart.lines(session.memberId())).extracting(CartLine::id, CartLine::quantity)
+                .containsExactly(tuple(others, 2));
+    }
+
+    @Test
+    void 트랜잭션_없이_주문한_항목을_뺄_수_없다() {
+        assertThatThrownBy(() -> cart.removeOrdered(session.memberId(), Map.of(1L, 1)))
+                .isInstanceOf(IllegalTransactionStateException.class);
+    }
+
+    @Test
     void 담은_뒤_살_수_없게_된_항목을_알려준다() throws Exception {
         long stopped = testCatalog.onSale(kit(8000, null, 1500), Size.M);
         long notMarkable = testCatalog.onSale(kit(8000, null, 1500), Size.M);
@@ -465,6 +495,12 @@ class CartTest {
         String body = add(variantId, 1, null, null).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.<Number>read(body, "$.items[0].id").longValue();
+    }
+
+    /** 번호로 구분되는 항목을 담고 ID를 반환한다. */
+    private long addedItem(long variantId, int quantity, int number) throws Exception {
+        add(variantId, quantity, custom("O'NEIL", number), null).andExpect(status().isCreated());
+        return cart.lines(session.memberId()).getLast().id();
     }
 
     private ResultActions change(long id, int quantity) throws Exception {

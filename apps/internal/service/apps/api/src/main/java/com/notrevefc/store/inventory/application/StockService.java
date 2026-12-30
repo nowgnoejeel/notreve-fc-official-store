@@ -81,9 +81,7 @@ public class StockService {
             throw new NotEnoughStockException(notEnough);
         }
         for (Stock stock : locked) {
-            int quantity = quantities.get(stock.getVariantId());
-            stock.reserve(quantity);
-            changes.save(new StockChange(stock, StockChangeType.RESERVATION, quantity, "주문 선점", null, orderId));
+            reserve(stock, orderId, quantities.get(stock.getVariantId()));
         }
     }
 
@@ -97,6 +95,32 @@ public class StockService {
         }
     }
 
+    /** @param quantities 옵션 ID별 수량 */
+    @Transactional
+    public void sell(long orderId, Map<Long, Integer> quantities) {
+        for (Stock stock : findAllForUpdate(quantities.keySet())) {
+            sell(stock, orderId, quantities.get(stock.getVariantId()));
+        }
+    }
+
+    /**
+     * @param quantities 옵션 ID별 수량
+     * @return 하나라도 부족하면 아무것도 바꾸지 않고 {@code false}
+     */
+    @Transactional
+    public boolean sellIfAvailable(long orderId, Map<Long, Integer> quantities) {
+        List<Stock> locked = findAllForUpdate(quantities.keySet());
+        if (!locked.stream().allMatch(stock -> stock.canReserve(quantities.get(stock.getVariantId())))) {
+            return false;
+        }
+        for (Stock stock : locked) {
+            int quantity = quantities.get(stock.getVariantId());
+            reserve(stock, orderId, quantity);
+            sell(stock, orderId, quantity);
+        }
+        return true;
+    }
+
     /** 최신순으로 반환한다. */
     @Transactional(readOnly = true)
     public Page<StockChange> changes(long variantId, PageQuery page) {
@@ -104,6 +128,16 @@ public class StockService {
             throw stockNotFound();
         }
         return changes.findByVariantId(variantId, page.toPageable(Sort.by("id").descending()));
+    }
+
+    private void reserve(Stock stock, long orderId, int quantity) {
+        stock.reserve(quantity);
+        changes.save(new StockChange(stock, StockChangeType.RESERVATION, quantity, "주문 선점", null, orderId));
+    }
+
+    private void sell(Stock stock, long orderId, int quantity) {
+        stock.sell(quantity);
+        changes.save(new StockChange(stock, StockChangeType.SALE, -quantity, "결제 완료", null, orderId));
     }
 
     private StockLevel change(long variantId, Consumer<Stock> change, StockChangeType type, int quantity,
