@@ -32,7 +32,7 @@
 | 가격 규칙 | 정가는 1~1,000,000펜스. 할인가는 선택이며 1펜스 이상, 정가 미만. 사이즈별로 다르지 않다. 할인 기간 예약은 없고 관리자가 직접 넣고 뺀다 |
 | 유니폼 | `KIT` 분류에는 시즌(`2026-27`)과 종류(`HOME`, `AWAY`, `THIRD`, `GOALKEEPER`)가 필수고, 다른 상품에는 넣을 수 없다 |
 | 이름·번호 마킹 | `KIT` 상품만 가능. `markingPrice`가 `null`이면 불가, 가능하면 1~10,000펜스 |
-| 선수 | 시즌, 이름, 번호. 한 시즌에 번호는 겹치지 않는다. 이름은 영문 대문자·공백·하이픈·아포스트로피 20자 이내 |
+| 선수 | 시즌, 이름, 번호. 한 시즌에 번호는 겹치지 않는다. 이름은 영문 대문자로 시작하고 영문 대문자·공백·하이픈·아포스트로피로 20자 이내 |
 | 배지 | 시즌, 이름, 추가 금액(1~10,000펜스). `KIT` 상품에 같은 시즌의 배지를 연결하며, 이름·번호 마킹이 안 되는 상품에도 연결할 수 있다 |
 | 예시 배지 | `리그 배지` £7, `리그 + 인종차별 반대 배지` £12. 레퍼런스의 2026-27 홈 레플리카와 같은 금액이다 |
 | 배지 연결 보호 | 상품에 연결된 배지는 삭제할 수 없다. 배지가 연결된 상품은 시즌을 바꾸거나 `KIT`에서 빼기 전에 연결을 풀어야 한다 |
@@ -200,31 +200,33 @@ catalog/                                           공개 타입은 1-3에서 �
 **브랜치:** `feature/catalog-player`
 
 **Files:**
-- Create: `db/migration/V6__player.sql`, `catalog/domain/{Player,PlayerRepository}.java`, `catalog/application/PlayerService.java`, `catalog/web/PlayerAdminController.java`
-- Modify: `CatalogErrorCode.java`, `docs/backlog.md`
+- Create: `db/migration/V6__player.sql`, `catalog/domain/{Player,PlayerRepository}.java`, `catalog/application/PlayerService.java`, `catalog/web/{PlayerAdminController,SeasonQuery}.java`, `common/ConstraintViolations.java`
+- Modify: `CatalogErrorCode.java`, `MemberService.java`, `docs/backlog.md`
 - Test: `catalog/PlayerAdminTest.java`
 
 **Interfaces:**
-- Produces: `PlayerService.list(String season)` → 번호순 `List<Player>`, `long PlayerService.add(String season, String name, int number)`
+- Produces: `PlayerService.list(String season)` → 번호순 `List<Player>`, `Player PlayerService.add(String season, String name, int number)`
+  - `ConstraintViolations.isViolationOf(DataIntegrityViolationException, String constraintName)`: 제약 위반을 오류 코드로 바꿀 때 쓴다. 가입의 이메일 중복 검사도 이것을 쓴다.
+  - `SeasonQuery`: 시즌이 필수인 목록의 조건
 - API (모두 `/api/admin/players`): `GET ?season=`(필수), `POST` `{season, name, number}` 201, `PUT /{id}` `{name, number}` 200, `DELETE /{id}` 204. 응답 항목은 `{id, season, name, number}`
 - 오류: `PLAYER_NOT_FOUND` 404, `PLAYER_NUMBER_DUPLICATED` 409
 
 **테이블 `player`:** `id`, `season varchar(7)`, `name varchar(20)`, `number int`, 고유 `(season, number)`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
 | `시즌별로_번호순으로_조회한다` | 다른 시즌의 선수는 나오지 않음 |
 | `같은_시즌에_같은_번호는_등록할_수_없다` | 추가와 수정 모두 409. 다른 시즌이면 201. 동시 5건 → 1건만 201 |
-| `이름과_번호_규칙을_지킨다` | `O'NEIL`, `SMITH-JONES`, `VAN DIJKE`, 1, 99 가능. 소문자, 한글, 숫자, 21자, 공백만, 0, 100 → 400 |
+| `이름과_번호_규칙을_지킨다` | `O'NEIL`, `SMITH-JONES`, `VAN DIJKE`, 1, 99 가능. 소문자, 한글, 숫자, 21자, 공백만, 하이픈만, 0, 100 → 400 |
 | `시즌_없이_조회하면_입력_오류다` | 400 `INVALID_INPUT` |
 | `선수를_수정하고_삭제한다` | 200, 204, 이후 404 `PLAYER_NOT_FOUND` |
 
-- [ ] **Step 2:** `--tests '*PlayerAdminTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 번호 중복은 가입의 이메일 중복처럼 고유 제약 위반을 오류 코드로 바꾼다. 수정은 `saveAndFlush`로 위반을 서비스 안에서 확인한다. 시즌 형식 검사는 Task 2의 것을 함께 쓴다. `docs/backlog.md`에 마킹 직접 입력 검사(12자, 1~99, 이름과 번호 모두 필수)와 배지 선택(최대 하나, 상품에 연결된 배지만, 이름·번호 없이 가능)을 1-3에서 볼 항목으로 적는다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 시즌별 선수 명단 추가` 후 병합
+- [x] **Step 2:** `--tests '*PlayerAdminTest'` → FAIL
+- [x] **Step 3: 구현한다.** 번호 중복은 가입의 이메일 중복처럼 고유 제약 위반을 오류 코드로 바꾼다. 수정은 `saveAndFlush`로 위반을 서비스 안에서 확인한다. 시즌 형식 검사는 Task 2의 것을 함께 쓴다. `docs/backlog.md`에 마킹 직접 입력 검사(12자, 1~99, 이름과 번호 모두 필수)와 배지 선택(최대 하나, 상품에 연결된 배지만, 이름·번호 없이 가능)을 1-3에서 볼 항목으로 적는다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 시즌별 선수 명단 추가` 후 병합
 
 ### Task 4: 시즌별 배지와 상품 연결
 

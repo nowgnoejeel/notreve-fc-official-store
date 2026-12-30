@@ -10,7 +10,9 @@ public enum CatalogErrorCode implements ErrorCode {
     PRODUCT_STATUS_NOT_CHANGEABLE(HttpStatus.CONFLICT, "지금 상태에서는 선택한 상태로 바꿀 수 없습니다."),
     SALE_PRICE_INVALID(HttpStatus.BAD_REQUEST, "할인가는 정가보다 낮아야 합니다."),
     KIT_INFO_INVALID(HttpStatus.BAD_REQUEST, "시즌과 유니폼 종류는 유니폼 분류에만, 둘 다 입력해야 합니다."),
-    MARKING_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "유니폼만 마킹할 수 있습니다.");
+    MARKING_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "유니폼만 마킹할 수 있습니다."),
+    PLAYER_NOT_FOUND(HttpStatus.NOT_FOUND, "선수를 찾을 수 없습니다."),
+    PLAYER_NUMBER_DUPLICATED(HttpStatus.CONFLICT, "이 시즌에 이미 등록된 번호입니다.");
 
     private final HttpStatus status;
     private final String message;
