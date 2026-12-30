@@ -153,6 +153,15 @@ class StockTest {
     }
 
     @Test
+    void 소수_수량은_버림하지_않고_거절한다() throws Exception {
+        setStock(5, 0);
+
+        change(VARIANT, "adjustments", "-1.9", "파손").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        assertThat(onHand()).isEqualTo(5);
+    }
+
+    @Test
     void 수량의_경계값은_받는다() throws Exception {
         receive(VARIANT, 1, "입고").andExpect(status().isOk());
         receive(VARIANT, 10000, "입고").andExpect(status().isOk());

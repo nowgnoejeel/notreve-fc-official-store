@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -24,6 +25,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail handleBusinessException(BusinessException exception) {
         return problemDetail(exception.errorCode());
+    }
+
+    /** 형식이 깨져 해석할 수 없는 업로드. */
+    @ExceptionHandler
+    ProblemDetail handleMultipartException(MultipartException exception) {
+        return problemDetail(CommonErrorCode.INVALID_INPUT);
     }
 
     @Override

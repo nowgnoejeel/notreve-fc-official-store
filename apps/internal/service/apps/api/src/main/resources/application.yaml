@@ -1,6 +1,13 @@
 spring:
   application:
     name: api
+  jackson:
+    # 소수 금액이 버림되거나 숫자가 enum 순서로 해석돼 다른 값으로 저장되지 않게 거절한다.
+    deserialization:
+      accept-float-as-int: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   jpa:
     open-in-view: false
     hibernate:
