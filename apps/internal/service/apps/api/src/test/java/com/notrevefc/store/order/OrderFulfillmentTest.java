@@ -15,6 +15,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
@@ -33,6 +35,7 @@ import com.notrevefc.store.member.Role;
 import com.notrevefc.store.member.application.AddressService;
 import com.notrevefc.store.member.domain.Member;
 import com.notrevefc.store.member.domain.MemberRepository;
+import com.notrevefc.store.order.application.OrderFulfillmentService;
 import com.notrevefc.store.order.application.OrderPaymentService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
@@ -48,6 +51,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class OrderFulfillmentTest {
@@ -98,6 +102,12 @@ class OrderFulfillmentTest {
 
     @Autowired
     OrderPaymentService orderPaymentService;
+
+    @Autowired
+    OrderFulfillmentService orderFulfillmentService;
+
+    @Autowired
+    TransactionTemplate transaction;
 
     private long fanId;
     private long addressId;
@@ -226,6 +236,25 @@ class OrderFulfillmentTest {
         assertThat(results).containsOnly(204, 409);
         assertThat(Collections.frequency(results, 204)).isEqualTo(1);
         assertThat(count("shipment")).isEqualTo(1);
+    }
+
+    /** 발송이 커밋되기 전에 시작한 배송 완료도 그 뒤에는 저장된 송장을 찾아야 한다. */
+    @Test
+    void 발송이_끝나기를_기다린_배송_완료도_처리한다() throws Exception {
+        Order order = paidOrder(null, null);
+        orderFulfillmentService.prepare(ADMIN.id(), order.getOrderNumber());
+
+        CompletableFuture<Void> delivery = transaction.execute(status -> {
+            orderFulfillmentService.ship(ADMIN.id(), order.getOrderNumber(), "Royal Mail", "AB1");
+            CompletableFuture<Void> waiting = CompletableFuture.runAsync(
+                    () -> orderFulfillmentService.deliver(ADMIN.id(), order.getOrderNumber()));
+            // 주문 잠금을 기다리는 동안에는 끝나지 않는다.
+            assertThat(waiting).failsWithin(500, TimeUnit.MILLISECONDS);
+            return waiting;
+        });
+
+        assertThat(delivery).succeedsWithin(10, TimeUnit.SECONDS);
+        assertThat(statusOf(order)).isEqualTo("DELIVERED");
     }
 
     @Test
