@@ -2,6 +2,7 @@ package com.notrevefc.store.order.web;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.notrevefc.store.common.PageQuery;
@@ -24,6 +25,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,24 +43,29 @@ class OrderAdminController {
     private final OrderQueryService orderQueryService;
     private final OrderFulfillmentService orderFulfillmentService;
     private final OrderCancelService orderCancelService;
+    private final OrderImages orderImages;
 
     OrderAdminController(OrderQueryService orderQueryService, OrderFulfillmentService orderFulfillmentService,
-            OrderCancelService orderCancelService) {
+            OrderCancelService orderCancelService, OrderImages orderImages) {
         this.orderQueryService = orderQueryService;
         this.orderFulfillmentService = orderFulfillmentService;
         this.orderCancelService = orderCancelService;
+        this.orderImages = orderImages;
     }
 
     @GetMapping
     PageResponse<AdminOrderSummaryResponse> list(@ParameterObject @Valid OrderFilter filter,
             @ParameterObject @Valid PageQuery page) {
-        return PageResponse.of(orderQueryService.listAll(filter.status(), filter.orderNumber(), filter.orderId(),
-                page), AdminOrderSummaryResponse::from);
+        Page<ListedOrder> orders = orderQueryService.listAll(filter.status(), filter.orderNumber(), filter.orderId(),
+                page);
+        Map<Long, String> imageUrls = orderImages.of(orders);
+        return PageResponse.of(orders, listed -> AdminOrderSummaryResponse.from(listed, imageUrls));
     }
 
     @GetMapping("/{orderNumber}")
     AdminOrderResponse get(@PathVariable String orderNumber) {
-        return AdminOrderResponse.from(orderQueryService.getWithHistory(orderNumber));
+        OrderHistory history = orderQueryService.getWithHistory(orderNumber);
+        return AdminOrderResponse.from(history, orderImages.of(history.order()));
     }
 
     @PostMapping("/{orderNumber}/prepare")
@@ -134,9 +141,9 @@ class OrderAdminController {
 
     record AdminOrderSummaryResponse(@JsonUnwrapped OrderSummaryResponse summary, long orderId, long memberId) {
 
-        private static AdminOrderSummaryResponse from(ListedOrder listed) {
-            return new AdminOrderSummaryResponse(OrderSummaryResponse.from(listed), listed.order().getId(),
-                    listed.order().getMemberId());
+        private static AdminOrderSummaryResponse from(ListedOrder listed, Map<Long, String> imageUrls) {
+            return new AdminOrderSummaryResponse(OrderSummaryResponse.from(listed, imageUrls),
+                    listed.order().getId(), listed.order().getMemberId());
         }
     }
 
@@ -150,9 +157,9 @@ class OrderAdminController {
             @Nullable Instant customisationAgreedAt, List<OrderStatusChangeResponse> statusChanges,
             @Nullable PaymentSummary payment, @Nullable ShipmentSummary shipment) {
 
-        private static AdminOrderResponse from(OrderHistory history) {
+        private static AdminOrderResponse from(OrderHistory history, Map<Long, String> imageUrls) {
             Order order = history.order();
-            return new AdminOrderResponse(OrderResponse.from(order), order.getMemberId(),
+            return new AdminOrderResponse(OrderResponse.from(order, imageUrls), order.getMemberId(),
                     order.getCustomisationAgreedAt(),
                     history.statusChanges().stream().map(OrderStatusChangeResponse::from).toList(), history.payment(),
                     history.shipment());

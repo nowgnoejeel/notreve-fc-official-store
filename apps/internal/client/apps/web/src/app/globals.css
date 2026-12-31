@@ -110,6 +110,9 @@
       position: relative;
       display: inline-flex;
       align-items: center;
+      /* 고른 값이 길면 줄을 바꾸고 칸을 늘린다. */
+      height: auto;
+      min-height: 50px;
       padding: 0 36px 0 13px;
       background: #fff;
     }

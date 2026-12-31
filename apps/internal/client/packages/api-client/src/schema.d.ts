@@ -868,6 +868,7 @@ export interface components {
             /** Format: int64 */
             productId: number;
             productName: string;
+            imageUrl: string | null;
             size: string;
             /** Format: int32 */
             unitPrice: number;
@@ -1057,6 +1058,7 @@ export interface components {
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "PAYMENT_CONFIRMING" | "PAID" | "PREPARING" | "MARKING" | "SHIPPED" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "EXPIRED";
             firstProductName: string;
+            imageUrl: string | null;
             /** Format: int64 */
             itemCount: number;
             /** Format: int32 */
@@ -1185,6 +1187,7 @@ export interface components {
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "PAYMENT_CONFIRMING" | "PAID" | "PREPARING" | "MARKING" | "SHIPPED" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "EXPIRED";
             firstProductName: string;
+            imageUrl: string | null;
             /** Format: int64 */
             itemCount: number;
             /** Format: int32 */

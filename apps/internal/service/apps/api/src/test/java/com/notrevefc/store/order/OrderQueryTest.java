@@ -169,6 +169,36 @@ class OrderQueryTest {
     }
 
     @Test
+    void 상품의_현재_대표_사진을_보여준다() throws Exception {
+        long training = testCatalog.onSale(training(PRICE), Size.M);
+        long kit = testCatalog.onSale(kit(8000, null, 1500), Size.M);
+        cartService.add(fan.id(), receive(training), null, null, 1);
+        cartService.add(fan.id(), receive(kit), null, null, 1);
+        Order order = order(fan, "key-1", PRICE + 8000);
+
+        expectImages(order, "/images/test-" + training + ".png", "/images/test-" + kit + ".png");
+
+        // 주문한 뒤에 사진을 바꾸면 지난 주문에도 바뀐 사진이 나온다.
+        jdbc.update("update product_image set file_name = 'changed.png' where product_id = ?", training);
+        expectImages(order, "/images/changed.png", "/images/test-" + kit + ".png");
+
+        jdbc.update("delete from product_image where product_id = ?", training);
+        expectImages(order, null, "/images/test-" + kit + ".png");
+    }
+
+    /** 목록에는 첫 상품의 사진만 있다. 고객과 관리자가 같은 사진을 본다. */
+    private void expectImages(Order order, String first, String second) throws Exception {
+        for (ResultActions detail : List.of(asCustomer(fan, MY_ORDERS + "/" + order.getOrderNumber()),
+                asAdmin(ALL_ORDERS + "/" + order.getOrderNumber()))) {
+            detail.andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].imageUrl").value(contains(first, second)));
+        }
+        for (ResultActions list : List.of(asCustomer(fan, MY_ORDERS), asAdmin(ALL_ORDERS))) {
+            list.andExpect(status().isOk()).andExpect(jsonPath("$.items[*].imageUrl").value(contains(first)));
+        }
+    }
+
+    @Test
     void 관리자는_모든_주문을_상태와_번호로_찾는다() throws Exception {
         long training = trainingVariant();
         Order expired = orderOne(fan, "key-1", training);

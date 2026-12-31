@@ -2,7 +2,7 @@ import type { Address } from './addresses';
 import { countryName } from './countries';
 import { memberMessages } from './messages';
 
-export function AddressText({ address }: { address: Address }) {
+export function AddressText({ address }: { address: Omit<Address, 'id' | 'isDefault'> }) {
   const { recipient, address1, address2, city, state, postalCode, countryCode, phone } = address;
   const region = [[city, state].filter(Boolean).join(', '), postalCode].filter(Boolean).join(' ');
   return (

@@ -1,5 +1,6 @@
 package com.notrevefc.store.catalog.application;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -77,11 +78,8 @@ public class ItemQuoteService {
                 .findVariantsWithProduct(selections.stream().map(ItemSelection::variantId).distinct().toList())
                 .stream()
                 .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
-        Map<Long, String> firstImages = products
-                .findImages(variants.values().stream().map(ProductVariant::getProductId).distinct().toList())
-                .stream()
-                .collect(Collectors.toMap(ProductImage::getProductId, ProductImage::getFileName,
-                        (first, next) -> first));
+        Map<Long, String> imageUrls = imageUrls(
+                variants.values().stream().map(ProductVariant::getProductId).distinct().toList());
         Map<Long, Player> playersById = findAll(players, Player::getId, selections.stream()
                 .map(ItemSelection::marking).filter(Objects::nonNull).map(Marking::playerId));
         Map<Long, Badge> badgesById = findAll(badges, Badge::getId, selections.stream().map(ItemSelection::badgeId));
@@ -94,7 +92,7 @@ public class ItemQuoteService {
                             && (marking == null || isAvailable(marking, product, playersById))
                             && (selection.badgeId() == null || hasBadge(product, selection.badgeId()));
                     return new ItemQuote(product.getId(), product.getName(),
-                            imageUrl(firstImages.get(product.getId())),
+                            imageUrls.get(product.getId()),
                             variants.get(selection.variantId()).getSize().name(),
                             product.getPrice(), product.getSalePrice(),
                             marking == null || product.getMarkingPrice() == null ? 0 : product.getMarkingPrice(),
@@ -119,8 +117,12 @@ public class ItemQuoteService {
         return product.getBadges().stream().anyMatch(badge -> badge.getId() == badgeId);
     }
 
-    private static String imageUrl(String fileName) {
-        return fileName == null ? null : ImageStorage.urlOf(fileName);
+    /** 상품 ID별 대표 사진의 주소. 사진이 없는 상품은 담지 않는다. */
+    @Transactional(readOnly = true)
+    public Map<Long, String> imageUrls(Collection<Long> productIds) {
+        return products.findImages(productIds).stream()
+                .collect(Collectors.toMap(ProductImage::getProductId,
+                        image -> ImageStorage.urlOf(image.getFileName()), (first, next) -> first));
     }
 
     /** @param ids {@code null}과 중복이 있을 수 있다. */

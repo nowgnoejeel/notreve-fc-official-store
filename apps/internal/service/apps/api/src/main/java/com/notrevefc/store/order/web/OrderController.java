@@ -1,18 +1,23 @@
 package com.notrevefc.store.order.web;
 
+import java.util.Map;
+
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import com.notrevefc.store.member.LoginMember;
 import com.notrevefc.store.order.application.OrderCancelService;
 import com.notrevefc.store.order.application.OrderPaymentService;
 import com.notrevefc.store.order.application.OrderQueryService;
+import com.notrevefc.store.order.application.OrderQueryService.ListedOrder;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.CreatedOrder;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
+import com.notrevefc.store.order.domain.Order;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,13 +37,15 @@ class OrderController {
     private final OrderPaymentService orderPaymentService;
     private final OrderCancelService orderCancelService;
     private final OrderQueryService orderQueryService;
+    private final OrderImages orderImages;
 
     OrderController(OrderService orderService, OrderPaymentService orderPaymentService,
-            OrderCancelService orderCancelService, OrderQueryService orderQueryService) {
+            OrderCancelService orderCancelService, OrderQueryService orderQueryService, OrderImages orderImages) {
         this.orderService = orderService;
         this.orderPaymentService = orderPaymentService;
         this.orderCancelService = orderCancelService;
         this.orderQueryService = orderQueryService;
+        this.orderImages = orderImages;
     }
 
     /** 새로 만들면 201, 같은 키로 만든 주문이 있으면 그 주문을 200으로 응답한다. */
@@ -48,31 +55,37 @@ class OrderController {
             @Valid @RequestBody OrderRequest request) {
         CreatedOrder result = orderService.create(loginMember.id(), idempotencyKey.value(), request.toNewOrder());
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(OrderResponse.from(result.order()));
+                .body(toResponse(result.order()));
     }
 
     @GetMapping
     PageResponse<OrderSummaryResponse> list(@AuthenticationPrincipal LoginMember loginMember,
             @ParameterObject @Valid PageQuery page) {
-        return PageResponse.of(orderQueryService.list(loginMember.id(), page), OrderSummaryResponse::from);
+        Page<ListedOrder> orders = orderQueryService.list(loginMember.id(), page);
+        Map<Long, String> imageUrls = orderImages.of(orders);
+        return PageResponse.of(orders, listed -> OrderSummaryResponse.from(listed, imageUrls));
     }
 
     @GetMapping("/{orderNumber}")
     OrderResponse get(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber) {
-        return OrderResponse.from(orderQueryService.get(loginMember.id(), orderNumber));
+        return toResponse(orderQueryService.get(loginMember.id(), orderNumber));
     }
 
     /** 거절돼도 200으로 응답하고 결과는 주문 상태로 알린다. 이미 결제를 요청한 주문은 다시 결제하지 않는다. */
     @PostMapping("/{orderNumber}/payment")
     OrderResponse pay(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber,
             @Valid @RequestBody PaymentRequest request) {
-        return OrderResponse.from(orderPaymentService.pay(loginMember.id(), orderNumber, request.cardToken()));
+        return toResponse(orderPaymentService.pay(loginMember.id(), orderNumber, request.cardToken()));
     }
 
     /** 마킹이나 배지가 있으면 결제하기 전에만, 없으면 발송하기 전까지 취소할 수 있다. */
     @PostMapping("/{orderNumber}/cancel")
     OrderResponse cancel(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber) {
-        return OrderResponse.from(orderCancelService.cancel(loginMember.id(), orderNumber));
+        return toResponse(orderCancelService.cancel(loginMember.id(), orderNumber));
+    }
+
+    private OrderResponse toResponse(Order order) {
+        return OrderResponse.from(order, orderImages.of(order));
     }
 
     /**
