@@ -1,6 +1,8 @@
 package com.notrevefc.store.catalog;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import com.notrevefc.store.catalog.application.ItemQuoteService;
 import org.springframework.stereotype.Service;
@@ -28,5 +30,10 @@ public class Catalog {
     /** {@code selections}와 같은 순서로 반환한다. */
     public List<ItemQuote> quote(List<ItemSelection> selections) {
         return itemQuoteService.quote(selections);
+    }
+
+    /** 상품 ID별 현재 대표 사진의 주소. 사진이 없는 상품은 담지 않는다. */
+    public Map<Long, String> imageUrls(Collection<Long> productIds) {
+        return itemQuoteService.imageUrls(productIds);
     }
 }

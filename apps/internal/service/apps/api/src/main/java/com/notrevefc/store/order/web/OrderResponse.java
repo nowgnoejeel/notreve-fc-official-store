@@ -2,6 +2,7 @@ package com.notrevefc.store.order.web;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import com.notrevefc.store.member.AddressDetails;
 import com.notrevefc.store.order.domain.Order;
@@ -13,23 +14,28 @@ import org.jspecify.annotations.Nullable;
 record OrderResponse(String orderNumber, OrderStatus status, List<OrderItemResponse> items, int itemsAmount,
         int shippingFee, int totalAmount, AddressDetails address, Instant expiresAt, Instant createdAt) {
 
-    static OrderResponse from(Order order) {
+    /** @param imageUrls 상품 ID별 사진 */
+    static OrderResponse from(Order order, Map<Long, String> imageUrls) {
         return new OrderResponse(order.getOrderNumber(), order.getStatus(),
-                order.getItems().stream().map(OrderItemResponse::from).toList(), order.getItemsAmount(),
-                order.getShippingFee(), order.getTotalAmount(), order.getAddress(), order.getExpiresAt(),
+                order.getItems().stream()
+                        .map(item -> OrderItemResponse.from(item, imageUrls.get(item.getProductId())))
+                        .toList(),
+                order.getItemsAmount(), order.getShippingFee(), order.getTotalAmount(), order.getAddress(), order.getExpiresAt(),
                 order.getCreatedAt());
     }
 
     /**
+     * @param imageUrl 주문한 때가 아니라 현재의 대표 사진. 없으면 {@code null}
      * @param unitPrice 마킹과 배지를 뺀 판매가
      * @param marking 마킹하지 않으면 {@code null}
      * @param badge 배지를 붙이지 않으면 {@code null}
      */
-    record OrderItemResponse(long productId, String productName, String size, int unitPrice,
-            @Nullable OrderMarkingResponse marking, @Nullable OrderBadgeResponse badge, int quantity, int amount) {
+    record OrderItemResponse(long productId, String productName, @Nullable String imageUrl, String size,
+            int unitPrice, @Nullable OrderMarkingResponse marking, @Nullable OrderBadgeResponse badge, int quantity,
+            int amount) {
 
-        private static OrderItemResponse from(OrderItem item) {
-            return new OrderItemResponse(item.getProductId(), item.getProductName(), item.getSize(),
+        private static OrderItemResponse from(OrderItem item, String imageUrl) {
+            return new OrderItemResponse(item.getProductId(), item.getProductName(), imageUrl, item.getSize(),
                     item.getUnitPrice(),
                     item.isMarked() ? new OrderMarkingResponse(item.getMarkingName(), item.getMarkingNumber(),
                             item.getMarkingPrice()) : null,

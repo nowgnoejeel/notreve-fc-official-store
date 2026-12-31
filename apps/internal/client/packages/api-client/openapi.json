@@ -2657,6 +2657,12 @@
           "productName": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "type": "string"
           },
@@ -2696,6 +2702,7 @@
         "required": [
           "amount",
           "badge",
+          "imageUrl",
           "marking",
           "productId",
           "productName",
@@ -3401,6 +3408,12 @@
           "firstProductName": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "itemCount": {
             "type": "integer",
             "format": "int64"
@@ -3422,6 +3435,7 @@
           "createdAt",
           "expiresAt",
           "firstProductName",
+          "imageUrl",
           "itemCount",
           "orderNumber",
           "status",
@@ -3853,6 +3867,12 @@
           "firstProductName": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "itemCount": {
             "type": "integer",
             "format": "int64"
@@ -3882,6 +3902,7 @@
           "createdAt",
           "expiresAt",
           "firstProductName",
+          "imageUrl",
           "itemCount",
           "memberId",
           "orderId",

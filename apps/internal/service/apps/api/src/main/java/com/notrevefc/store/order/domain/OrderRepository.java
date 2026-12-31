@@ -36,7 +36,8 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     Optional<Order> findByOrderNumber(String orderNumber);
 
     @Query("""
-            select new com.notrevefc.store.order.domain.OrderItemSummary(first.order.id, first.productName,
+            select new com.notrevefc.store.order.domain.OrderItemSummary(first.order.id, first.productId,
+                first.productName,
                 (select count(item) from OrderItem item where item.order = first.order))
             from OrderItem first
             where first.order.id in :orderIds
