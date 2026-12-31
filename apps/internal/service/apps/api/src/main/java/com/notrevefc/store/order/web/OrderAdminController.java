@@ -22,6 +22,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -144,8 +145,9 @@ class OrderAdminController {
      * @param payment 결제를 요청한 적이 없으면 {@code null}
      * @param shipment 발송하지 않았으면 {@code null}
      */
-    record AdminOrderResponse(@JsonUnwrapped OrderResponse order, long memberId, Instant customisationAgreedAt,
-            List<OrderStatusChangeResponse> statusChanges, PaymentSummary payment, ShipmentSummary shipment) {
+    record AdminOrderResponse(@JsonUnwrapped OrderResponse order, long memberId,
+            @Nullable Instant customisationAgreedAt, List<OrderStatusChangeResponse> statusChanges,
+            @Nullable PaymentSummary payment, @Nullable ShipmentSummary shipment) {
 
         private static AdminOrderResponse from(OrderHistory history) {
             Order order = history.order();
@@ -161,8 +163,8 @@ class OrderAdminController {
      * @param reason 주문을 만들 때는 {@code null}
      * @param memberId 시스템이 바꿨으면 {@code null}
      */
-    record OrderStatusChangeResponse(OrderStatus from, OrderStatus to, String reason, Long memberId,
-            Instant createdAt) {
+    record OrderStatusChangeResponse(@Nullable OrderStatus from, OrderStatus to, @Nullable String reason,
+            @Nullable Long memberId, Instant createdAt) {
 
         private static OrderStatusChangeResponse from(OrderStatusChange change) {
             return new OrderStatusChangeResponse(change.getFromStatus(), change.getToStatus(), change.getReason(),

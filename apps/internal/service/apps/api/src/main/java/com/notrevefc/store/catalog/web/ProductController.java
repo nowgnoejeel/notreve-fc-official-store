@@ -18,6 +18,7 @@ import com.notrevefc.store.catalog.image.ImageStorage;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import jakarta.validation.Valid;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,7 +68,7 @@ class ProductController {
         }
     }
 
-    record ListedProductResponse(long id, String name, int price, Integer salePrice, String imageUrl,
+    record ListedProductResponse(long id, String name, int price, @Nullable Integer salePrice, String imageUrl,
             boolean soldOut) {
 
         private static ListedProductResponse from(ListedProduct product) {
@@ -77,9 +78,9 @@ class ProductController {
     }
 
     /** @param marking 이름과 번호를 마킹할 수 없으면 {@code null} */
-    record ProductResponse(long id, String name, String description, int price, Integer salePrice,
-            List<Category> categories, String season, KitType kitType, List<String> images,
-            List<SizeResponse> variants, MarkingResponse marking, List<BadgeOptionResponse> badges) {
+    record ProductResponse(long id, String name, String description, int price, @Nullable Integer salePrice,
+            List<Category> categories, @Nullable String season, @Nullable KitType kitType, List<String> images,
+            List<SizeResponse> variants, @Nullable MarkingOptionResponse marking, List<BadgeOptionResponse> badges) {
 
         private static ProductResponse from(ProductPage product) {
             ProductDetails details = product.details();
@@ -87,7 +88,7 @@ class ProductController {
                     details.salePrice(), details.categories().stream().sorted().toList(), details.season(),
                     details.kitType(), product.imageFileNames().stream().map(ImageStorage::urlOf).toList(),
                     product.sizes().stream().map(SizeResponse::from).toList(),
-                    details.markingPrice() == null ? null : MarkingResponse.of(details.markingPrice(),
+                    details.markingPrice() == null ? null : MarkingOptionResponse.of(details.markingPrice(),
                             product.players()),
                     product.badges().stream().map(BadgeOptionResponse::from).toList());
         }
@@ -100,10 +101,10 @@ class ProductController {
         }
     }
 
-    record MarkingResponse(int price, List<PlayerOptionResponse> players) {
+    record MarkingOptionResponse(int price, List<PlayerOptionResponse> players) {
 
-        private static MarkingResponse of(int price, List<Player> players) {
-            return new MarkingResponse(price, players.stream().map(PlayerOptionResponse::from).toList());
+        private static MarkingOptionResponse of(int price, List<Player> players) {
+            return new MarkingOptionResponse(price, players.stream().map(PlayerOptionResponse::from).toList());
         }
     }
 

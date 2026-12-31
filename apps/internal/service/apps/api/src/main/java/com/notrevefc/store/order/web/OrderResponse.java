@@ -7,6 +7,7 @@ import com.notrevefc.store.member.AddressDetails;
 import com.notrevefc.store.order.domain.Order;
 import com.notrevefc.store.order.domain.OrderItem;
 import com.notrevefc.store.order.domain.OrderStatus;
+import org.jspecify.annotations.Nullable;
 
 /** 주문 상세. */
 record OrderResponse(String orderNumber, OrderStatus status, List<OrderItemResponse> items, int itemsAmount,
@@ -25,7 +26,7 @@ record OrderResponse(String orderNumber, OrderStatus status, List<OrderItemRespo
      * @param badge 배지를 붙이지 않으면 {@code null}
      */
     record OrderItemResponse(long productId, String productName, String size, int unitPrice,
-            OrderMarkingResponse marking, OrderBadgeResponse badge, int quantity, int amount) {
+            @Nullable OrderMarkingResponse marking, @Nullable OrderBadgeResponse badge, int quantity, int amount) {
 
         private static OrderItemResponse from(OrderItem item) {
             return new OrderItemResponse(item.getProductId(), item.getProductName(), item.getSize(),
@@ -41,6 +42,6 @@ record OrderResponse(String orderNumber, OrderStatus status, List<OrderItemRespo
     }
 
     /** @param name 장바구니에 담은 뒤 배지가 삭제됐으면 {@code null}. 주문한 뒤에는 항상 있다. */
-    record OrderBadgeResponse(String name, int price) {
+    record OrderBadgeResponse(@Nullable String name, int price) {
     }
 }

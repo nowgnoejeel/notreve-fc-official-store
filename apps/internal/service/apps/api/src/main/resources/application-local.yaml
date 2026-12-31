@@ -15,6 +15,10 @@ spring:
 springdoc:
   api-docs:
     enabled: true
+  model-converters:
+    # @Nullable을 붙인 필드는 null을 허용한다고 문서에 적는다.
+    java-nullable-property-customizer:
+      enabled: true
   swagger-ui:
     enabled: true
     # 문서 화면에서 보내는 요청에도 CSRF 토큰을 넣는다.

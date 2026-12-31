@@ -14,6 +14,7 @@ import com.notrevefc.store.payment.domain.RefundStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -77,8 +78,9 @@ class PaymentReviewAdminController {
      * @param refundStatus 환불하지 않으면 {@code null}
      * @param resolvedBy 열려 있거나 시스템이 닫았으면 {@code null}
      */
-    record PaymentReviewResponse(long id, PaymentReviewType type, long orderId, int amount, Integer approvedAmount,
-            RefundStatus refundStatus, Instant createdAt, Instant resolvedAt, Long resolvedBy, String note) {
+    record PaymentReviewResponse(long id, PaymentReviewType type, long orderId, int amount,
+            @Nullable Integer approvedAmount, @Nullable RefundStatus refundStatus, Instant createdAt,
+            @Nullable Instant resolvedAt, @Nullable Long resolvedBy, @Nullable String note) {
 
         private static PaymentReviewResponse from(ListedReview listed) {
             PaymentReview review = listed.review();

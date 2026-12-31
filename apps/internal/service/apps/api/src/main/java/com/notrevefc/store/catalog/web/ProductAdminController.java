@@ -28,6 +28,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
 import jakarta.validation.groups.Default;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -206,7 +207,8 @@ class ProductAdminController {
     }
 
     record AdminProductResponse(long id, ProductStatus status, String name, String description, int price,
-            Integer salePrice, List<Category> categories, String season, KitType kitType, Integer markingPrice,
+            @Nullable Integer salePrice, List<Category> categories, @Nullable String season,
+            @Nullable KitType kitType, @Nullable Integer markingPrice,
             List<VariantResponse> variants, List<ImageResponse> images, List<ProductBadgeResponse> badges,
             Instant createdAt) {
 
@@ -243,8 +245,8 @@ class ProductAdminController {
         }
     }
 
-    record ProductSummaryResponse(long id, String name, int price, Integer salePrice, ProductStatus status,
-            Instant createdAt) {
+    record ProductSummaryResponse(long id, String name, int price, @Nullable Integer salePrice,
+            ProductStatus status, Instant createdAt) {
 
         private static ProductSummaryResponse from(Product product) {
             return new ProductSummaryResponse(product.getId(), product.getName(), product.getPrice(),

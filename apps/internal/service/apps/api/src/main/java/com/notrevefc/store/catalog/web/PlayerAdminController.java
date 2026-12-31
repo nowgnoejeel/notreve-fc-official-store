@@ -41,12 +41,12 @@ class PlayerAdminController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    PlayerResponse add(@Valid @RequestBody AddRequest request) {
+    PlayerResponse add(@Valid @RequestBody PlayerAddRequest request) {
         return PlayerResponse.from(playerService.add(request.name(), request.number()));
     }
 
     @PutMapping("/{id}")
-    PlayerResponse change(@PathVariable long id, @Valid @RequestBody ChangeRequest request) {
+    PlayerResponse change(@PathVariable long id, @Valid @RequestBody PlayerChangeRequest request) {
         return PlayerResponse.from(playerService.change(id, request.name(), request.number()));
     }
 
@@ -56,7 +56,7 @@ class PlayerAdminController {
         playerService.delete(id);
     }
 
-    record AddRequest(
+    record PlayerAddRequest(
             @NotNull(message = "이름을 입력해 주세요.")
             @Pattern(regexp = NAME_FORMAT, message = NAME_MESSAGE)
             String name,
@@ -66,12 +66,12 @@ class PlayerAdminController {
             @Max(value = 99, message = "번호는 99 이하로 입력해 주세요.")
             Integer number) {
 
-        AddRequest {
+        PlayerAddRequest {
             name = strip(name);
         }
     }
 
-    record ChangeRequest(
+    record PlayerChangeRequest(
             @NotNull(message = "이름을 입력해 주세요.")
             @Pattern(regexp = NAME_FORMAT, message = NAME_MESSAGE)
             String name,
@@ -81,7 +81,7 @@ class PlayerAdminController {
             @Max(value = 99, message = "번호는 99 이하로 입력해 주세요.")
             Integer number) {
 
-        ChangeRequest {
+        PlayerChangeRequest {
             name = strip(name);
         }
     }
