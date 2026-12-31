@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ① 고객 화면을 Task 3(프론트엔드 기반과 상품 둘러보기)부터 이어서 구현한다. Task 1(API 문서 타입 정리)과 Task 2(백엔드 문구를 영어로 변경)는 완료. 로컬 DB에는 예전 한국어 예시 상품이 남아 있어 Task 3에서 DB를 새로 만들어야 하며, 실행하기 전에 사용자에게 묻는다. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
+1. 1-5 ① 고객 화면을 Task 4(로그인, 회원 가입, 배송지)부터 이어서 구현한다. Task 1~3은 완료. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
 
 ## 로컬 실행
 
@@ -28,6 +28,23 @@ cd apps/external/payment-gateway
 ./gradlew bootRun
 ```
 
+고객 화면은 Node.js 26으로 실행한다. 스토어의 API가 바뀌면 `npm run api:generate`로 타입을 다시 만든다.
+
+```bash
+cd apps/internal/client
+npm ci
+npm run dev        # 테스트할 때는 npm run build 후 npm run test:e2e
+```
+
+Git에서 제외한 원본 이미지가 있으면 로고와 배너로 쓴다. 저장소의 루트에서 한 번만 복사한다. `wordmark.png`는 `home.png`의 머리글에서 로고 옆 문구(x 240, y 63, 134×44)를 잘라낸 것이다. 상품 사진은 `docs/product-image/`에 있으면 예시 상품을 만들 때 자동으로 쓴다.
+
+```bash
+L=apps/internal/client/apps/web/public/local && mkdir -p $L
+cp docs/ui-references/{emblem,wordmark,banner-1,banner-3,banner-4,banner-5}.png $L/
+for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-back-for-number.png $L/back-$k.png; done
+```
+
+- 고객 화면: http://localhost:3000
 - 상품 목록: http://localhost:8080/api/products (처음 실행하면 예시 상품이 만들어진다)
 - 받은 메일: http://localhost:8025
 - API 문서: http://localhost:8080/swagger-ui.html

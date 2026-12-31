@@ -242,9 +242,9 @@ Total: £66.95
 - `serverApi`(`lib/api-server.ts`): `API_URL`로 직접 호출하고 `cache: 'no-store'`를 쓴다. 쿠키를 보내지 않는다.
 - `formatPrice(pence: number): string`, `formatDateTime(iso: string, timeZone?: string): string`(`31 Dec 2026, 19:17` 형식, 기본값은 브라우저의 시간대)
 - `labels.ts`: `categoryLabel`, `kitTypeLabel`, `sizeLabel`, `sortLabel`, `orderStatusLabel`. 모두 API의 열거형 전체를 다루는 `Record`라서 값이 늘면 컴파일이 실패한다.
-- `parseProductSearch(params: Record<string, string | string[] | undefined>): ProductSearch`, `toQueryString(search: ProductSearch): string`. `ProductSearch`는 `{ category?, size?, kitType?, q?, sort, page }`이고 `page`는 0부터 시작한다. 주소의 `page`는 1부터 시작한다.
-- `brandImage(name: BrandImageName): string`(서버 전용): `public/local/`에 같은 이름의 파일이 있으면 그 경로, 없으면 `public/brand/`의 경로. 이름은 `emblem`, `banner-1`, `banner-3`, `banner-4`, `banner-5`, `back-home`, `back-away`, `back-third`, `back-goalkeeper`
-- 로컬 이미지 준비: `docs/ui-references/`의 `emblem.png`와 배너 4장, `docs/product-image/*-shirt/`의 `*-back-for-number.png` 4장을 위 이름으로 `public/local/`에 복사한다. 복사 방법은 `docs/progress.md`의 "로컬 실행"에 적는다.
+- `parseProductSearch(params: Record<string, string | string[] | undefined>): ProductSearch`, `toQueryString(search: ProductSearch): string`. `ProductSearch`는 `{ category?, size?, kitType?, q?, sort, page, pageSize }`이고 `page`는 0부터 시작한다. 주소의 `page`는 1부터 시작한다.
+- `brandImage(name: BrandImageName): string`(서버 전용): `public/local/`에 같은 이름의 파일이 있으면 그 경로, 없으면 `public/brand/`의 경로. 이름은 `emblem`, `wordmark`(로고 옆 문구), `banner-1`, `banner-3`, `banner-4`, `banner-5`, `back-home`, `back-away`, `back-third`, `back-goalkeeper`
+- 로컬 이미지 준비: `docs/ui-references/`의 `emblem.png`, `wordmark.png`와 배너 4장, `docs/product-image/*-shirt/`의 `*-back-for-number.png` 4장을 위 이름으로 `public/local/`에 복사한다. 복사 방법은 `docs/progress.md`의 "로컬 실행"에 적는다.
 - 예시 사진 폴더: `store.sample-images.directory`. `local`의 기본값은 저장소의 `docs/product-image`이고, 폴더나 상품의 사진이 없으면 `SampleImage`로 그린다. 상품마다 `thumbnail`, `front`, `back`, `emblem`, `neckline`, `back-neckline`, `side`, `waistband` 순서로 있는 것만 등록하고 `back-for-number`는 뺀다. `local` 프로필을 쓰는 테스트는 폴더를 직접 지정해 컴퓨터에 사진이 있는지에 따라 결과가 달라지지 않게 한다.
 - 예시 상품 20개. 아래 12개를 앞에 둔다. 이름은 `2026-27 Home Replica Shirt`, `2026-27 Home Shorts`, `2026-27 Home Socks` 형식이고 골키퍼 유니폼은 `2026-27 Goalkeeper Shirt`다. 기존 상품 중 `2026-27 Home Replica Shirt - Womens`, `2026-27 Home Replica Shirt - Kids`, `Training T-Shirt`, `Training T-Shirt - Womens`(판매 중지), `1986 Retro Home Shirt`(품절), `Classic Scarf`, `2025-26 Training T-Shirt`(할인), `Club Mug`(준비 중)를 남긴다.
 
@@ -256,10 +256,12 @@ Total: £66.95
 
 세 종류 모두 분류는 `KIT`과 `MEN`이고 시즌 `2026-27`과 유니폼 종류를 넣는다. 반바지와 양말은 마킹 금액을 비우고 배지를 연결하지 않는다.
 
+- 구현하면서 정한 것: 목록은 한 페이지에 기본 12개를 보여주고 12, 24, 36, 60개 중에서 고른다(주소의 `pageSize`). 배너는 상품이 있는 분류로 연결한다(할인 → Clearance, 선물 배너 → Training과 Accessories, 협업 배너 → Men, 레트로 배너 → Retro). 머리글의 로그인과 장바구니는 화면이 생기는 Task 4와 5에서 넣는다. `openapi.json`에는 실행한 곳마다 다른 서버 주소를 넣지 않는다.
+- 화면 확인에서 정한 것: 선택 상자는 모두 `components/select.tsx`를 쓴다. 기본 `<select>`를 CSS(`appearance: base-select`)로 꾸미며, 지원하지 않는 브라우저에서는 펼친 목록만 기본 모양으로 나온다. 옆으로 넘기는 목록은 `components/drag-scroll-list.tsx`를 써서 스크롤바를 숨기고 마우스로 끌 수 있게 한다.
 - 루트 명령: `npm run dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`, `api:generate`(`http://localhost:8080/v3/api-docs`를 받아 두 생성 파일을 갱신)
 
-- [ ] **Step 1:** 워크스페이스와 설정을 만들고 스토어를 띄워 `npm run api:generate`를 실행한다. → `schema.d.ts`의 `ListedProductResponse`에 `price: number`, `salePrice: number | null`
-- [ ] **Step 2: 실패하는 테스트를 작성한다.**
+- [x] **Step 1:** 워크스페이스와 설정을 만들고 스토어를 띄워 `npm run api:generate`를 실행한다. → `schema.d.ts`의 `ListedProductResponse`에 `price: number`, `salePrice: number | null`
+- [x] **Step 2: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -273,14 +275,18 @@ Total: £66.95
 | E2E `할인가와_품절을_보여준다` | `2025-26 Training T-Shirt`에 `£15.00`과 정가 `£30.00`, `1986 Retro Home Shirt`에 `Sold Out` |
 | E2E `잘못된_주소도_목록을_보여준다` | `/products?category=FOO&page=-1` → 상품이 보임. 결과가 없는 검색은 `No products found.` |
 | E2E `없는_상품은_404다` | `/products/999999`와 `/products/abc` → 404 화면 |
+| E2E `조건을_바꾸면_첫_페이지로_간다` | 2페이지에서 `Away`를 고르면 주소에서 `page`가 빠짐 |
+| E2E `가로_목록을_마우스로_끌어도_상품이_열리지_않는다` | 끈 만큼 넘어가고 화면은 그대로. 그 뒤에 누르면 상품이 열림 |
+| E2E `한_페이지에_보여줄_개수를_고른다` | 2페이지에서 24개를 고르면 첫 페이지로 가서 `1 - 18 of 18`. 정렬을 바꿔도 24개 유지 |
+| E2E `모바일에서_가로로_넘치지_않는다` | 폭 375px의 홈, 목록, 검색 결과 |
 
-- [ ] **Step 3:** `npm test`와 `npm run test:e2e` → FAIL
-- [ ] **Step 4: 구현한다.** 조건은 링크와 GET 폼으로 바꿔 자바스크립트 없이도 동작하게 한다. 조건을 바꾸면 첫 페이지로 간다. 백엔드가 꺼져 있으면 `error.tsx`가 다시 시도 버튼을 보여준다. 이 Task의 상세 화면에는 담기 버튼을 두지 않는다. 대체 이미지는 에버튼의 도안을 따라 그리지 않는다.
-- [ ] **Step 5: CI에 작업 2개를 더한다.**
+- [x] **Step 3:** `npm test`와 `npm run test:e2e` → FAIL
+- [x] **Step 4: 구현한다.** 조건은 링크와 GET 폼으로 바꿔 자바스크립트 없이도 동작하게 한다. 조건을 바꾸면 첫 페이지로 간다. 백엔드가 꺼져 있으면 `error.tsx`가 다시 시도 버튼을 보여준다. 이 Task의 상세 화면에는 담기 버튼을 두지 않는다. 대체 이미지는 에버튼의 도안을 따라 그리지 않는다.
+- [x] **Step 5: CI에 작업 2개를 더한다.**
   - `client`: Node 26, `npm ci` → `lint`, `typecheck`, `test`, `build`
   - `e2e`: Compose로 MySQL과 Mailpit을 띄우고 두 서버의 `bootJar`를 `local`로 실행한 뒤, `api:generate` 후 `git diff --exit-code`로 생성 파일이 최신인지 확인하고 Playwright(Chromium)를 실행한다. 실패하면 Playwright 보고서와 서버 로그를 올린다.
-- [ ] **Step 6:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공
-- [ ] **Step 7: 커밋** `build(web): Next.js 워크스페이스와 API 타입 생성 추가`, `feat(web): 홈과 상품 목록, 상세 화면 추가`, `ci: 프론트엔드 검사와 E2E 테스트 추가` 후 병합
+- [x] **Step 6:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공
+- [x] **Step 7: 커밋** `feat(catalog): 예시 상품을 20개로 늘리고 로컬 사진 사용`, `build(web): Next.js 워크스페이스와 API 타입 생성 추가`, `feat(web): 홈과 상품 목록, 상세 화면 추가`, `ci: 프론트엔드 검사와 E2E 테스트 추가` 후 병합
 
 ### Task 4: 로그인, 가입, 배송지
 

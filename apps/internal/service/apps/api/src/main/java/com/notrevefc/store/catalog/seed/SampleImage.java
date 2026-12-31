@@ -27,6 +27,31 @@ enum SampleImage {
         }
     },
 
+    SHORTS {
+        @Override
+        void drawItem(Graphics2D graphics, Color color, Color trim) {
+            graphics.setColor(color);
+            graphics.fill(new Polygon(
+                    new int[] {220, 580, 650, 430, 400, 370, 150},
+                    new int[] {200, 200, 600, 620, 400, 620, 600}, 7));
+            graphics.setColor(trim);
+            graphics.fillRect(220, 200, 360, 35);
+        }
+    },
+
+    SOCKS {
+        @Override
+        void drawItem(Graphics2D graphics, Color color, Color trim) {
+            for (int x : new int[] {200, 430}) {
+                graphics.setColor(color);
+                graphics.fillRect(x, 140, 110, 420);
+                graphics.fillRoundRect(x, 500, 210, 120, 100, 100);
+                graphics.setColor(trim);
+                graphics.fillRect(x, 140, 110, 60);
+            }
+        }
+    },
+
     SCARF {
         @Override
         void drawItem(Graphics2D graphics, Color color, Color trim) {

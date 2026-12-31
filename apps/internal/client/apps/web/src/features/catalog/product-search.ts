@@ -1,0 +1,85 @@
+import {
+  categoryLabel,
+  kitTypeLabel,
+  sizeLabel,
+  sortLabel,
+  type Category,
+  type KitType,
+  type ProductSort,
+  type Size,
+} from '@/lib/labels';
+
+/** 백엔드가 받는 값의 한도 */
+export const MAX_QUERY_LENGTH = 50;
+const MAX_PAGE = 100_000;
+
+/** PC의 3열과 모바일의 2열이 모두 채워지는 개수. 백엔드는 60개까지 받는다. */
+export const PAGE_SIZES = [12, 24, 36, 60];
+const DEFAULT_PAGE_SIZE = PAGE_SIZES[0];
+
+export type ProductSearch = {
+  category?: Category;
+  size?: Size;
+  kitType?: KitType;
+  q?: string;
+  sort: ProductSort;
+  /** 0부터 시작한다. 주소의 page는 1부터 시작한다. */
+  page: number;
+  pageSize: number;
+};
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+
+/** 주소는 누구나 고칠 수 있으므로 잘못된 조건은 오류로 다루지 않고 뺀다. */
+export function parseProductSearch(params: SearchParams): ProductSearch {
+  const category = oneOf(categoryLabel, params.category);
+  const size = oneOf(sizeLabel, params.size);
+  const kitType = oneOf(kitTypeLabel, params.kitType);
+  const q = typeof params.q === 'string' ? params.q.trim() : '';
+  return {
+    ...(category && { category }),
+    ...(size && { size }),
+    ...(kitType && { kitType }),
+    ...(q && q.length <= MAX_QUERY_LENGTH && { q }),
+    sort: oneOf(sortLabel, params.sort) ?? 'LATEST',
+    page: parsePage(params.page),
+    pageSize: PAGE_SIZES.find((size) => String(size) === params.pageSize) ?? DEFAULT_PAGE_SIZE,
+  };
+}
+
+/** 기본값은 뺀다. */
+export function toQueryString({ page, pageSize, sort, ...filters }: ProductSearch): string {
+  const params = new URLSearchParams();
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) {
+      params.set(name, value);
+    }
+  }
+  if (sort !== 'LATEST') {
+    params.set('sort', sort);
+  }
+  if (pageSize !== DEFAULT_PAGE_SIZE) {
+    params.set('pageSize', String(pageSize));
+  }
+  if (page > 0) {
+    params.set('page', String(page + 1));
+  }
+  return params.toString();
+}
+
+export function productsHref(search: Partial<ProductSearch> = {}): string {
+  const query = toQueryString({ sort: 'LATEST', page: 0, pageSize: DEFAULT_PAGE_SIZE, ...search });
+  return query ? `/products?${query}` : '/products';
+}
+
+function oneOf<T extends string>(labels: Record<T, string>, value: string | string[] | undefined): T | undefined {
+  return typeof value === 'string' && Object.hasOwn(labels, value) ? (value as T) : undefined;
+}
+
+function parsePage(value: string | string[] | undefined): number {
+  if (typeof value !== 'string' || !/^\d{1,6}$/.test(value)) {
+    return 0;
+  }
+  const page = Number(value) - 1;
+  return page >= 0 && page <= MAX_PAGE ? page : 0;
+}
