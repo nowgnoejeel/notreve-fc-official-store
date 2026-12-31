@@ -7,13 +7,16 @@ import { buttonStyles } from '@/components/button';
 import { ErrorMessage } from '@/components/error-message';
 import { SelectField } from '@/components/field';
 import { Loading } from '@/components/loading';
+import { Thumbnail } from '@/components/thumbnail';
 import { Price } from '@/features/catalog/price';
 import { productsHref } from '@/features/catalog/product-search';
 import { MAX_QUANTITY } from '@/features/catalog/purchase';
 import { formatPrice } from '@/lib/format';
-import { commonMessages, sizeLabel, type Size } from '@/lib/labels';
+import { commonMessages, type Size } from '@/lib/labels';
 
 import { useCart, useChangeQuantity, useRemoveCartItem, type Cart, type CartItem } from './cart';
+import { Customisation, sizeText } from './customisation';
+import { EmptyCart } from './empty-cart';
 import { cartMessages } from './messages';
 import { cartSummary, discountOf } from './summary';
 
@@ -33,14 +36,7 @@ export function CartView() {
     );
   }
   if (cart.items.length === 0) {
-    return (
-      <div className="px-4 pt-6 wide:pl-[4%]">
-        <h1 className="mb-6 text-2xl font-semibold">{cartMessages.empty}</h1>
-        <Link href={productsHref()} className={`${buttonStyles.primary} w-full wide:w-75`}>
-          {commonMessages.continueShopping}
-        </Link>
-      </div>
-    );
+    return <EmptyCart />;
   }
   return (
     <div className="grid items-start gap-5.5 px-4 pt-3.5 wide:grid-cols-[minmax(0,1fr)_350px] wide:gap-x-[6.5%] wide:pl-[4%] wide:pr-[6%] wide:pt-6">
@@ -59,17 +55,12 @@ function CartRow({ item }: { item: CartItem }) {
   const changeQuantity = useChangeQuantity();
   const remove = useRemoveCartItem();
   const pending = changeQuantity.isPending || remove.isPending;
-  const { marking, badge } = item;
   // 새 금액이 올 때까지 고른 수량을 보여주고, 실패하면 원래 수량으로 돌아간다.
   const quantity = changeQuantity.isPending ? changeQuantity.variables.quantity : item.quantity;
 
   return (
     <li className="grid grid-cols-[92px_minmax(0,1fr)_40px] gap-x-3.5 border-t border-line py-5 wide:grid-cols-[176px_minmax(0,1fr)_44px] wide:gap-x-13.5 wide:py-8">
-      {item.imageUrl ? (
-        <img src={item.imageUrl} alt="" className="aspect-square w-full object-contain" />
-      ) : (
-        <span className="aspect-square bg-surface" />
-      )}
+      <Thumbnail url={item.imageUrl} />
       <div>
         <h2 className="text-[15px]">
           {item.onSale ? (
@@ -80,17 +71,7 @@ function CartRow({ item }: { item: CartItem }) {
             item.productName
           )}
         </h2>
-        {(marking || badge) && (
-          <dl className="mt-1.5 text-[13px] text-muted">
-            {marking && (
-              <>
-                <Choice label={cartMessages.name} value={marking.name} />
-                <Choice label={cartMessages.number} value={String(marking.number)} />
-              </>
-            )}
-            {badge && <Choice label={cartMessages.badge} value={badge.name ?? cartMessages.unknownBadge} />}
-          </dl>
-        )}
+        <Customisation marking={item.marking} badge={item.badge} />
         <p className="mb-3 mt-1.5 text-sm">{sizeText(item.size as Size)}</p>
         {item.onSale ? (
           <>
@@ -127,18 +108,6 @@ function CartRow({ item }: { item: CartItem }) {
         <X size={20} aria-hidden="true" />
       </button>
     </li>
-  );
-}
-
-function sizeText(size: Size): string {
-  return size === 'ONE_SIZE' ? sizeLabel[size] : cartMessages.size(sizeLabel[size]);
-}
-
-function Choice({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="inline font-semibold text-ink">{label}:</dt> <dd className="inline wrap-anywhere">{value}</dd>
-    </div>
   );
 }
 

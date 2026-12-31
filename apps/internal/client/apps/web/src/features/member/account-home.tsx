@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { cardStyle } from '@/components/card';
 import { ErrorMessage } from '@/components/error-message';
+import { orderMessages } from '@/features/order/messages';
 
 import { SignOutButton } from './account-nav';
 import { AddressText, DefaultAddressMark } from './address-text';
@@ -27,6 +28,13 @@ export function AccountHome() {
         <SignOutButton />
       </div>
       <div className="grid gap-3.5 wide:grid-cols-2 wide:gap-6">
+        <section className={cardStyle}>
+          <h2 className="mb-1.5 text-base font-semibold">{orderMessages.orderHistory}</h2>
+          <p>{orderMessages.orderHistoryDescription}</p>
+          <Link href="/orders" className="mt-auto self-end pt-3 text-link underline-offset-4 hover:underline">
+            {orderMessages.viewOrders}
+          </Link>
+        </section>
         <section className={cardStyle}>
           <h2 className="mb-1.5 text-base font-semibold">{memberMessages.addressBook}</h2>
           <ErrorMessage error={error} />

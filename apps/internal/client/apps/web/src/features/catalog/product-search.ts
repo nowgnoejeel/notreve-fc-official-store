@@ -76,7 +76,8 @@ function oneOf<T extends string>(labels: Record<T, string>, value: string | stri
   return typeof value === 'string' && Object.hasOwn(labels, value) ? (value as T) : undefined;
 }
 
-function parsePage(value: string | string[] | undefined): number {
+/** 주소의 page를 0부터 시작하는 값으로 바꾼다. 잘못된 값은 첫 페이지로 본다. */
+export function parsePage(value: string | string[] | undefined): number {
   if (typeof value !== 'string' || !/^\d{1,6}$/.test(value)) {
     return 0;
   }

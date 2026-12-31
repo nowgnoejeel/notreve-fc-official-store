@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { SiteFooter } from '@/components/site-footer';
 import { SiteFrame } from '@/components/site-frame';
-import { SiteHeader } from '@/components/site-header';
+import { CheckoutHeader, SiteHeader } from '@/components/site-header';
 import { brandImage } from '@/lib/brand-image';
 import { commonMessages } from '@/lib/labels';
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {commonMessages.skipToContent}
         </a>
         <Providers>
-          <SiteFrame header={<SiteHeader />} footer={<SiteFooter />}>
+          <SiteFrame header={<SiteHeader />} checkoutHeader={<CheckoutHeader />} footer={<SiteFooter />}>
             {children}
           </SiteFrame>
         </Providers>
