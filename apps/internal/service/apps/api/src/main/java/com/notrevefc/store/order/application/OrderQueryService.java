@@ -17,6 +17,8 @@ import com.notrevefc.store.order.domain.OrderStatus;
 import com.notrevefc.store.order.domain.OrderStatusChange;
 import com.notrevefc.store.payment.PaymentSummary;
 import com.notrevefc.store.payment.Payments;
+import com.notrevefc.store.shipping.ShipmentSummary;
+import com.notrevefc.store.shipping.Shipping;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -31,10 +33,12 @@ public class OrderQueryService {
 
     private final OrderRepository orders;
     private final Payments payments;
+    private final Shipping shipping;
 
-    OrderQueryService(OrderRepository orders, Payments payments) {
+    OrderQueryService(OrderRepository orders, Payments payments, Shipping shipping) {
         this.orders = orders;
         this.payments = payments;
+        this.shipping = shipping;
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +76,8 @@ public class OrderQueryService {
     @Transactional(readOnly = true)
     public OrderHistory getWithHistory(String orderNumber) {
         Order order = orders.findByOrderNumber(orderNumber).orElseThrow(OrderQueryService::orderNotFound);
-        return new OrderHistory(order, order.getStatusChanges(), payments.find(order.getId()).orElse(null));
+        return new OrderHistory(order, order.getStatusChanges(), payments.find(order.getId()).orElse(null),
+                shipping.find(order.getId()).orElse(null));
     }
 
     /** 항목은 주문마다 조회하지 않고 한 번에 요약해 가져온다. */
@@ -92,7 +97,9 @@ public class OrderQueryService {
     /**
      * @param statusChanges 오래된 순
      * @param payment 결제를 요청한 적이 없으면 {@code null}
+     * @param shipment 발송하지 않았으면 {@code null}
      */
-    public record OrderHistory(Order order, List<OrderStatusChange> statusChanges, PaymentSummary payment) {
+    public record OrderHistory(Order order, List<OrderStatusChange> statusChanges, PaymentSummary payment,
+            ShipmentSummary shipment) {
     }
 }

@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-4 ②(주문 취소, 배송 상태, 이메일)를 Task 1부터 구현한다. 계획: `docs/superpowers/plans/2026-12-31-phase1-4b-fulfillment-email.md` (승인됨)
+1. 1-4 ②(주문 취소, 배송 상태, 이메일)를 Task 2(결제된 주문의 취소)부터 구현한다. Task 1은 끝났다. 계획: `docs/superpowers/plans/2026-12-31-phase1-4b-fulfillment-email.md` (승인됨)
 
 ## 로컬 실행
 

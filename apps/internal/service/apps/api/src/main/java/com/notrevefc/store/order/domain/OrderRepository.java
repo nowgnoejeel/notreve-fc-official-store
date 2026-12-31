@@ -55,6 +55,10 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     @Query("select o.id from Order o where o.memberId = :memberId and o.orderNumber = :orderNumber")
     Optional<Long> findIdByMemberIdAndOrderNumber(long memberId, String orderNumber);
 
+    /** 관리자가 처리할 주문을 찾을 때 쓴다. */
+    @Query("select o.id from Order o where o.orderNumber = :orderNumber")
+    Optional<Long> findIdByOrderNumber(String orderNumber);
+
     /** 만료 시각이 지난 주문을 오래된 순서로 찾는다. */
     @Query("select o.id from Order o where o.status = :status and o.expiresAt <= :now order by o.expiresAt")
     List<Long> findIdsToExpire(OrderStatus status, Instant now, Limit limit);

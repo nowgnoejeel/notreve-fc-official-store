@@ -47,7 +47,7 @@ public class OrderPaymentService {
         Order order = orders.findIdByMemberIdAndOrderNumber(memberId, orderNumber)
                 .flatMap(orders::findByIdForUpdate)
                 .orElseThrow(() -> new BusinessException(OrderErrorCode.ORDER_NOT_FOUND));
-        if (order.getStatus() == OrderStatus.PAYMENT_CONFIRMING || order.getStatus() == OrderStatus.PAID) {
+        if (order.getStatus().isPaidOrConfirming()) {
             return Optional.empty();
         }
         // 만료 작업이 아직 처리하지 않았어도 시간이 지난 주문은 결제할 수 없다.
