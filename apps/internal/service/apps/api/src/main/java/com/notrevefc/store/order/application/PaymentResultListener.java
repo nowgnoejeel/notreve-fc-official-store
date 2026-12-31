@@ -2,6 +2,8 @@ package com.notrevefc.store.order.application;
 
 import com.notrevefc.store.cart.Cart;
 import com.notrevefc.store.inventory.Inventory;
+import com.notrevefc.store.order.OrderCancelled;
+import com.notrevefc.store.order.OrderPaid;
 import com.notrevefc.store.order.domain.Order;
 import com.notrevefc.store.order.domain.OrderRepository;
 import com.notrevefc.store.order.domain.OrderStatus;
@@ -10,6 +12,7 @@ import com.notrevefc.store.payment.PaymentApproved;
 import com.notrevefc.store.payment.PaymentRejected;
 import com.notrevefc.store.payment.PaymentUnresolved;
 import com.notrevefc.store.payment.Payments;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -17,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 결제 결과를 주문에 반영한다. 결제와 함께 저장되거나 되돌아가도록 결제를 잠근 트랜잭션에서 실행한다.
- * 교착되지 않도록 결제 다음에 장바구니, 주문, 재고 순서로 잠근다.
+ * 교착되지 않도록 결제 다음에 장바구니, 주문, 재고 순서로 잠근다. 장바구니를 잠그기 전에
+ * 일반 조회를 하면 그 사이 바뀐 장바구니를 옛 값으로 읽는다.
  */
 @Component
 class PaymentResultListener {
@@ -26,12 +30,15 @@ class PaymentResultListener {
     private final Cart cart;
     private final Inventory inventory;
     private final Payments payments;
+    private final ApplicationEventPublisher events;
 
-    PaymentResultListener(OrderRepository orders, Cart cart, Inventory inventory, Payments payments) {
+    PaymentResultListener(OrderRepository orders, Cart cart, Inventory inventory, Payments payments,
+            ApplicationEventPublisher events) {
         this.orders = orders;
         this.cart = cart;
         this.inventory = inventory;
         this.payments = payments;
+        this.events = events;
     }
 
     @EventListener
@@ -45,6 +52,7 @@ class PaymentResultListener {
             if (!inventory.sellIfAvailable(order.getId(), order.quantities())) {
                 order.changeStatus(OrderStatus.CANCELLED, "재고 부족", null);
                 payments.refund(order.getId(), "재고 부족");
+                events.publishEvent(new OrderCancelled(order.info(), "재고 부족"));
                 return;
             }
         } else {
@@ -52,6 +60,7 @@ class PaymentResultListener {
         }
         order.changeStatus(OrderStatus.PAID, "결제 완료", null);
         cart.removeOrdered(event.memberId(), order.cartItemQuantities());
+        events.publishEvent(new OrderPaid(order.info()));
     }
 
     @EventListener
@@ -69,6 +78,7 @@ class PaymentResultListener {
         if (reserved) {
             inventory.release(order.getId(), order.quantities(), "승인 금액 불일치");
         }
+        events.publishEvent(new OrderCancelled(order.info(), "승인 금액 불일치"));
     }
 
     @EventListener

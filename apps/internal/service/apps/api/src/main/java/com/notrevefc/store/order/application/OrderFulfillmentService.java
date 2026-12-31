@@ -1,11 +1,13 @@
 package com.notrevefc.store.order.application;
 
 import com.notrevefc.store.common.BusinessException;
+import com.notrevefc.store.order.OrderShipped;
 import com.notrevefc.store.order.domain.Order;
 import com.notrevefc.store.order.domain.OrderErrorCode;
 import com.notrevefc.store.order.domain.OrderRepository;
 import com.notrevefc.store.order.domain.OrderStatus;
 import com.notrevefc.store.shipping.Shipping;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +17,12 @@ public class OrderFulfillmentService {
 
     private final OrderRepository orders;
     private final Shipping shipping;
+    private final ApplicationEventPublisher events;
 
-    OrderFulfillmentService(OrderRepository orders, Shipping shipping) {
+    OrderFulfillmentService(OrderRepository orders, Shipping shipping, ApplicationEventPublisher events) {
         this.orders = orders;
         this.shipping = shipping;
+        this.events = events;
     }
 
     @Transactional
@@ -38,6 +42,7 @@ public class OrderFulfillmentService {
         Order order = lock(orderNumber);
         change(order, OrderStatus.SHIPPED, "발송", adminId);
         shipping.ship(order.getId(), carrier, trackingNumber);
+        events.publishEvent(new OrderShipped(order.info(), carrier, trackingNumber));
     }
 
     @Transactional
