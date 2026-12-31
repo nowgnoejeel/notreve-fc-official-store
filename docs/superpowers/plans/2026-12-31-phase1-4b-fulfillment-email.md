@@ -45,7 +45,8 @@
 
 - 1-1~1-4 ① 계획의 Global Constraints를 그대로 따른다.
 - 잠금 순서는 결제 → 장바구니 → 주문 → 재고다. **예외로 결제된 주문의 취소는 주문 → 결제 → 재고 순이다.** 주문이 `PAID` 이후면 결제는 이미 `APPROVED`로 커밋됐고, `APPROVED` 결제를 잠근 쪽은 주문을 잠그지 않으므로 교착되지 않는다.
-- `PaymentResultListener`에서 이벤트는 장바구니와 재고 처리가 끝난 뒤 마지막에 알린다. 먼저 알리면 회원을 조회하는 순간 장바구니를 옛 값으로 읽는다.
+- `PaymentResultListener`는 장바구니를 잠그기 전에 일반 조회를 하지 않는다. 하면 그 사이 바뀐 장바구니를 옛 값으로 읽는다. 이벤트는 모든 처리가 끝난 뒤 알린다.
+- 잠금을 기다린 뒤 다른 트랜잭션이 방금 저장한 행을 읽어야 하면 `for update`로 조회한다. 일반 조회는 기다리기 전의 모습을 본다.
 - 메일을 보내는 동안 트랜잭션이 없어야 한다. 보내는 메서드는 `Propagation.NEVER`다.
 - 의존 방향은 `notification → order, member`, `order → shipping`이다. `order`는 `notification`을 모른다.
 - 요청·응답 타입의 이름은 다른 컨트롤러와 겹치지 않게 짓는다. 겹치면 API 문서에서 서로 덮어쓴다.
@@ -116,6 +117,7 @@ notification/
 | `마킹이_없는_주문은_마킹_제작을_할_수_없다` | 409, 상태 그대로 |
 | `허용되지_않은_상태에서는_거절한다` | 상태 10가지 × 작업 4가지 중 허용된 조합만 204, 나머지는 409이고 이력과 송장이 늘지 않음 |
 | `발송을_연달아_눌러도_한_번만_처리한다` | 동시 10건 → 204 1건, 409 9건, 송장 1건 |
+| `발송이_끝나기를_기다린_배송_완료도_처리한다` | 발송이 커밋되기 전에 배송 완료 시작 → `DELIVERED` (전체 리뷰에서 추가) |
 | `송장을_잘못_입력하면_거절한다` | 빈 택배사, 51자, 빈 송장번호, `12 34`, `한글` → 400 |
 | `배송_중인_주문에_다시_결제해도_새로_결제하지_않는다` | `PREPARING`, `MARKING`, `SHIPPED`, `DELIVERED`에 결제 요청 → 200과 현재 주문, 결제사 호출 없음 |
 | `고객은_주문_상태를_바꿀_수_없다` | 네 API 모두 403. 없는 주문은 관리자에게 404 |
@@ -217,7 +219,7 @@ notification/
 
 **Files:**
 - Create: `order/{OrderInfo,OrderPaid,OrderShipped,OrderCancelled}.java`, `member/Members.java`, `notification/application/{OrderEmailListener,OrderEmailContent}.java`
-- Modify: `PaymentResultListener.java`, `OrderFulfillmentService.java`, `OrderCancelService.java`, `docs/progress.md`
+- Modify: `Order.java`, `MemberService.java`, `PaymentResultListener.java`, `OrderFulfillmentService.java`, `OrderCancelService.java`, `docs/progress.md`
 - Test: `notification/OrderEmailContentTest.java`(단위), `notification/OrderEmailTest.java`
 
 **Interfaces:**
@@ -238,25 +240,25 @@ notification/
 총액: £124.95
 ```
 
-발송 본문은 첫 줄이 `주문하신 상품을 발송했습니다.`이고, 주문 번호와 항목 뒤에 `택배사:`와 `송장번호:`를 적는다. 취소 본문은 첫 줄이 `주문이 취소되었습니다.`이고, 주문 번호와 항목 뒤에 `취소 사유: <사유>`와 `결제하신 금액은 결제 수단으로 전액 환불됩니다.`를 적는다. 금액 불일치면 승인 금액이 총액과 다르므로 취소 메일에는 금액을 적지 않는다.
+발송 본문은 첫 줄이 `주문하신 상품을 발송했습니다.`이고, 주문 번호와 항목 뒤에 `택배사:`와 `송장번호:`를 적는다. 취소 본문은 첫 줄이 `주문이 취소되었습니다.`이고, 주문 번호와 항목 뒤에 `취소 사유: <사유>`와 `결제하신 금액은 결제 수단으로 전액 환불됩니다.`를 적는다. 금액 불일치면 승인 금액이 총액과 다르므로 취소 메일에는 금액을 적지 않는다. 발송 메일의 항목에도 금액을 적지 않는다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
-| `메일_내용을_만든다` | 세 종류의 제목과 본문 전체. 마킹만, 배지만, 둘 다 없음. £0.05와 £1,000.00 |
+| `확정_메일을_만든다` 등 `OrderEmailContentTest` | 세 종류의 제목과 본문 전체. 마킹만, 배지만, 둘 다 없음. £0.05와 £1,000.00 |
 | `결제가_완료되면_확정_메일을_보낸다` | 회원의 이메일로 1통. 같은 결제 알림이 10번 와도 1통 |
 | `발송하면_송장번호를_알린다` | 1통, 택배사와 송장번호 |
 | `결제된_주문을_취소하면_메일을_보낸다` | 고객 취소, 관리자 취소(적은 사유), 늦은 승인의 재고 부족, 금액 불일치 → 각 1통 |
 | `결제하지_않은_주문은_메일을_보내지_않는다` | 결제 전 취소, 새 주문으로 대체, 만료, 결제 거절 → 0통 |
 | `메일_서버가_꺼져도_주문이_완료되고_복구_후_보낸다` | 발송이 실패하는 동안 결제 → `PAID`, 복구 뒤 1통 |
-| `메일을_저장하지_못하면_주문도_되돌린다` | `email`에 같은 주문과 종류를 미리 넣고 관리자 취소 → 500, 상태, 환불, 재고 그대로 |
-| `메일을_저장해도_결제하는_동안_더_담은_수량은_남는다` | 2개 주문, 승인 직전 1개 추가 → 장바구니 1개, 메일 1통 |
+| `메일을_저장하지_못하면_주문도_되돌린다` | `email`에 같은 주문과 종류를 미리 넣고 관리자 취소 → 저장 오류, 상태, 환불, 재고 그대로 |
+| `결제를_반영하는_동안_더_담은_수량은_남는다` | 2개 주문, 결제 반영이 장바구니 잠금을 기다리는 동안 1개 추가 → 장바구니 1개, 메일 1통 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*OrderEmail*'` → FAIL
-- [ ] **Step 3: 구현한다.** 이벤트는 각 트랜잭션의 마지막에 알린다.
-- [ ] **Step 4:** 같은 명령과 `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 실제로 띄워 확인한다.** `docs/progress.md`의 "로컬 실행"에 Mailpit 화면 주소를 더하고, 스토어와 가짜 결제 서버를 띄워 예시 계정으로 확인한다.
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*OrderEmail*'` → FAIL
+- [x] **Step 3: 구현한다.** 이벤트는 각 트랜잭션의 마지막에 알린다.
+- [x] **Step 4:** 같은 명령과 `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 실제로 띄워 확인한다.** `docs/progress.md`의 "로컬 실행"에 Mailpit 화면 주소를 더하고, 스토어와 가짜 결제 서버를 띄워 예시 계정으로 확인한다.
 
 | 순서 | 기대 결과 |
 |---|---|
@@ -266,4 +268,4 @@ notification/
 | `tok_refund_fail`로 결제 → 취소 | `CANCELLED`, 환불은 `PENDING`으로 재시도 |
 | Mailpit을 끄고 결제한 뒤 다시 켬 | 바로 `PAID`, `/actuator/health`는 `UP`, 1분쯤 뒤 메일 도착 |
 
-- [ ] **Step 6: 커밋** `feat(notification): 주문 확정, 발송, 취소 메일 추가` 후 병합하고 푸시. CI 성공 확인.
+- [x] **Step 6: 커밋** `feat(notification): 주문 확정, 발송, 취소 메일 추가` 후 병합하고 푸시. CI 성공 확인.

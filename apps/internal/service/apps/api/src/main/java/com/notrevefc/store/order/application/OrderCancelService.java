@@ -4,11 +4,13 @@ import java.util.Map;
 
 import com.notrevefc.store.common.BusinessException;
 import com.notrevefc.store.inventory.Inventory;
+import com.notrevefc.store.order.OrderCancelled;
 import com.notrevefc.store.order.domain.Order;
 import com.notrevefc.store.order.domain.OrderErrorCode;
 import com.notrevefc.store.order.domain.OrderRepository;
 import com.notrevefc.store.order.domain.OrderStatus;
 import com.notrevefc.store.payment.Payments;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,13 +29,15 @@ public class OrderCancelService {
     private final OrderReleaseService orderReleaseService;
     private final Payments payments;
     private final Inventory inventory;
+    private final ApplicationEventPublisher events;
 
     OrderCancelService(OrderRepository orders, OrderReleaseService orderReleaseService, Payments payments,
-            Inventory inventory) {
+            Inventory inventory, ApplicationEventPublisher events) {
         this.orders = orders;
         this.orderReleaseService = orderReleaseService;
         this.payments = payments;
         this.inventory = inventory;
+        this.events = events;
     }
 
     /** 결제하기 전에는 모든 주문을, 결제한 뒤에는 마킹과 배지가 없는 주문만 발송 전까지 취소할 수 있다. */
@@ -85,5 +89,6 @@ public class OrderCancelService {
         if (!quantities.isEmpty()) {
             inventory.restock(order.getId(), quantities, reason);
         }
+        events.publishEvent(new OrderCancelled(order.info(), reason));
     }
 }

@@ -42,4 +42,8 @@ public class MemberService {
     public Member getLoginMember(long id) {
         return members.findById(id).orElseThrow(() -> new BusinessException(MemberErrorCode.LOGIN_REQUIRED));
     }
+
+    public String getEmail(long id) {
+        return members.findById(id).orElseThrow().getEmail();
+    }
 }

@@ -25,7 +25,7 @@ public class ShipmentService {
 
     @Transactional
     public void deliver(long orderId) {
-        shipments.findByOrderId(orderId).orElseThrow().deliver();
+        shipments.findByOrderIdForUpdate(orderId).orElseThrow().deliver();
     }
 
     @Transactional(readOnly = true)

@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import com.notrevefc.store.common.BusinessException;
 import com.notrevefc.store.member.AddressDetails;
+import com.notrevefc.store.order.OrderInfo;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -148,6 +149,14 @@ public class Order {
         return items.stream()
                 .filter(item -> item.getCartItemId() != null)
                 .collect(Collectors.toMap(OrderItem::getCartItemId, OrderItem::getQuantity));
+    }
+
+    /** 다른 모듈에 알릴 내용. */
+    public OrderInfo info() {
+        return new OrderInfo(id, orderNumber, memberId, items.stream()
+                .map(item -> new OrderInfo.Line(item.getProductName(), item.getSize(), item.getMarkingName(),
+                        item.getMarkingNumber(), item.getBadgeName(), item.getQuantity(), item.getAmount()))
+                .toList(), shippingFee, totalAmount);
     }
 
     public Long getId() {
