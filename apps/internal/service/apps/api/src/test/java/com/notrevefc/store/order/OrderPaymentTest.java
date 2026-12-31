@@ -29,8 +29,8 @@ import com.notrevefc.store.member.Role;
 import com.notrevefc.store.member.application.AddressService;
 import com.notrevefc.store.member.domain.Member;
 import com.notrevefc.store.member.domain.MemberRepository;
+import com.notrevefc.store.order.application.OrderCancelService;
 import com.notrevefc.store.order.application.OrderExpirationJob;
-import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
 import com.notrevefc.store.order.domain.Order;
@@ -82,7 +82,7 @@ class OrderPaymentTest {
     OrderService orderService;
 
     @Autowired
-    OrderReleaseService orderReleaseService;
+    OrderCancelService orderCancelService;
 
     @Autowired
     OrderExpirationJob expirationJob;
@@ -227,7 +227,7 @@ class OrderPaymentTest {
     @Test
     void 결제할_수_없는_주문은_거절한다() throws Exception {
         Order cancelled = order(fan, "key-1", 1);
-        orderReleaseService.cancel(fan.id(), cancelled.getOrderNumber());
+        orderCancelService.cancel(fan.id(), cancelled.getOrderNumber());
         Order expired = createOrder(fan, "key-2", 1);
         passPaymentTime(expired);
         expirationJob.run();

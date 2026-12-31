@@ -121,6 +121,16 @@ public class StockService {
         return true;
     }
 
+    /** @param quantities 옵션 ID별 수량 */
+    @Transactional
+    public void restock(long orderId, Map<Long, Integer> quantities, String reason) {
+        for (Stock stock : findAllForUpdate(quantities.keySet())) {
+            int quantity = quantities.get(stock.getVariantId());
+            stock.restock(quantity);
+            changes.save(new StockChange(stock, StockChangeType.RESTOCK, quantity, reason, null, orderId));
+        }
+    }
+
     /** 최신순으로 반환한다. */
     @Transactional(readOnly = true)
     public Page<StockChange> changes(long variantId, PageQuery page) {

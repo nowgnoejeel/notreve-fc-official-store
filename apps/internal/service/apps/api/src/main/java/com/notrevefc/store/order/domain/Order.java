@@ -110,7 +110,7 @@ public class Order {
     }
 
     private static boolean isCustomised(List<OrderItem> items) {
-        return items.stream().anyMatch(item -> item.isMarked() || item.hasBadge());
+        return items.stream().anyMatch(OrderItem::isCustomised);
     }
 
     /** @param memberId 시스템이 바꾸면 {@code null} */
@@ -124,6 +124,21 @@ public class Order {
 
     /** 옵션 ID별 수량. 마킹이나 배지만 다른 항목은 합친다. */
     public Map<Long, Integer> quantities() {
+        return quantities(items);
+    }
+
+    /**
+     * 지금 취소하면 다시 팔 수 있는 옵션 ID별 수량. 마킹 제작 중이면 이미 마킹했을 수 있으므로
+     * 마킹이나 배지가 있는 항목을 뺀다.
+     */
+    public Map<Long, Integer> restockableQuantities() {
+        if (status != OrderStatus.MARKING) {
+            return quantities();
+        }
+        return quantities(items.stream().filter(item -> !item.isCustomised()).toList());
+    }
+
+    private static Map<Long, Integer> quantities(List<OrderItem> items) {
         return items.stream()
                 .collect(Collectors.groupingBy(OrderItem::getVariantId, Collectors.summingInt(OrderItem::getQuantity)));
     }

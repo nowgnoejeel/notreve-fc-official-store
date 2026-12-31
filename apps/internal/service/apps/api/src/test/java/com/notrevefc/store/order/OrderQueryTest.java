@@ -29,9 +29,9 @@ import com.notrevefc.store.member.Role;
 import com.notrevefc.store.member.application.AddressService;
 import com.notrevefc.store.member.domain.Member;
 import com.notrevefc.store.member.domain.MemberRepository;
+import com.notrevefc.store.order.application.OrderCancelService;
 import com.notrevefc.store.order.application.OrderExpirationJob;
 import com.notrevefc.store.order.application.OrderPaymentService;
-import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
 import com.notrevefc.store.order.domain.Order;
@@ -92,7 +92,7 @@ class OrderQueryTest {
     OrderService orderService;
 
     @Autowired
-    OrderReleaseService orderReleaseService;
+    OrderCancelService orderCancelService;
 
     @Autowired
     OrderExpirationJob expirationJob;
@@ -207,7 +207,7 @@ class OrderQueryTest {
     @Test
     void 관리자는_상태_이력을_본다() throws Exception {
         Order order = customisedOrder();
-        orderReleaseService.cancel(fan.id(), order.getOrderNumber());
+        orderCancelService.cancel(fan.id(), order.getOrderNumber());
 
         expectCustomisedOrder(asAdmin(ALL_ORDERS + "/" + order.getOrderNumber()), order)
                 .andExpect(jsonPath("$.status").value("CANCELLED"))

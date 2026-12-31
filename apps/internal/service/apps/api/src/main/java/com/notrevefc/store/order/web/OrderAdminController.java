@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import com.notrevefc.store.member.LoginMember;
+import com.notrevefc.store.order.application.OrderCancelService;
 import com.notrevefc.store.order.application.OrderFulfillmentService;
 import com.notrevefc.store.order.application.OrderQueryService;
 import com.notrevefc.store.order.application.OrderQueryService.ListedOrder;
@@ -38,10 +39,13 @@ class OrderAdminController {
 
     private final OrderQueryService orderQueryService;
     private final OrderFulfillmentService orderFulfillmentService;
+    private final OrderCancelService orderCancelService;
 
-    OrderAdminController(OrderQueryService orderQueryService, OrderFulfillmentService orderFulfillmentService) {
+    OrderAdminController(OrderQueryService orderQueryService, OrderFulfillmentService orderFulfillmentService,
+            OrderCancelService orderCancelService) {
         this.orderQueryService = orderQueryService;
         this.orderFulfillmentService = orderFulfillmentService;
+        this.orderCancelService = orderCancelService;
     }
 
     @GetMapping
@@ -81,6 +85,27 @@ class OrderAdminController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deliver(@AuthenticationPrincipal LoginMember admin, @PathVariable String orderNumber) {
         orderFulfillmentService.deliver(admin.id(), orderNumber);
+    }
+
+    /** 결제된 주문을 발송 전까지 취소하고 전액 환불한다. 적은 사유는 고객에게 그대로 보인다. */
+    @PostMapping("/{orderNumber}/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cancel(@AuthenticationPrincipal LoginMember admin, @PathVariable String orderNumber,
+            @Valid @RequestBody AdminCancelOrderRequest request) {
+        orderCancelService.cancelByAdmin(admin.id(), orderNumber, request.reason(), request.restock());
+    }
+
+    /** @param restock 재고를 되돌릴지. 마킹 제작 중이면 되돌려도 마킹이나 배지가 있는 상품은 뺀다. */
+    record AdminCancelOrderRequest(
+            @NotBlank(message = "취소 사유를 입력해 주세요.")
+            @Size(max = 200, message = "취소 사유는 200자 이내로 입력해 주세요.")
+            String reason,
+            @NotNull(message = "재고를 되돌릴지 선택해 주세요.")
+            Boolean restock) {
+
+        AdminCancelOrderRequest {
+            reason = reason == null ? null : reason.strip();
+        }
     }
 
     record ShipOrderRequest(

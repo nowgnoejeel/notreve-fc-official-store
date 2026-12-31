@@ -74,6 +74,11 @@ public class OrderItem {
         this.order = order;
     }
 
+    /** 마킹이나 배지가 있는지. */
+    public boolean isCustomised() {
+        return isMarked() || hasBadge();
+    }
+
     public boolean isMarked() {
         return markingName != null;
     }
