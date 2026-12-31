@@ -159,6 +159,15 @@ public class Payment {
         return status;
     }
 
+    /** 펜스 단위. 승인되지 않았으면 {@code null} */
+    public Integer getApprovedAmount() {
+        return approvedAmount;
+    }
+
+    public Instant getRequestedAt() {
+        return requestedAt;
+    }
+
     /** 펜스 단위. 승인되지 않은 결제면 예외를 던진다. */
     public int requireApprovedAmount() {
         if (status != PaymentStatus.APPROVED) {

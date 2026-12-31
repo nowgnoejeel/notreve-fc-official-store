@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
+    Optional<Payment> findByOrderId(long orderId);
+
     @Query("select p.id from Payment p where p.reference = :reference")
     Optional<Long> findIdByReference(String reference);
 

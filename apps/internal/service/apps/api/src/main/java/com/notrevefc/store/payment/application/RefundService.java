@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.notrevefc.store.payment.domain.Payment;
 import com.notrevefc.store.payment.domain.PaymentRepository;
+import com.notrevefc.store.payment.domain.PaymentReviewType;
 import com.notrevefc.store.payment.domain.Refund;
 import com.notrevefc.store.payment.domain.RefundRepository;
 import com.notrevefc.store.payment.domain.RefundStatus;
@@ -22,13 +23,15 @@ public class RefundService {
 
     private final RefundRepository refunds;
     private final PaymentRepository payments;
+    private final PaymentReviewService reviewService;
     private final PaymentGateway gateway;
     private final TransactionTemplate transaction;
 
-    RefundService(RefundRepository refunds, PaymentRepository payments, PaymentGateway gateway,
-            TransactionTemplate transaction) {
+    RefundService(RefundRepository refunds, PaymentRepository payments, PaymentReviewService reviewService,
+            PaymentGateway gateway, TransactionTemplate transaction) {
         this.refunds = refunds;
         this.payments = payments;
+        this.reviewService = reviewService;
         this.gateway = gateway;
         this.transaction = transaction;
     }
@@ -70,7 +73,7 @@ public class RefundService {
         }
         if (!refund.hasAttemptsLeft()) {
             // 마지막 시도의 결과를 저장하지 못했다.
-            refund.fail();
+            fail(refund);
             return null;
         }
         refund.startAttempt(now);
@@ -85,9 +88,15 @@ public class RefundService {
         }
         if (refunded) {
             refund.complete();
+            reviewService.close(refund.getPaymentId(), PaymentReviewType.REFUND_FAILED);
         } else if (!refund.hasAttemptsLeft()) {
-            refund.fail();
+            fail(refund);
         }
+    }
+
+    private void fail(Refund refund) {
+        refund.fail();
+        reviewService.open(refund.getPaymentId(), PaymentReviewType.REFUND_FAILED);
     }
 
     private record Attempt(String paymentReference, String refundReference, int amount) {

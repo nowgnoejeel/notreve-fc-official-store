@@ -6,6 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+import com.notrevefc.store.common.BusinessException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -93,6 +94,16 @@ public class Refund {
         nextAttemptAt = null;
     }
 
+    /** 실패로 끝난 환불을 처음부터 다시 시도한다. 이미 환불됐더라도 두 번 환불되지 않도록 환불 번호는 바꾸지 않는다. */
+    public void retry() {
+        if (status != RefundStatus.FAILED) {
+            throw new BusinessException(PaymentErrorCode.REFUND_NOT_RETRYABLE);
+        }
+        status = RefundStatus.PENDING;
+        attempts = 0;
+        nextAttemptAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+    }
+
     private void requirePending() {
         if (!isPending()) {
             throw new IllegalStateException("진행 중인 환불이 아닙니다: " + reference);
@@ -113,5 +124,13 @@ public class Refund {
 
     public int getAmount() {
         return amount;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public RefundStatus getStatus() {
+        return status;
     }
 }
