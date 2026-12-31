@@ -1,0 +1,21 @@
+{
+  "name": "@notrevefc/client",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @notrevefc/web",
+    "build": "npm run build -w @notrevefc/web",
+    "start": "npm run start -w @notrevefc/web",
+    "lint": "npm run lint -w @notrevefc/web",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test -w @notrevefc/web",
+    "test:e2e": "npm run test:e2e -w @notrevefc/web",
+    "api:generate": "npm run generate -w @notrevefc/api-client"
+  }
+}
