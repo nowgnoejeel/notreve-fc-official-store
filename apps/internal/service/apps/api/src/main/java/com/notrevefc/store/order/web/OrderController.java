@@ -80,10 +80,10 @@ class OrderController {
      * @param customisationAgreed 보내지 않으면 동의하지 않은 것으로 본다.
      */
     record OrderRequest(
-            @NotNull(message = "배송지를 선택해 주세요.")
+            @NotNull(message = "Please choose a delivery address.")
             Long addressId,
 
-            @NotNull(message = "화면에서 확인한 총액을 입력해 주세요.")
+            @NotNull(message = "Please provide the total shown at checkout.")
             Integer expectedTotal,
 
             Boolean customisationAgreed) {
@@ -95,8 +95,8 @@ class OrderController {
 
     /** @param cardToken 카드 번호 대신 받는 테스트용 토큰 */
     record PaymentRequest(
-            @NotNull(message = "카드를 선택해 주세요.")
-            @Pattern(regexp = "tok_[a-z_]{1,40}", message = "카드 토큰의 형식이 올바르지 않습니다.")
+            @NotNull(message = "Please choose a card.")
+            @Pattern(regexp = "tok_[a-z_]{1,40}", message = "Invalid card token.")
             String cardToken) {
     }
 }

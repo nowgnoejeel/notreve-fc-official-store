@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class OrderCancelService {
 
-    private static final String BY_CUSTOMER = "고객 취소";
+    private static final String BY_CUSTOMER = "Cancelled by customer";
 
     private final OrderRepository orders;
     private final OrderReleaseService orderReleaseService;

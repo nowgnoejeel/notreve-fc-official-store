@@ -146,8 +146,9 @@ class OrderEmailTest {
 
         SentEmail email = onlyEmail();
         assertThat(email.recipient()).isEqualTo(EMAIL);
-        assertThat(email.subject()).isEqualTo("[Notreve FC] 주문이 확정되었습니다 (%s)".formatted(order.getOrderNumber()));
-        assertThat(email.body()).contains("- 홈 유니폼 / M / PICKFORD 1 / 2개 / £190.00\n", "총액: £194.95\n");
+        assertThat(email.subject())
+                .isEqualTo("[Notreve FC] Your order is confirmed (%s)".formatted(order.getOrderNumber()));
+        assertThat(email.body()).contains("- 홈 유니폼 / M / PICKFORD 1 / Qty 2 / £190.00\n", "Total: £194.95\n");
     }
 
     @Test
@@ -159,8 +160,8 @@ class OrderEmailTest {
 
         SentEmail email = onlyEmail();
         assertThat(email.recipient()).isEqualTo(EMAIL);
-        assertThat(email.subject()).contains("상품을 발송했습니다", order.getOrderNumber());
-        assertThat(email.body()).contains("택배사: Royal Mail\n", "송장번호: AB123456789GB\n");
+        assertThat(email.subject()).contains("Your order has been shipped", order.getOrderNumber());
+        assertThat(email.body()).contains("Carrier: Royal Mail\n", "Tracking number: AB123456789GB\n");
 
         orderFulfillmentService.deliver(ADMIN_ID, order.getOrderNumber());
         emailJob.run();
@@ -172,7 +173,7 @@ class OrderEmailTest {
         Order byCustomer = paidOrder();
         ignoreEmails();
         orderCancelService.cancel(fanId, byCustomer.getOrderNumber());
-        expectCancelEmail(byCustomer, "고객 취소");
+        expectCancelEmail(byCustomer, "Cancelled by customer");
 
         Order byAdmin = paidOrder();
         ignoreEmails();
@@ -183,7 +184,7 @@ class OrderEmailTest {
         Order mismatched = pay(createOne());
         ignoreEmails();
         approve(mismatched, mismatched.getTotalAmount() + 100);
-        expectCancelEmail(mismatched, "승인 금액 불일치");
+        expectCancelEmail(mismatched, "Approved amount mismatch");
 
         jdbc.update("delete from cart_item");
         Order late = pay(createOne());
@@ -194,7 +195,7 @@ class OrderEmailTest {
         jdbc.update("update stock set on_hand = 0");
         ignoreEmails();
         approve(late, late.getTotalAmount());
-        expectCancelEmail(late, "재고 부족");
+        expectCancelEmail(late, "Out of stock");
     }
 
     @Test
@@ -226,7 +227,7 @@ class OrderEmailTest {
         sender.reset();
         jdbc.update("update email set next_attempt_at = created_at");
 
-        assertThat(onlyEmail().subject()).contains("주문이 확정되었습니다", order.getOrderNumber());
+        assertThat(onlyEmail().subject()).contains("Your order is confirmed", order.getOrderNumber());
     }
 
     @Test
@@ -264,7 +265,7 @@ class OrderEmailTest {
 
         assertThat(approval).succeedsWithin(10, TimeUnit.SECONDS);
         assertThat(cartService.lines(fanId)).extracting(CartLine::quantity).containsExactly(1);
-        assertThat(onlyEmail().body()).contains("/ 2개 /");
+        assertThat(onlyEmail().body()).contains("/ Qty 2 /");
     }
 
     private Order createOne() {
@@ -309,8 +310,8 @@ class OrderEmailTest {
         assertThat(statusOf(order)).isEqualTo("CANCELLED");
         SentEmail email = onlyEmail();
         assertThat(email.recipient()).isEqualTo(EMAIL);
-        assertThat(email.subject()).contains("주문이 취소되었습니다", order.getOrderNumber());
-        assertThat(email.body()).contains("취소 사유: " + reason + "\n", "전액 환불됩니다.");
+        assertThat(email.subject()).contains("Your order has been cancelled", order.getOrderNumber());
+        assertThat(email.body()).contains("Reason: " + reason + "\n", "refunded in full");
     }
 
     private String statusOf(Order order) {

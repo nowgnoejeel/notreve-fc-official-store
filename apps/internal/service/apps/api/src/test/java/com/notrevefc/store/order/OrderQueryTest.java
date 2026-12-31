@@ -221,7 +221,7 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.statusChanges[0].createdAt").isNotEmpty())
                 .andExpect(jsonPath("$.statusChanges[1].from").value("PENDING_PAYMENT"))
                 .andExpect(jsonPath("$.statusChanges[1].to").value("CANCELLED"))
-                .andExpect(jsonPath("$.statusChanges[1].reason").value("고객 취소"))
+                .andExpect(jsonPath("$.statusChanges[1].reason").value("Cancelled by customer"))
                 .andExpect(jsonPath("$.statusChanges[1].memberId").value(fan.id()))
                 .andExpect(jsonPath("$.statusChanges[1].createdAt").isNotEmpty());
         expectNotFound(asAdmin(ALL_ORDERS + "/261230-AAAAAAAA"));
@@ -253,7 +253,7 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.payment.approvedAmount").value(PRICE + UK_FEE + 100))
                 .andExpect(jsonPath("$.payment.refundStatus").value("COMPLETED"))
                 .andExpect(jsonPath("$.payment.refundAmount").value(PRICE + UK_FEE + 100))
-                .andExpect(jsonPath("$.payment.refundReason").value("승인 금액 불일치"));
+                .andExpect(jsonPath("$.payment.refundReason").value("Approved amount mismatch"));
         asCustomer(fan, MY_ORDERS + "/" + paid.getOrderNumber()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment").doesNotExist());
     }

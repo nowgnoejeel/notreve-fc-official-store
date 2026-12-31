@@ -57,7 +57,7 @@ class StockSaleTest {
             assertThat(change.getQuantity()).isEqualTo(-2);
             assertThat(change.getOnHandAfter()).isEqualTo(3);
             assertThat(change.getReservedAfter()).isZero();
-            assertThat(change.getReason()).isEqualTo("결제 완료");
+            assertThat(change.getReason()).isEqualTo("Paid");
             assertThat(change.getOrderId()).isEqualTo(ORDER);
             assertThat(change.getAdminId()).isNull();
         });
@@ -111,16 +111,17 @@ class StockSaleTest {
         setStock(A, 3, 1);
         setStock(B, 0, 0);
 
-        transaction.executeWithoutResult(status -> inventory.restock(ORDER, Map.of(A, 2, B, 1), "고객 취소"));
+        transaction.executeWithoutResult(
+                status -> inventory.restock(ORDER, Map.of(A, 2, B, 1), "Cancelled by customer"));
 
         assertThat(level(A)).isEqualTo(new StockLevel(5, 1));
         assertThat(level(B)).isEqualTo(new StockLevel(1, 0));
         assertThat(allChanges())
                 .extracting(StockChange::getType, StockChange::getQuantity, StockChange::getOnHandAfter,
                         StockChange::getReservedAfter, StockChange::getReason, StockChange::getOrderId)
-                .containsExactly(tuple(StockChangeType.RESTOCK, 2, 5, 1, "고객 취소", ORDER),
-                        tuple(StockChangeType.RESTOCK, 1, 1, 0, "고객 취소", ORDER));
-        assertThatThrownBy(() -> inventory.restock(ORDER, Map.of(A, 1), "고객 취소"))
+                .containsExactly(tuple(StockChangeType.RESTOCK, 2, 5, 1, "Cancelled by customer", ORDER),
+                        tuple(StockChangeType.RESTOCK, 1, 1, 0, "Cancelled by customer", ORDER));
+        assertThatThrownBy(() -> inventory.restock(ORDER, Map.of(A, 1), "Cancelled by customer"))
                 .isInstanceOf(IllegalTransactionStateException.class);
     }
 

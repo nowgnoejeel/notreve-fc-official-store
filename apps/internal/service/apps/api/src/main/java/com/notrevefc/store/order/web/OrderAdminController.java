@@ -98,10 +98,10 @@ class OrderAdminController {
 
     /** @param restock 재고를 되돌릴지. 마킹 제작 중이면 되돌려도 마킹이나 배지가 있는 상품은 뺀다. */
     record AdminCancelOrderRequest(
-            @NotBlank(message = "취소 사유를 입력해 주세요.")
-            @Size(max = 200, message = "취소 사유는 200자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a cancellation reason.")
+            @Size(max = 200, message = "Cancellation reason must be 200 characters or fewer.")
             String reason,
-            @NotNull(message = "재고를 되돌릴지 선택해 주세요.")
+            @NotNull(message = "Please choose whether to return the items to stock.")
             Boolean restock) {
 
         AdminCancelOrderRequest {
@@ -110,11 +110,12 @@ class OrderAdminController {
     }
 
     record ShipOrderRequest(
-            @NotBlank(message = "택배사를 입력해 주세요.")
-            @Size(max = 50, message = "택배사는 50자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter the carrier.")
+            @Size(max = 50, message = "Carrier must be 50 characters or fewer.")
             String carrier,
-            @NotNull(message = "송장번호를 입력해 주세요.")
-            @Pattern(regexp = "[A-Za-z0-9-]{1,50}", message = "송장번호는 영문, 숫자, 하이픈 50자 이내로 입력해 주세요.")
+            @NotNull(message = "Please enter the tracking number.")
+            @Pattern(regexp = "[A-Za-z0-9-]{1,50}",
+                    message = "Tracking number must be up to 50 letters, numbers or hyphens.")
             String trackingNumber) {
 
         ShipOrderRequest {

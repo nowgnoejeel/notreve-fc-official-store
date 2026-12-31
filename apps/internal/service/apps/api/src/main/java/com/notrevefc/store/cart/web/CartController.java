@@ -64,12 +64,12 @@ class CartController {
 
     /** @param marking 이름과 번호를 마킹하지 않으면 {@code null} */
     record CartItemAddRequest(
-            @NotNull(message = "사이즈를 선택해 주세요.")
+            @NotNull(message = "Please choose a size.")
             Long variantId,
 
-            @NotNull(message = "수량을 입력해 주세요.")
-            @Min(value = 1, message = "수량은 1 이상으로 입력해 주세요.")
-            @Max(value = CartItem.MAX_QUANTITY, message = "수량은 {value} 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a quantity.")
+            @Min(value = 1, message = "Quantity must be at least 1.")
+            @Max(value = CartItem.MAX_QUANTITY, message = "Quantity must be {value} or less.")
             Integer quantity,
 
             @Valid
@@ -79,9 +79,9 @@ class CartController {
     }
 
     record QuantityRequest(
-            @NotNull(message = "수량을 입력해 주세요.")
-            @Min(value = 1, message = "수량은 1 이상으로 입력해 주세요.")
-            @Max(value = CartItem.MAX_QUANTITY, message = "수량은 {value} 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a quantity.")
+            @Min(value = 1, message = "Quantity must be at least 1.")
+            @Max(value = CartItem.MAX_QUANTITY, message = "Quantity must be {value} or less.")
             Integer quantity) {
     }
 

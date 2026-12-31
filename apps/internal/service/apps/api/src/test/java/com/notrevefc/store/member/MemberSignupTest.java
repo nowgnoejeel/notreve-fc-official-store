@@ -154,6 +154,15 @@ class MemberSignupTest {
         assertThat(body).doesNotContain("password");
     }
 
+    @Test
+    void 입력_오류를_영어로_알린다() throws Exception {
+        signUp("fan@example.com", PASSWORD, " ")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Please check your details."))
+                .andExpect(jsonPath("$.errors[0].field").value("name"))
+                .andExpect(jsonPath("$.errors[0].message").value("Please enter your name."));
+    }
+
     private ResultActions signUp(String email, String password, String name) throws Exception {
         return mvc.perform(post("/api/members")
                 .with(csrfCookie())

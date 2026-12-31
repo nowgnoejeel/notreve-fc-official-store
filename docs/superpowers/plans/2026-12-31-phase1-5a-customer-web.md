@@ -212,7 +212,7 @@ Total: £66.95
 
 - 이미 적용한 Flyway 파일은 고치지 않는다. 로컬 DB에 저장된 한국어 상품과 이력은 그대로 남으므로, 새 예시 데이터를 보려면 DB를 새로 만들어야 한다. 데이터가 지워지므로 실행하기 전에 사용자에게 묻는다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -221,11 +221,12 @@ Total: £66.95
 | `입력_오류를_영어로_알린다` | 빈 이름으로 가입 → `errors`의 `name`이 `Please enter your name.` |
 | `OrderEmailContentTest` | 세 메일의 제목과 본문 전체 |
 | 기존 상태 이력과 재고 이력 테스트 | 위 사유 |
+| `예시_상품은_영어로_쓴다` (`LocalCatalogSeederTest`) | 예시 상품의 이름과 설명에 한글이 없음 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*UserMessageTest' --tests '*OrderEmailContentTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 상품명은 Task 3에서 새로 정하므로 여기서는 기존 상품의 이름과 설명만 영어로 바꾼다. 테스트가 직접 만드는 상품명은 고치지 않는다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(api): 사용자에게 보이는 문구를 영어로 변경` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*UserMessageTest' --tests '*OrderEmailContentTest'` → FAIL
+- [x] **Step 3: 구현한다.** 상품명은 Task 3에서 새로 정하므로 여기서는 기존 상품의 이름과 설명만 영어로 바꾼다. 테스트가 직접 만드는 상품명은 고치지 않는다. 한글이 깨지지 않는지 보는 `SmtpEmailSenderTest`도 그대로 둔다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(api): 사용자에게 보이는 문구를 영어로 변경` 후 병합
 
 ### Task 3: 프론트엔드 기반과 상품 둘러보기
 

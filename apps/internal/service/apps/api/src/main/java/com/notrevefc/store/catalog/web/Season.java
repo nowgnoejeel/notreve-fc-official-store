@@ -18,7 +18,7 @@ import jakarta.validation.Payload;
 @Constraint(validatedBy = Season.Validator.class)
 @interface Season {
 
-    String message() default "시즌은 2026-27처럼 이어지는 두 해로 입력해 주세요.";
+    String message() default "Season must be two consecutive years, such as 2026-27.";
 
     Class<?>[] groups() default {};
 

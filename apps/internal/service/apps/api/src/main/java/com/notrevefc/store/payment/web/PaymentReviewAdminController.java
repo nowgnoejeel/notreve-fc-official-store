@@ -64,8 +64,8 @@ class PaymentReviewAdminController {
     }
 
     record ResolveReviewRequest(
-            @NotBlank(message = "메모를 입력해 주세요.")
-            @Size(max = 200, message = "메모는 200자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a note.")
+            @Size(max = 200, message = "Note must be 200 characters or fewer.")
             String note) {
 
         ResolveReviewRequest {

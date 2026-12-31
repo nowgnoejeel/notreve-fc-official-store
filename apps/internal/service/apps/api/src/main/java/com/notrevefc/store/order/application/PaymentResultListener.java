@@ -50,15 +50,15 @@ class PaymentResultListener {
         if (order.getStatus() == OrderStatus.EXPIRED) {
             // 만료될 때 선점이 풀렸으므로 재고를 다시 확보해야 한다.
             if (!inventory.sellIfAvailable(order.getId(), order.quantities())) {
-                order.changeStatus(OrderStatus.CANCELLED, "재고 부족", null);
-                payments.refund(order.getId(), "재고 부족");
-                events.publishEvent(new OrderCancelled(order.info(), "재고 부족"));
+                order.changeStatus(OrderStatus.CANCELLED, "Out of stock", null);
+                payments.refund(order.getId(), "Out of stock");
+                events.publishEvent(new OrderCancelled(order.info(), "Out of stock"));
                 return;
             }
         } else {
             inventory.sell(order.getId(), order.quantities());
         }
-        order.changeStatus(OrderStatus.PAID, "결제 완료", null);
+        order.changeStatus(OrderStatus.PAID, "Paid", null);
         cart.removeOrdered(event.memberId(), order.cartItemQuantities());
         events.publishEvent(new OrderPaid(order.info()));
     }
@@ -74,17 +74,17 @@ class PaymentResultListener {
     public void on(PaymentAmountMismatched event) {
         Order order = orders.findByIdForUpdate(event.orderId()).orElseThrow();
         boolean reserved = order.getStatus() != OrderStatus.EXPIRED;
-        order.changeStatus(OrderStatus.CANCELLED, "승인 금액 불일치", null);
+        order.changeStatus(OrderStatus.CANCELLED, "Approved amount mismatch", null);
         if (reserved) {
-            inventory.release(order.getId(), order.quantities(), "승인 금액 불일치");
+            inventory.release(order.getId(), order.quantities(), "Approved amount mismatch");
         }
-        events.publishEvent(new OrderCancelled(order.info(), "승인 금액 불일치"));
+        events.publishEvent(new OrderCancelled(order.info(), "Approved amount mismatch"));
     }
 
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(PaymentUnresolved event) {
-        release(event.orderId(), OrderStatus.EXPIRED, "결제 결과 확인 시간 초과");
+        release(event.orderId(), OrderStatus.EXPIRED, "Payment result not confirmed in time");
     }
 
     private void release(long orderId, OrderStatus next, String reason) {

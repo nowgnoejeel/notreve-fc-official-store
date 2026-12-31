@@ -62,32 +62,32 @@ class AddressController {
     }
 
     record AddressRequest(
-            @NotBlank(message = "받는 사람을 입력해 주세요.")
-            @Size(max = 100, message = "받는 사람은 100자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter the recipient's name.")
+            @Size(max = 100, message = "Recipient's name must be 100 characters or fewer.")
             String recipient,
 
-            @NotBlank(message = "전화번호를 입력해 주세요.")
-            @Size(max = 30, message = "전화번호는 30자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a phone number.")
+            @Size(max = 30, message = "Phone number must be 30 characters or fewer.")
             String phone,
 
-            @CountryCode(message = "국가 코드는 GB, KR처럼 대문자 두 글자로 입력해 주세요.")
+            @CountryCode(message = "Country code must be two capital letters, such as GB or KR.")
             String countryCode,
 
-            @NotBlank(message = "주소를 입력해 주세요.")
-            @Size(max = 255, message = "주소는 255자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter the address.")
+            @Size(max = 255, message = "Address line 1 must be 255 characters or fewer.")
             String address1,
 
-            @Size(max = 255, message = "상세 주소는 255자 이내로 입력해 주세요.")
+            @Size(max = 255, message = "Address line 2 must be 255 characters or fewer.")
             String address2,
 
-            @NotBlank(message = "도시를 입력해 주세요.")
-            @Size(max = 100, message = "도시는 100자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter the town or city.")
+            @Size(max = 100, message = "Town or city must be 100 characters or fewer.")
             String city,
 
-            @Size(max = 100, message = "주 또는 지역은 100자 이내로 입력해 주세요.")
+            @Size(max = 100, message = "State or region must be 100 characters or fewer.")
             String state,
 
-            @Size(max = 20, message = "우편번호는 20자 이내로 입력해 주세요.")
+            @Size(max = 20, message = "Postcode must be 20 characters or fewer.")
             String postalCode) {
 
         // 저장할 형식으로 바꾼 값을 검사한다. 앞뒤 공백은 오류가 아니다.

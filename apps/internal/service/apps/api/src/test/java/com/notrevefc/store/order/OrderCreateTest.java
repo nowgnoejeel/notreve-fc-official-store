@@ -445,7 +445,7 @@ class OrderCreateTest {
                 where o.order_number = ? order by c.id desc limit 1""", first))
                 .containsEntry("from_status", "PENDING_PAYMENT")
                 .containsEntry("to_status", "CANCELLED")
-                .containsEntry("reason", "새 주문으로 대체")
+                .containsEntry("reason", "Replaced by a new order")
                 .containsEntry("member_id", fan.id());
         assertThat(level(variant)).isEqualTo(new StockLevel(1, 1));
         assertThat(stockChangeCount("RELEASE")).isEqualTo(1);

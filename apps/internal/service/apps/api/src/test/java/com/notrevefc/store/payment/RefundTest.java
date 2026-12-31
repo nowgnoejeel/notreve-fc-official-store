@@ -119,7 +119,7 @@ class RefundTest {
             Order order = mismatchedOrder(amount);
 
             assertThat(statusOf(order)).isEqualTo("CANCELLED");
-            assertThat(reasonOf(order, "CANCELLED")).isEqualTo("승인 금액 불일치");
+            assertThat(reasonOf(order, "CANCELLED")).isEqualTo("Approved amount mismatch");
             assertThat(level()).isEqualTo(new StockLevel(5, 0));
             assertThat(cartService.lines(order.getMemberId())).hasSize(1);
             assertThat(jdbc.queryForMap("select * from payment where order_id = ?", order.getId()))
@@ -128,7 +128,7 @@ class RefundTest {
 
             refundJob.run();
             assertThat(refundOf(order)).containsEntry("status", "COMPLETED").containsEntry("amount", amount)
-                    .containsEntry("reason", "승인 금액 불일치").containsEntry("attempts", 1)
+                    .containsEntry("reason", "Approved amount mismatch").containsEntry("attempts", 1)
                     .containsEntry("next_attempt_at", null).doesNotContainEntry("completed_at", null);
             assertThat(gateway.refunds()).last().isEqualTo(new TestPaymentGateway.RefundRequest(referenceOf(order),
                     (String) refundOf(order).get("reference"), amount));

@@ -55,13 +55,13 @@ class StockAdminController {
     }
 
     record ReceiptRequest(
-            @NotNull(message = "수량을 입력해 주세요.")
-            @Min(value = 1, message = "입고 수량은 1 이상으로 입력해 주세요.")
-            @Max(value = 10_000, message = "입고 수량은 10000 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a quantity.")
+            @Min(value = 1, message = "Quantity received must be at least 1.")
+            @Max(value = 10_000, message = "Quantity received must be 10,000 or less.")
             Integer quantity,
 
-            @NotBlank(message = "사유를 입력해 주세요.")
-            @Size(max = 200, message = "사유는 200자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a reason.")
+            @Size(max = 200, message = "Reason must be 200 characters or fewer.")
             String reason) {
 
         ReceiptRequest {
@@ -70,14 +70,14 @@ class StockAdminController {
     }
 
     record AdjustmentRequest(
-            @NotNull(message = "수량을 입력해 주세요.")
-            @NotZero(message = "늘리거나 줄일 수량을 입력해 주세요.")
-            @Min(value = -10_000, message = "조정 수량은 -10000 이상으로 입력해 주세요.")
-            @Max(value = 10_000, message = "조정 수량은 10000 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a quantity.")
+            @NotZero(message = "Adjustment cannot be zero.")
+            @Min(value = -10_000, message = "Adjustment must be -10,000 or more.")
+            @Max(value = 10_000, message = "Adjustment must be 10,000 or less.")
             Integer quantity,
 
-            @NotBlank(message = "사유를 입력해 주세요.")
-            @Size(max = 200, message = "사유는 200자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a reason.")
+            @Size(max = 200, message = "Reason must be 200 characters or fewer.")
             String reason) {
 
         AdjustmentRequest {

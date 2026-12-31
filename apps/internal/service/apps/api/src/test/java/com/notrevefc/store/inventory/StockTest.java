@@ -245,7 +245,7 @@ class StockTest {
 
     @Test
     void 관리자_없이_입고한_이력도_남긴다() {
-        assertThat(inventory.receive(VARIANT, 4, "예시 데이터", null)).isEqualTo(new StockLevel(4, 0));
+        assertThat(inventory.receive(VARIANT, 4, "Sample data", null)).isEqualTo(new StockLevel(4, 0));
 
         assertThat(jdbc.queryForMap("select * from stock_change")).containsEntry("admin_id", null);
     }

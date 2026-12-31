@@ -109,11 +109,11 @@ class OrderReleaseTest {
         assertThat(lastStatusChange(order))
                 .containsEntry("from_status", "PENDING_PAYMENT")
                 .containsEntry("to_status", "CANCELLED")
-                .containsEntry("reason", "고객 취소")
+                .containsEntry("reason", "Cancelled by customer")
                 .containsEntry("member_id", fan.id());
         assertThat(jdbc.queryForMap("select * from stock_change where type = 'RELEASE'"))
                 .containsEntry("order_id", order.getId())
-                .containsEntry("reason", "고객 취소");
+                .containsEntry("reason", "Cancelled by customer");
     }
 
     @Test
@@ -166,7 +166,7 @@ class OrderReleaseTest {
             assertThat(lastStatusChange(order))
                     .containsEntry("from_status", "PENDING_PAYMENT")
                     .containsEntry("to_status", "EXPIRED")
-                    .containsEntry("reason", "결제 시간 초과")
+                    .containsEntry("reason", "Payment time expired")
                     .containsEntry("member_id", null);
         }
         assertThat(statusOf(remaining)).isEqualTo("PENDING_PAYMENT");

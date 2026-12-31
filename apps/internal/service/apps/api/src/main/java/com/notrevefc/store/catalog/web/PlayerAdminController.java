@@ -26,7 +26,7 @@ class PlayerAdminController {
 
     private static final String NAME_FORMAT = "[A-Z][A-Z '-]{0,19}";
     private static final String NAME_MESSAGE =
-            "이름은 영문 대문자로 시작하고 영문 대문자, 공백, 하이픈, 아포스트로피로 20자 이내로 입력해 주세요.";
+            "Name must start with a capital letter and use up to 20 capital letters, spaces, hyphens or apostrophes.";
 
     private final PlayerService playerService;
 
@@ -57,13 +57,13 @@ class PlayerAdminController {
     }
 
     record PlayerAddRequest(
-            @NotNull(message = "이름을 입력해 주세요.")
+            @NotNull(message = "Please enter a name.")
             @Pattern(regexp = NAME_FORMAT, message = NAME_MESSAGE)
             String name,
 
-            @NotNull(message = "번호를 입력해 주세요.")
-            @Min(value = 1, message = "번호는 1 이상으로 입력해 주세요.")
-            @Max(value = 99, message = "번호는 99 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a number.")
+            @Min(value = 1, message = "Number must be at least 1.")
+            @Max(value = 99, message = "Number must be 99 or less.")
             Integer number) {
 
         PlayerAddRequest {
@@ -72,13 +72,13 @@ class PlayerAdminController {
     }
 
     record PlayerChangeRequest(
-            @NotNull(message = "이름을 입력해 주세요.")
+            @NotNull(message = "Please enter a name.")
             @Pattern(regexp = NAME_FORMAT, message = NAME_MESSAGE)
             String name,
 
-            @NotNull(message = "번호를 입력해 주세요.")
-            @Min(value = 1, message = "번호는 1 이상으로 입력해 주세요.")
-            @Max(value = 99, message = "번호는 99 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a number.")
+            @Min(value = 1, message = "Number must be at least 1.")
+            @Max(value = 99, message = "Number must be 99 or less.")
             Integer number) {
 
         PlayerChangeRequest {
