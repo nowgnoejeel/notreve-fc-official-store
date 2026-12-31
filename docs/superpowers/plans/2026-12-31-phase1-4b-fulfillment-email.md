@@ -87,8 +87,8 @@ notification/
 
 **Files:**
 - Create: `db/migration/V19__shipment.sql`, `shipping/*`, `order/application/OrderFulfillmentService.java`
-- Modify: `Order.java`, `OrderStatus.java`, `OrderErrorCode.java`, `OrderPaymentService.java`, `OrderQueryService.java`, `OrderAdminController.java`, `StoreTables.java`, `docs/backlog.md`(송장 수정)
-- Test: `order/OrderFulfillmentTest.java`, `order/OrderQueryTest.java`
+- Modify: `Order.java`, `OrderStatus.java`, `OrderErrorCode.java`, `OrderRepository.java`, `OrderPaymentService.java`, `OrderQueryService.java`, `OrderAdminController.java`, `StoreTables.java`, `docs/backlog.md`(송장 수정)
+- Test: `order/OrderFulfillmentTest.java`
 
 **Interfaces:**
 - `OrderStatus`에 `PREPARING`, `MARKING`, `SHIPPED`, `DELIVERED`를 더한다. 더하는 전이는 다음이 전부다.
@@ -97,6 +97,7 @@ notification/
   - `MARKING` → `SHIPPED`, `CANCELLED`
   - `SHIPPED` → `DELIVERED`
 - `boolean Order.isCustomised()`: 마킹이나 배지가 있는 항목이 하나라도 있음
+- `boolean Order.canChangeTo(OrderStatus next)`: 위 전이에 더해, `PREPARING`에서 마킹 주문은 `SHIPPED`로, 그 밖의 주문은 `MARKING`으로 갈 수 없다.
 - `OrderFulfillmentService`: `void prepare(long adminId, String orderNumber)`, `startMarking(동일)`, `ship(long adminId, String orderNumber, String carrier, String trackingNumber)`, `deliver(long adminId, String orderNumber)`. 이력의 사유는 `상품 준비`, `마킹 제작`, `발송`, `배송 완료`
 - `Shipping`: `void ship(long orderId, String carrier, String trackingNumber)`, `void deliver(long orderId)`(둘 다 `MANDATORY`), `Optional<ShipmentSummary> find(long orderId)`
 - `record ShipmentSummary(String carrier, String trackingNumber, Instant shippedAt, Instant deliveredAt)`: 배송 완료 전이면 `deliveredAt`은 `null`
@@ -106,7 +107,7 @@ notification/
 
 **테이블 `shipment`:** `id`, `order_id` 고유, `carrier varchar(50)`, `tracking_number varchar(50)`, `shipped_at`, `delivered_at null`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -119,10 +120,10 @@ notification/
 | `배송_중인_주문에_다시_결제해도_새로_결제하지_않는다` | `PREPARING`, `MARKING`, `SHIPPED`, `DELIVERED`에 결제 요청 → 200과 현재 주문, 결제사 호출 없음 |
 | `고객은_주문_상태를_바꿀_수_없다` | 네 API 모두 403. 없는 주문은 관리자에게 404 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*OrderFulfillmentTest' --tests '*OrderQueryTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 주문 번호로 ID만 찾고 `findByIdForUpdate`로 잠근 뒤 상태와 마킹 여부를 확인한다. 허용되지 않으면 `changeStatus`의 `IllegalStateException`에 닿기 전에 `BusinessException`을 던진다.
-- [ ] **Step 4:** 같은 명령과 `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(order): 상품 준비부터 배송 완료까지 처리 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*OrderFulfillmentTest' --tests '*OrderQueryTest'` → FAIL
+- [x] **Step 3: 구현한다.** 주문 번호로 ID만 찾고 `findByIdForUpdate`로 잠근 뒤 상태와 마킹 여부를 확인한다. 허용되지 않으면 `changeStatus`의 `IllegalStateException`에 닿기 전에 `BusinessException`을 던진다.
+- [x] **Step 4:** 같은 명령과 `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(order): 상품 준비부터 배송 완료까지 처리 추가` 후 병합
 
 ### Task 2: 결제된 주문의 취소
 

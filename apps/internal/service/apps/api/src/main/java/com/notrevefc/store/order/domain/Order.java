@@ -74,7 +74,7 @@ public class Order {
     /** @param customisationAgreed 마킹이나 배지가 있으면 결제 후 취소할 수 없다는 데 동의했는지 */
     public Order(long memberId, String idempotencyKey, AddressDetails address, List<OrderItem> items,
             boolean customisationAgreed) {
-        boolean customised = items.stream().anyMatch(item -> item.isMarked() || item.hasBadge());
+        boolean customised = isCustomised(items);
         if (customised && !customisationAgreed) {
             throw new BusinessException(OrderErrorCode.CUSTOMISATION_AGREEMENT_REQUIRED);
         }
@@ -95,9 +95,27 @@ public class Order {
         this.statusChanges.add(new OrderStatusChange(this, null, status, null, memberId));
     }
 
+    /** 마킹이나 배지가 있으면 반드시 마킹 제작을 거쳐 발송하고, 없으면 거치지 않는다. */
+    public boolean canChangeTo(OrderStatus next) {
+        if (status == OrderStatus.PREPARING
+                && next == (isCustomised() ? OrderStatus.SHIPPED : OrderStatus.MARKING)) {
+            return false;
+        }
+        return status.canChangeTo(next);
+    }
+
+    /** 마킹이나 배지가 있는 항목이 하나라도 있는지. */
+    public boolean isCustomised() {
+        return isCustomised(items);
+    }
+
+    private static boolean isCustomised(List<OrderItem> items) {
+        return items.stream().anyMatch(item -> item.isMarked() || item.hasBadge());
+    }
+
     /** @param memberId 시스템이 바꾸면 {@code null} */
     public void changeStatus(OrderStatus next, String reason, Long memberId) {
-        if (!status.canChangeTo(next)) {
+        if (!canChangeTo(next)) {
             throw new IllegalStateException("%s 주문을 %s로 바꿀 수 없습니다: %d".formatted(status, next, id));
         }
         statusChanges.add(new OrderStatusChange(this, status, next, reason, memberId));
