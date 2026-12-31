@@ -44,3 +44,40 @@ export async function fillAddress(page: Page, countryCode: string, recipient: st
   await page.getByLabel('Town or City').fill('Liverpool');
   await page.getByLabel('Postcode').fill('L1 1AA');
 }
+
+/** 상품 화면으로 간다. */
+export async function openProduct(page: Page, product: string): Promise<void> {
+  await page.goto(`/products?${new URLSearchParams({ q: product })}`);
+  await page.getByRole('main').getByRole('link', { name: product }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: product, exact: true })).toBeVisible();
+}
+
+export async function chooseSize(page: Page, size: string): Promise<void> {
+  await page.getByRole('radio', { name: size, exact: true }).check();
+}
+
+/** 로그인한 회원의 장바구니에 담는다. 마킹은 `PICKFORD - 1`처럼 선수로 고른다. */
+export async function addToCart(
+  page: Page,
+  { product, size, marking, badge }: { product: string; size: string; marking?: string; badge?: string },
+): Promise<void> {
+  await openProduct(page, product);
+  await chooseSize(page, size);
+  if (marking || badge) {
+    await page.getByRole('button', { name: 'Customise' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Customise' });
+    if (marking) {
+      await dialog.getByLabel('Select Player').selectOption(marking);
+    } else {
+      await dialog.getByRole('radio', { name: 'None', exact: true }).check();
+    }
+    if (badge) {
+      await dialog.getByRole('radio', { name: badge, exact: true }).check();
+    }
+    await dialog.getByRole('button', { name: 'Add to Cart' }).click();
+    await expect(dialog).toBeHidden();
+  } else {
+    await page.getByRole('button', { name: 'Add to Cart' }).click();
+  }
+  await expect(page.getByRole('status')).toContainText('Added to your cart.');
+}

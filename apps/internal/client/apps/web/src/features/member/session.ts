@@ -85,6 +85,6 @@ async function changeMember(queryClient: QueryClient, member: Member | null): Pr
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== memberQuery.queryKey[0] });
 }
 
-function isLoginRequired(error: unknown): boolean {
+export function isLoginRequired(error: unknown): boolean {
   return error instanceof ApiError && error.code === LOGIN_REQUIRED;
 }

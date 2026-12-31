@@ -13,7 +13,9 @@ export type BrandImageName =
   | 'back-home'
   | 'back-away'
   | 'back-third'
-  | 'back-goalkeeper';
+  | 'back-goalkeeper'
+  | 'badge-reimerp-league-player'
+  | 'badge-no-room-for-racism';
 
 /** 저장소에 올리지 않은 이미지가 있으면 그것을, 없으면 직접 그린 대체 이미지를 쓴다. */
 export function brandImage(name: BrandImageName): string {
