@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,7 +45,7 @@ class CartController {
 
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
-    CartResponse add(@AuthenticationPrincipal LoginMember loginMember, @Valid @RequestBody AddRequest request) {
+    CartResponse add(@AuthenticationPrincipal LoginMember loginMember, @Valid @RequestBody CartItemAddRequest request) {
         return CartResponse.from(cartService.add(loginMember.id(), request.variantId(), request.marking(),
                 request.badgeId(), request.quantity()));
     }
@@ -62,7 +63,7 @@ class CartController {
     }
 
     /** @param marking 이름과 번호를 마킹하지 않으면 {@code null} */
-    record AddRequest(
+    record CartItemAddRequest(
             @NotNull(message = "사이즈를 선택해 주세요.")
             Long variantId,
 
@@ -92,9 +93,9 @@ class CartController {
         }
     }
 
-    record CartItemResponse(long id, long productId, String productName, String imageUrl, long variantId, String size,
-            int price, Integer salePrice, MarkingResponse marking, BadgeResponse badge, int quantity, int amount,
-            boolean onSale) {
+    record CartItemResponse(long id, long productId, String productName, @Nullable String imageUrl, long variantId,
+            String size, int price, @Nullable Integer salePrice, @Nullable CartMarkingResponse marking,
+            @Nullable CartBadgeResponse badge, int quantity, int amount, boolean onSale) {
 
         private static CartItemResponse from(QuotedLine quotedLine) {
             CartLine line = quotedLine.line();
@@ -103,17 +104,17 @@ class CartController {
             Long badgeId = line.selection().badgeId();
             return new CartItemResponse(line.id(), quote.productId(), quote.productName(), quote.imageUrl(),
                     line.selection().variantId(), quote.size(), quote.price(), quote.salePrice(),
-                    marking == null ? null : new MarkingResponse(marking.playerId(), marking.name(),
+                    marking == null ? null : new CartMarkingResponse(marking.playerId(), marking.name(),
                             marking.number(), quote.markingPrice()),
-                    badgeId == null ? null : new BadgeResponse(badgeId, quote.badgeName(), quote.badgePrice()),
+                    badgeId == null ? null : new CartBadgeResponse(badgeId, quote.badgeName(), quote.badgePrice()),
                     line.quantity(), quotedLine.amount(), quote.onSale());
         }
     }
 
-    record MarkingResponse(Long playerId, String name, int number, int price) {
+    record CartMarkingResponse(@Nullable Long playerId, String name, int number, int price) {
     }
 
     /** @param name 담은 뒤 배지가 삭제됐으면 {@code null} */
-    record BadgeResponse(long id, String name, int price) {
+    record CartBadgeResponse(long id, @Nullable String name, int price) {
     }
 }

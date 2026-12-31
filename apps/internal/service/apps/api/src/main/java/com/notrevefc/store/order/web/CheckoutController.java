@@ -11,6 +11,7 @@ import com.notrevefc.store.order.application.CheckoutService.CheckoutItem;
 import com.notrevefc.store.order.application.CheckoutService.ItemStatus;
 import com.notrevefc.store.order.web.OrderResponse.OrderBadgeResponse;
 import com.notrevefc.store.order.web.OrderResponse.OrderMarkingResponse;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,8 +47,9 @@ class CheckoutController {
         }
     }
 
-    record CheckoutItemResponse(long cartItemId, String productName, String size, OrderMarkingResponse marking,
-            OrderBadgeResponse badge, int quantity, int amount, ItemStatus status) {
+    record CheckoutItemResponse(long cartItemId, String productName, String size,
+            @Nullable OrderMarkingResponse marking, @Nullable OrderBadgeResponse badge, int quantity, int amount,
+            ItemStatus status) {
 
         private static CheckoutItemResponse from(CheckoutItem item) {
             ItemSelection selection = item.line().selection();

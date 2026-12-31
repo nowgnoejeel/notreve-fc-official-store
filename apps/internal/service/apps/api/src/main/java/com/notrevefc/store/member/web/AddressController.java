@@ -9,6 +9,7 @@ import com.notrevefc.store.member.application.AddressService.MemberAddress;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -111,7 +112,8 @@ class AddressController {
     }
 
     record AddressResponse(long id, String recipient, String phone, String countryCode, String address1,
-            String address2, String city, String state, String postalCode, boolean isDefault) {
+            @Nullable String address2, String city, @Nullable String state, @Nullable String postalCode,
+            boolean isDefault) {
 
         private static AddressResponse from(MemberAddress address) {
             AddressDetails details = address.details();

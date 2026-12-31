@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ① 고객 화면을 Task 1부터 구현한다. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
+1. 1-5 ① 고객 화면을 Task 2(백엔드 문구를 영어로 변경)부터 이어서 구현한다. Task 1(API 문서 타입 정리)은 완료. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
 
 ## 로컬 실행
 

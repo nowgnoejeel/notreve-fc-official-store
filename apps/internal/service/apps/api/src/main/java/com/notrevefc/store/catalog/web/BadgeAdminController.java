@@ -38,12 +38,12 @@ class BadgeAdminController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    BadgeResponse add(@Valid @RequestBody AddRequest request) {
+    BadgeResponse add(@Valid @RequestBody BadgeAddRequest request) {
         return BadgeResponse.from(badgeService.add(request.name(), request.price()));
     }
 
     @PutMapping("/{id}")
-    BadgeResponse change(@PathVariable long id, @Valid @RequestBody ChangeRequest request) {
+    BadgeResponse change(@PathVariable long id, @Valid @RequestBody BadgeChangeRequest request) {
         return BadgeResponse.from(badgeService.change(id, request.name(), request.price()));
     }
 
@@ -53,7 +53,7 @@ class BadgeAdminController {
         badgeService.delete(id);
     }
 
-    record AddRequest(
+    record BadgeAddRequest(
             @NotBlank(message = "이름을 입력해 주세요.")
             @Size(max = 50, message = "이름은 50자 이내로 입력해 주세요.")
             String name,
@@ -63,12 +63,12 @@ class BadgeAdminController {
             @Max(value = 10_000, message = "금액은 10000펜스 이하로 입력해 주세요.")
             Integer price) {
 
-        AddRequest {
+        BadgeAddRequest {
             name = strip(name);
         }
     }
 
-    record ChangeRequest(
+    record BadgeChangeRequest(
             @NotBlank(message = "이름을 입력해 주세요.")
             @Size(max = 50, message = "이름은 50자 이내로 입력해 주세요.")
             String name,
@@ -78,7 +78,7 @@ class BadgeAdminController {
             @Max(value = 10_000, message = "금액은 10000펜스 이하로 입력해 주세요.")
             Integer price) {
 
-        ChangeRequest {
+        BadgeChangeRequest {
             name = strip(name);
         }
     }

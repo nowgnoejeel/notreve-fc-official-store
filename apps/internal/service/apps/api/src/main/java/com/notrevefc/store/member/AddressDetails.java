@@ -1,6 +1,7 @@
 package com.notrevefc.store.member;
 
 import jakarta.persistence.Embeddable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 전 세계에서 쓰는 국제 주소 형식.
@@ -16,8 +17,8 @@ public record AddressDetails(
         String phone,
         String countryCode,
         String address1,
-        String address2,
+        @Nullable String address2,
         String city,
-        String state,
-        String postalCode) {
+        @Nullable String state,
+        @Nullable String postalCode) {
 }

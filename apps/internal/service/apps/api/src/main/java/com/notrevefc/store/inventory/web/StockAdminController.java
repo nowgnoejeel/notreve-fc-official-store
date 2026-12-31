@@ -15,6 +15,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -96,7 +97,7 @@ class StockAdminController {
     }
 
     record StockChangeResponse(long id, StockChangeType type, int quantity, int onHandAfter, int reservedAfter,
-            String reason, Long adminId, Long orderId, Instant createdAt) {
+            String reason, @Nullable Long adminId, @Nullable Long orderId, Instant createdAt) {
 
         private static StockChangeResponse from(StockChange change) {
             return new StockChangeResponse(change.getId(), change.getType(), change.getQuantity(),

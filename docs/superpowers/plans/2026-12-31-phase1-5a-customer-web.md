@@ -156,7 +156,7 @@ apps/internal/client/
 **브랜치:** `feature/api-docs-schema`
 
 **Files** (`apps/internal/service/apps/api/src/` 아래):
-- Modify: `cart/web/CartController.java`, `catalog/web/{BadgeAdminController,PlayerAdminController,ProductController}.java`, `common/OpenApiConfig.java`, 값이 없을 수 있는 필드를 가진 응답 타입, `docs/backlog.md`
+- Modify: `cart/web/CartController.java`, `catalog/web/{BadgeAdminController,PlayerAdminController,ProductController}.java`, `common/OpenApiConfig.java`, `application-local.yaml`, 값이 없을 수 있는 필드를 가진 응답 타입, `docs/backlog.md`
 - Test: `ApiDocsTest.java`
 
 **Interfaces:**
@@ -172,7 +172,7 @@ apps/internal/client/
 - 응답 타입(이름이 `Response`로 끝나는 스키마와 그 안에서 참조하는 스키마)의 모든 필드는 `required`다. 값이 없을 수 있는 필드는 JSpecify `@Nullable`을 붙이고 문서에서 `null`을 허용한다. 요청 타입은 지금의 검증 애너테이션을 그대로 따른다.
 - 요청과 응답이 함께 쓰는 타입은 응답 기준으로 바꾸지 않는다. 있으면 멈추고 묻는다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -181,10 +181,10 @@ apps/internal/client/
 | `값이_없을_수_있는_필드는_null을_허용한다` | `ListedProductResponse.salePrice`의 `type`에 `integer`와 `null`, `ProductResponse.marking`은 `MarkingOptionResponse` 참조와 `null` 중 하나. `price`는 `null`을 허용하지 않음 |
 | `요청의_선택_필드는_필수가_아니다` | `CartItemAddRequest.required`가 `variantId`, `quantity`뿐임 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ApiDocsTest'` → 새 테스트 FAIL
-- [ ] **Step 3: 구현한다.** `OpenApiConfig`의 `OpenApiCustomizer` 하나에서 처리하고, 응답 타입마다 `@Schema`를 붙이지 않는다. 자바독의 `{@code null}` 설명과 도메인의 `null` 가능 여부를 대조해 `@Nullable`을 붙인다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `fix(api): API 문서의 타입 이름 충돌과 응답 형태 수정` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ApiDocsTest'` → 새 테스트 FAIL
+- [x] **Step 3: 구현한다.** 필수 여부는 `OpenApiConfig`의 `OpenApiCustomizer`에서, `null` 허용은 springdoc 설정 `java-nullable-property-customizer`로 처리하고, 응답 타입마다 `@Schema`를 붙이지 않는다. 자바독의 `{@code null}` 설명과 도메인의 `null` 가능 여부를 대조해 `@Nullable`을 붙인다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `fix(api): API 문서의 타입 이름 충돌과 응답 형태 수정` 후 병합
 
 ### Task 2: 사용자에게 보이는 백엔드 문구를 영어로 변경
 
