@@ -335,7 +335,15 @@ member/security/SecurityConfig*
 
 **테이블 `payment_review`:** `id`, `payment_id`(FK), `type varchar(20)`(`RESULT_UNKNOWN`, `AMOUNT_MISMATCH`, `REFUND_FAILED`), `created_at`, `resolved_at null`, `resolved_by null`(시스템이 닫으면 비움), `note varchar(200) null`, 고유 `(payment_id, type)`, 인덱스 `(resolved_at, id)`. 닫힌 항목과 같은 문제가 다시 생기면 그 항목을 다시 연다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+| 종류 | 올릴 때 | 자동으로 닫을 때 |
+|---|---|---|
+| `RESULT_UNKNOWN` | 30분이 지나 결과 불명이 됨 | 승인, 거절, 기록 없음으로 정해짐 |
+| `AMOUNT_MISMATCH` | 요청과 다른 금액으로 승인됨. 실패로 끝난 결제의 늦은 승인도 같다 | 없음. 환불해도 까닭을 확인해야 하므로 관리자만 닫는다 |
+| `REFUND_FAILED` | 환불을 5번 실패함 | 다시 시도해 환불됨 |
+
+관리자가 이미 닫은 항목은 나중에 문제가 풀려도 기록을 바꾸지 않는다. 장바구니를 옛 값으로 읽지 않도록 확인 항목은 결과 이벤트를 알린 뒤에 조회한다.
+
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -346,10 +354,10 @@ member/security/SecurityConfig*
 | `관리자_주문_상세에_결제와_환불이_보인다` | 결제 전 `null`, 승인, 환불 완료 |
 | `고객은_확인_목록을_볼_수_없다` | 403 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*PaymentReviewTest' --tests '*OrderQueryTest'` → FAIL
-- [ ] **Step 3:** 구현한다. 올리고 닫는 일은 결제나 환불의 상태를 바꾸는 트랜잭션에서 함께 한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 두 서버를 함께 띄워 확인한다.** `docs/progress.md`의 "로컬 실행"에 가짜 서버 명령을 더하고, 예시 고객으로 카드 7종을 결제한다. `tok_late_approval`은 `--fakepay.late-approval-after=2m`으로 띄우고 결제의 `requested_at`을 30분 앞당겨 확인한다. 결제 확인 중에 스토어를 껐다 켜도 확정되는지 본다.
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*PaymentReviewTest' --tests '*OrderQueryTest'` → FAIL
+- [x] **Step 3:** 구현한다. 올리고 닫는 일은 결제나 환불의 상태를 바꾸는 트랜잭션에서 함께 한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 두 서버를 함께 띄워 확인한다.** `docs/progress.md`의 "로컬 실행"에 가짜 서버 명령을 더하고, 예시 고객으로 카드 7종을 결제한다. `tok_late_approval`은 `--fakepay.late-approval-after=2m`으로 띄우고 결제의 `requested_at`을 30분 앞당겨 확인한다. 결제 확인 중에 스토어를 껐다 켜도 확정되는지 본다.
 
 | 카드 | 기대 결과 |
 |---|---|
@@ -359,4 +367,4 @@ member/security/SecurityConfig*
 | `tok_amount_mismatch` | `CANCELLED`, 환불 완료, 확인 목록 1건 |
 | `tok_late_approval` | `EXPIRED`와 확인 목록 1건, 이후 `PAID`와 자동 닫힘 |
 
-- [ ] **Step 6: 커밋** `feat(payment): 관리자 확인 목록 추가` 후 병합하고 푸시. CI 성공 확인.
+- [x] **Step 6: 커밋** `feat(payment): 관리자 확인 목록 추가` 후 병합하고 푸시. CI 성공 확인.

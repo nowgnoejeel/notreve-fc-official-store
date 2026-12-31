@@ -12,6 +12,7 @@ import com.notrevefc.store.order.application.OrderQueryService.OrderHistory;
 import com.notrevefc.store.order.domain.Order;
 import com.notrevefc.store.order.domain.OrderStatus;
 import com.notrevefc.store.order.domain.OrderStatusChange;
+import com.notrevefc.store.payment.PaymentSummary;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,8 +33,8 @@ class OrderAdminController {
     @GetMapping
     PageResponse<AdminOrderSummaryResponse> list(@ParameterObject @Valid OrderFilter filter,
             @ParameterObject @Valid PageQuery page) {
-        return PageResponse.of(orderQueryService.listAll(filter.status(), filter.orderNumber(), page),
-                AdminOrderSummaryResponse::from);
+        return PageResponse.of(orderQueryService.listAll(filter.status(), filter.orderNumber(), filter.orderId(),
+                page), AdminOrderSummaryResponse::from);
     }
 
     @GetMapping("/{orderNumber}")
@@ -42,32 +43,34 @@ class OrderAdminController {
     }
 
     /** @param orderNumber 전체가 일치하는 주문만 찾는다. */
-    record OrderFilter(OrderStatus status, String orderNumber) {
+    record OrderFilter(OrderStatus status, String orderNumber, Long orderId) {
 
         OrderFilter {
             orderNumber = orderNumber == null || orderNumber.isBlank() ? null : orderNumber.strip();
         }
     }
 
-    record AdminOrderSummaryResponse(@JsonUnwrapped OrderSummaryResponse summary, long memberId) {
+    record AdminOrderSummaryResponse(@JsonUnwrapped OrderSummaryResponse summary, long orderId, long memberId) {
 
         private static AdminOrderSummaryResponse from(ListedOrder listed) {
-            return new AdminOrderSummaryResponse(OrderSummaryResponse.from(listed), listed.order().getMemberId());
+            return new AdminOrderSummaryResponse(OrderSummaryResponse.from(listed), listed.order().getId(),
+                    listed.order().getMemberId());
         }
     }
 
     /**
      * @param customisationAgreedAt 마킹이나 배지가 없으면 {@code null}
      * @param statusChanges 오래된 순
+     * @param payment 결제를 요청한 적이 없으면 {@code null}
      */
     record AdminOrderResponse(@JsonUnwrapped OrderResponse order, long memberId, Instant customisationAgreedAt,
-            List<OrderStatusChangeResponse> statusChanges) {
+            List<OrderStatusChangeResponse> statusChanges, PaymentSummary payment) {
 
         private static AdminOrderResponse from(OrderHistory history) {
             Order order = history.order();
             return new AdminOrderResponse(OrderResponse.from(order), order.getMemberId(),
                     order.getCustomisationAgreedAt(),
-                    history.statusChanges().stream().map(OrderStatusChangeResponse::from).toList());
+                    history.statusChanges().stream().map(OrderStatusChangeResponse::from).toList(), history.payment());
         }
     }
 

@@ -16,6 +16,7 @@ import java.util.Set;
 import com.notrevefc.store.IntegrationTest;
 import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.TestCatalog;
+import com.notrevefc.store.TestPaymentGateway;
 import com.notrevefc.store.cart.application.CartService;
 import com.notrevefc.store.catalog.MarkingChoice;
 import com.notrevefc.store.catalog.application.BadgeService;
@@ -29,10 +30,13 @@ import com.notrevefc.store.member.application.AddressService;
 import com.notrevefc.store.member.domain.Member;
 import com.notrevefc.store.member.domain.MemberRepository;
 import com.notrevefc.store.order.application.OrderExpirationJob;
+import com.notrevefc.store.order.application.OrderPaymentService;
 import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
 import com.notrevefc.store.order.domain.Order;
+import com.notrevefc.store.payment.application.RefundJob;
+import com.notrevefc.store.payment.gateway.GatewayResult;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
@@ -93,6 +97,15 @@ class OrderQueryTest {
     @Autowired
     OrderExpirationJob expirationJob;
 
+    @Autowired
+    TestPaymentGateway gateway;
+
+    @Autowired
+    OrderPaymentService orderPaymentService;
+
+    @Autowired
+    RefundJob refundJob;
+
     private Customer fan;
     private Customer other;
 
@@ -100,6 +113,7 @@ class OrderQueryTest {
     void 비우고_고객을_만든다() {
         StoreTables.clear(jdbc);
         jdbc.update("delete from member");
+        gateway.reset();
         fan = customer("fan");
         other = customer("other");
     }
@@ -166,6 +180,8 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.items[*].orderNumber").value(
                         contains(pending.getOrderNumber(), expired.getOrderNumber())))
                 .andExpect(jsonPath("$.items[*].memberId").value(contains((int) other.id(), (int) fan.id())))
+                .andExpect(jsonPath("$.items[*].orderId").value(
+                        contains(pending.getId().intValue(), expired.getId().intValue())))
                 .andExpect(jsonPath("$.items[0].status").value("PENDING_PAYMENT"))
                 .andExpect(jsonPath("$.items[0].firstProductName").value("트레이닝"))
                 .andExpect(jsonPath("$.items[0].itemCount").value(1))
@@ -175,10 +191,11 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.totalCount").value(2));
         expectOnly(asAdmin(ALL_ORDERS + "?status=EXPIRED"), expired);
         expectOnly(asAdmin(ALL_ORDERS + "?orderNumber= " + pending.getOrderNumber() + " "), pending);
+        expectOnly(asAdmin(ALL_ORDERS + "?orderId=" + expired.getId()), expired);
         expectOnly(asAdmin(ALL_ORDERS + "?page=1&pageSize=1"), expired);
         asAdmin(ALL_ORDERS + "?orderNumber= ").andExpect(jsonPath("$.totalCount").value(2));
         for (String nothing : List.of("status=EXPIRED&orderNumber=" + pending.getOrderNumber(),
-                "orderNumber=" + pending.getOrderNumber().substring(0, 10))) {
+                "orderNumber=" + pending.getOrderNumber().substring(0, 10), "orderId=" + (pending.getId() + 1))) {
             asAdmin(ALL_ORDERS + "?" + nothing).andExpect(status().isOk())
                     .andExpect(jsonPath("$.items").isEmpty());
         }
@@ -208,6 +225,37 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.statusChanges[1].memberId").value(fan.id()))
                 .andExpect(jsonPath("$.statusChanges[1].createdAt").isNotEmpty());
         expectNotFound(asAdmin(ALL_ORDERS + "/261230-AAAAAAAA"));
+    }
+
+    @Test
+    void 관리자_주문_상세에_결제와_환불이_보인다() throws Exception {
+        long training = trainingVariant();
+        Order paid = orderOne(fan, "key-1", training);
+        asAdmin(ALL_ORDERS + "/" + paid.getOrderNumber()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.payment").value(nullValue()));
+
+        orderPaymentService.pay(fan.id(), paid.getOrderNumber(), "tok_approve");
+        asAdmin(ALL_ORDERS + "/" + paid.getOrderNumber())
+                .andExpect(jsonPath("$.payment.status").value("APPROVED"))
+                .andExpect(jsonPath("$.payment.amount").value(PRICE + UK_FEE))
+                .andExpect(jsonPath("$.payment.approvedAmount").value(PRICE + UK_FEE))
+                .andExpect(jsonPath("$.payment.requestedAt").isNotEmpty())
+                .andExpect(jsonPath("$.payment.refundStatus").value(nullValue()))
+                .andExpect(jsonPath("$.payment.refundAmount").value(nullValue()))
+                .andExpect(jsonPath("$.payment.refundReason").value(nullValue()));
+
+        gateway.onApprove(approval -> new GatewayResult.Approved(approval.amount() + 100));
+        Order refunded = orderOne(other, "key-1", training);
+        orderPaymentService.pay(other.id(), refunded.getOrderNumber(), "tok_amount_mismatch");
+        refundJob.run();
+        asAdmin(ALL_ORDERS + "/" + refunded.getOrderNumber())
+                .andExpect(jsonPath("$.payment.amount").value(PRICE + UK_FEE))
+                .andExpect(jsonPath("$.payment.approvedAmount").value(PRICE + UK_FEE + 100))
+                .andExpect(jsonPath("$.payment.refundStatus").value("COMPLETED"))
+                .andExpect(jsonPath("$.payment.refundAmount").value(PRICE + UK_FEE + 100))
+                .andExpect(jsonPath("$.payment.refundReason").value("승인 금액 불일치"));
+        asCustomer(fan, MY_ORDERS + "/" + paid.getOrderNumber()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.payment").doesNotExist());
     }
 
     @Test

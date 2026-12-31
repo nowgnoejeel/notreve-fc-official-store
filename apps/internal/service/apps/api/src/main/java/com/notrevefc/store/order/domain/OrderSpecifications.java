@@ -8,6 +8,10 @@ public final class OrderSpecifications {
     private OrderSpecifications() {
     }
 
+    public static Specification<Order> hasId(long id) {
+        return (order, query, builder) -> builder.equal(order.get("id"), id);
+    }
+
     public static Specification<Order> hasStatus(OrderStatus status) {
         return (order, query, builder) -> builder.equal(order.get("status"), status);
     }

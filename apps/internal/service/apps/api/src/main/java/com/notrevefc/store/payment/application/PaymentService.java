@@ -2,16 +2,21 @@ package com.notrevefc.store.payment.application;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import com.notrevefc.store.common.BusinessException;
 import com.notrevefc.store.payment.PaymentAmountMismatched;
 import com.notrevefc.store.payment.PaymentApproved;
 import com.notrevefc.store.payment.PaymentRejected;
+import com.notrevefc.store.payment.PaymentSummary;
 import com.notrevefc.store.payment.PaymentUnresolved;
 import com.notrevefc.store.payment.domain.Payment;
 import com.notrevefc.store.payment.domain.PaymentErrorCode;
 import com.notrevefc.store.payment.domain.PaymentRepository;
+import com.notrevefc.store.payment.domain.PaymentReviewType;
 import com.notrevefc.store.payment.domain.PaymentStatus;
+import com.notrevefc.store.payment.domain.Refund;
+import com.notrevefc.store.payment.domain.RefundRepository;
 import com.notrevefc.store.payment.gateway.GatewayResult;
 import com.notrevefc.store.payment.gateway.PaymentGateway;
 import org.slf4j.Logger;
@@ -31,15 +36,20 @@ public class PaymentService {
     private static final Limit MAX_GIVE_UPS = Limit.of(1000);
 
     private final PaymentRepository payments;
+    private final RefundRepository refunds;
     private final RefundService refundService;
+    private final PaymentReviewService reviewService;
     private final PaymentGateway gateway;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
-    PaymentService(PaymentRepository payments, RefundService refundService, PaymentGateway gateway,
-            ApplicationEventPublisher events, TransactionTemplate transaction) {
+    PaymentService(PaymentRepository payments, RefundRepository refunds, RefundService refundService,
+            PaymentReviewService reviewService, PaymentGateway gateway, ApplicationEventPublisher events,
+            TransactionTemplate transaction) {
         this.payments = payments;
+        this.refunds = refunds;
         this.refundService = refundService;
+        this.reviewService = reviewService;
         this.gateway = gateway;
         this.events = events;
         this.transaction = transaction;
@@ -49,6 +59,16 @@ public class PaymentService {
     @Transactional
     public long request(long orderId, long memberId, int amount) {
         return payments.save(new Payment(orderId, memberId, amount)).getId();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PaymentSummary> find(long orderId) {
+        return payments.findByOrderId(orderId).map(payment -> {
+            Refund refund = refunds.findByPaymentId(payment.getId()).orElse(null);
+            return new PaymentSummary(payment.getStatus().name(), payment.getAmount(), payment.getApprovedAmount(),
+                    payment.getRequestedAt(), refund == null ? null : refund.getStatus().name(),
+                    refund == null ? null : refund.getAmount(), refund == null ? null : refund.getReason());
+        });
     }
 
     /** 결제사가 이미 처리했을 수 있으므로, 결과를 모르거나 반영하지 못해도 실패로 알리지 않는다. */
@@ -112,6 +132,7 @@ public class PaymentService {
         }
         payment.giveUp(now);
         events.publishEvent(new PaymentUnresolved(payment.getOrderId()));
+        reviewService.open(paymentId, PaymentReviewType.RESULT_UNKNOWN);
     }
 
     /**
@@ -124,12 +145,21 @@ public class PaymentService {
             Payment payment = payments.findByIdForUpdate(paymentId).orElseThrow();
             switch (payment.getStatus()) {
                 case REQUESTED -> resolve(payment, result, true);
-                case UNKNOWN -> resolve(payment, result, false);
+                case UNKNOWN -> {
+                    resolve(payment, result, false);
+                    // 장바구니를 옛 값으로 읽지 않도록 확인 항목은 이벤트를 처리한 뒤에 조회한다.
+                    if (payment.getStatus() != PaymentStatus.UNKNOWN) {
+                        reviewService.close(paymentId, PaymentReviewType.RESULT_UNKNOWN);
+                    }
+                }
                 case FAILED -> {
                     // 고객이 이미 다시 주문했을 수 있으므로 주문은 그대로 두고 돈만 돌려준다.
                     if (result instanceof GatewayResult.Approved(int amount)) {
                         payment.approve(amount);
                         refundService.register(payment.getOrderId(), "실패한 결제의 늦은 승인");
+                        if (amount != payment.getAmount()) {
+                            reviewService.open(paymentId, PaymentReviewType.AMOUNT_MISMATCH);
+                        }
                     }
                 }
                 case APPROVED, DECLINED -> {
@@ -149,6 +179,7 @@ public class PaymentService {
                 } else {
                     refundService.register(payment.getOrderId(), "승인 금액 불일치");
                     events.publishEvent(new PaymentAmountMismatched(payment.getOrderId(), payment.getMemberId()));
+                    reviewService.open(payment.getId(), PaymentReviewType.AMOUNT_MISMATCH);
                 }
             }
             case GatewayResult.Declined() -> {

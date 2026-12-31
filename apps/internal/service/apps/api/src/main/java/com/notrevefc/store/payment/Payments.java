@@ -1,5 +1,7 @@
 package com.notrevefc.store.payment;
 
+import java.util.Optional;
+
 import com.notrevefc.store.payment.application.PaymentService;
 import com.notrevefc.store.payment.application.RefundService;
 import org.springframework.stereotype.Service;
@@ -48,5 +50,10 @@ public class Payments {
     @Transactional(propagation = Propagation.MANDATORY)
     public void refund(long orderId, String reason) {
         refundService.register(orderId, reason);
+    }
+
+    /** 주문의 결제와 환불 현황을 찾는다. 결제를 요청한 적이 없으면 비어 있다. */
+    public Optional<PaymentSummary> find(long orderId) {
+        return paymentService.find(orderId);
     }
 }

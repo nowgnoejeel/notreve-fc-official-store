@@ -15,6 +15,8 @@ import com.notrevefc.store.order.domain.OrderRepository;
 import com.notrevefc.store.order.domain.OrderSpecifications;
 import com.notrevefc.store.order.domain.OrderStatus;
 import com.notrevefc.store.order.domain.OrderStatusChange;
+import com.notrevefc.store.payment.PaymentSummary;
+import com.notrevefc.store.payment.Payments;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -28,9 +30,11 @@ public class OrderQueryService {
     private static final Sort LATEST = Sort.by("id").descending();
 
     private final OrderRepository orders;
+    private final Payments payments;
 
-    OrderQueryService(OrderRepository orders) {
+    OrderQueryService(OrderRepository orders, Payments payments) {
         this.orders = orders;
+        this.payments = payments;
     }
 
     @Transactional(readOnly = true)
@@ -48,9 +52,10 @@ public class OrderQueryService {
     /**
      * @param status 거르지 않으면 {@code null}
      * @param orderNumber 거르지 않으면 {@code null}
+     * @param orderId 거르지 않으면 {@code null}
      */
     @Transactional(readOnly = true)
-    public Page<ListedOrder> listAll(OrderStatus status, String orderNumber, PageQuery page) {
+    public Page<ListedOrder> listAll(OrderStatus status, String orderNumber, Long orderId, PageQuery page) {
         List<Specification<Order>> conditions = new ArrayList<>();
         if (status != null) {
             conditions.add(OrderSpecifications.hasStatus(status));
@@ -58,13 +63,16 @@ public class OrderQueryService {
         if (orderNumber != null) {
             conditions.add(OrderSpecifications.hasOrderNumber(orderNumber));
         }
+        if (orderId != null) {
+            conditions.add(OrderSpecifications.hasId(orderId));
+        }
         return withItemSummaries(orders.findAll(Specification.allOf(conditions), page.toPageable(LATEST)));
     }
 
     @Transactional(readOnly = true)
     public OrderHistory getWithHistory(String orderNumber) {
         Order order = orders.findByOrderNumber(orderNumber).orElseThrow(OrderQueryService::orderNotFound);
-        return new OrderHistory(order, order.getStatusChanges());
+        return new OrderHistory(order, order.getStatusChanges(), payments.find(order.getId()).orElse(null));
     }
 
     /** 항목은 주문마다 조회하지 않고 한 번에 요약해 가져온다. */
@@ -81,7 +89,10 @@ public class OrderQueryService {
     public record ListedOrder(Order order, OrderItemSummary items) {
     }
 
-    /** @param statusChanges 오래된 순 */
-    public record OrderHistory(Order order, List<OrderStatusChange> statusChanges) {
+    /**
+     * @param statusChanges 오래된 순
+     * @param payment 결제를 요청한 적이 없으면 {@code null}
+     */
+    public record OrderHistory(Order order, List<OrderStatusChange> statusChanges, PaymentSummary payment) {
     }
 }
