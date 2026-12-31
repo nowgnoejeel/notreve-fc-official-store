@@ -188,7 +188,7 @@ notification/
 
 **테이블 `email`:** `id`, `order_id`, `type varchar(20)`, `recipient varchar(254)`, `subject varchar(200)`, `body text`, `status varchar(20)`, `attempts`, `next_attempt_at null`, `created_at`, `sent_at null`, 고유 `(order_id, type)`, 인덱스 `(status, next_attempt_at)`. `recipient` 길이는 `member.email`과 같다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -196,6 +196,8 @@ notification/
 | `되돌린_트랜잭션의_메일은_보내지_않는다` | 저장 뒤 롤백 → 0통 |
 | `메일_서버가_복구되면_보낸다` | 실패 → `PENDING`, 시각을 옮기고 성공 → `SENT` |
 | `실패하면_간격을_늘려_다시_시도한다` | 1분, 5분, 30분, 2시간, 6시간, 12시간. 7번째도 실패 → `FAILED`, 더 보내지 않음 |
+| `같은_주문의_같은_메일은_두_번_저장할_수_없다` | 같은 주문과 종류 → 저장 실패, 종류가 다르면 저장됨 |
+| `마지막_시도의_결과를_저장하지_못했으면_실패로_끝낸다` | 7번 시도한 채 남은 메일 → 보내지 않고 `FAILED` |
 | `한_통이_실패해도_나머지를_보낸다` | 2통 중 첫 통 실패 → 두 번째는 `SENT` |
 | `발송_작업이_겹쳐도_한_번만_보낸다` | 두 스레드 → 1통 |
 | `메일을_보내는_동안_트랜잭션이_없다` | 대역 안에서 `isActualTransactionActive()`가 `false` |
@@ -204,10 +206,10 @@ notification/
 | `SMTP로_한글_메일을_보낸다` (`SmtpEmailSenderTest`) | Testcontainers `GenericContainer`로 띄운 Mailpit의 `GET /api/v1/messages`에서 보낸 사람, 받는 사람, 한글 제목과 본문 확인 |
 | `응답하지_않는_서버는_5초_뒤_포기한다` (`SmtpEmailSenderTest`) | 연결만 받는 `ServerSocket` → 10초 안에 `MailException` |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.notification.*'` → FAIL
-- [ ] **Step 3: 구현한다.** `RefundService.attempt`와 같은 방식이다. 메일을 잠그고 시도 횟수와 다음 시각을 저장한 뒤, 트랜잭션 밖에서 보내고, 다시 잠가 결과를 저장한다. 마지막 시도의 결과를 저장하지 못했으면 1분 뒤 더 보내지 않고 `FAILED`로 끝낸다.
-- [ ] **Step 4:** 같은 명령과 `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공, `docker compose -f infra/docker/compose.yaml up -d --wait` → 성공하고 http://localhost:8025 가 열림
-- [ ] **Step 5: 커밋** `feat(notification): 이메일 저장과 발송 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.notification.*'` → FAIL
+- [x] **Step 3: 구현한다.** `RefundService.attempt`와 같은 방식이다. 메일을 잠그고 시도 횟수와 다음 시각을 저장한 뒤, 트랜잭션 밖에서 보내고, 다시 잠가 결과를 저장한다. 마지막 시도의 결과를 저장하지 못했으면 1분 뒤 더 보내지 않고 `FAILED`로 끝낸다.
+- [x] **Step 4:** 같은 명령과 `--tests '*ModularityTest'` → PASS, `./gradlew build` → 성공, `docker compose -f infra/docker/compose.yaml up -d --wait` → 성공하고 http://localhost:8025 가 열림
+- [x] **Step 5: 커밋** `feat(notification): 이메일 저장과 발송 추가` 후 병합
 
 ### Task 4: 주문 확정, 발송, 취소 메일
 
