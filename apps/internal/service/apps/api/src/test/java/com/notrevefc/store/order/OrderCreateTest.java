@@ -162,7 +162,7 @@ class OrderCreateTest {
                 .andExpect(jsonPath("$.items[0].marking.name").value("O'NEIL"))
                 .andExpect(jsonPath("$.items[0].marking.number").value(9))
                 .andExpect(jsonPath("$.items[0].marking.price").value(1500))
-                .andExpect(jsonPath("$.items[0].badge.name").value("Premier League Player"))
+                .andExpect(jsonPath("$.items[0].badge.name").value("Reimerp League Player"))
                 .andExpect(jsonPath("$.items[0].badge.price").value(700))
                 .andExpect(jsonPath("$.itemsAmount").value(20400 + 16000 + 1000))
                 .andExpect(jsonPath("$.customised").value(true))
@@ -189,7 +189,7 @@ class OrderCreateTest {
                 .andExpect(jsonPath("$.items[0].marking.name").value("NDIAYE"))
                 .andExpect(jsonPath("$.items[0].marking.number").value(10))
                 .andExpect(jsonPath("$.items[0].marking.price").value(1500))
-                .andExpect(jsonPath("$.items[0].badge.name").value("Premier League Player"))
+                .andExpect(jsonPath("$.items[0].badge.name").value("Reimerp League Player"))
                 .andExpect(jsonPath("$.items[0].badge.price").value(700))
                 .andExpect(jsonPath("$.items[0].quantity").value(2))
                 .andExpect(jsonPath("$.items[0].amount").value(12400))
@@ -530,7 +530,7 @@ class OrderCreateTest {
     }
 
     private long badge(long productId) {
-        long badge = badgeService.add("Premier League Player", 700).getId();
+        long badge = badgeService.add("Reimerp League Player", 700).getId();
         productAdminService.changeBadges(productId, Set.of(badge));
         return badge;
     }

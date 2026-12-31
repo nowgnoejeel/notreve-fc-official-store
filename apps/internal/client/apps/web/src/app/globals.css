@@ -46,6 +46,47 @@
 }
 
 @layer components {
+  /* 닫힐 때도 움직이도록 display와 overlay를 함께 늦춘다. */
+  .modal {
+    opacity: 0;
+    translate: 0 16px;
+    transition: opacity 200ms, translate 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+
+  .modal::backdrop {
+    background: rgb(0 0 0 / 53%);
+    opacity: 0;
+    transition: opacity 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+
+  .modal[open],
+  .modal[open]::backdrop {
+    opacity: 1;
+    translate: none;
+  }
+
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      translate: 0 16px;
+    }
+
+    .modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .notice {
+    animation: notice-in 200ms ease-out;
+  }
+
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      translate: 0 -12px;
+    }
+  }
+
   .select {
     appearance: none;
     height: 50px;
@@ -66,27 +107,29 @@
     }
 
     .select {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 9px;
-      padding: 0 13px;
+      padding: 0 36px 0 13px;
       background: #fff;
     }
 
+    /* 라벨 때문에 위쪽 여백이 있는 칸에서도 높이의 가운데에 둔다. */
     .select::picker-icon {
       content: '';
+      position: absolute;
+      top: calc(50% - 9px);
+      right: 15px;
       width: 10px;
       height: 10px;
-      margin: 0 2px 5px;
       border: solid currentColor;
       border-width: 0 2px 2px 0;
       rotate: 45deg;
-      transition: rotate 150ms, margin 150ms;
+      transition: rotate 150ms, top 150ms;
     }
 
     .select:open::picker-icon {
-      margin: 5px 2px 0;
+      top: calc(50% - 2px);
       rotate: 225deg;
     }
 
@@ -100,6 +143,12 @@
       box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
       opacity: 0;
       transition: opacity 150ms, overlay 150ms allow-discrete, display 150ms allow-discrete;
+    }
+
+    /* 위 여백 8px과 46px짜리 여섯 줄 */
+    .select-six-rows .select::picker(select) {
+      max-height: 284px;
+      overflow-y: auto;
     }
 
     .select:open::picker(select) {

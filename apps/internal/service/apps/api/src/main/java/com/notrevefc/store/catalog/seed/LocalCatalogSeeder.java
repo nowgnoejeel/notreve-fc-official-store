@@ -51,7 +51,7 @@ public class LocalCatalogSeeder implements ApplicationRunner {
     private static final Color PURPLE = new Color(0x6B21A8);
     private static final Color CHARCOAL = new Color(0x27272A);
 
-    /** 2026-27 시즌 에버튼 선수. */
+    /** 2026-27 시즌 Notreve 선수. */
     private static final Map<Integer, String> PLAYERS = Map.ofEntries(
             Map.entry(1, "PICKFORD"), Map.entry(2, "MAITLAND-NILES"), Map.entry(4, "BRANTHWAITE"),
             Map.entry(5, "KEANE"), Map.entry(6, "TARKOWSKI"), Map.entry(8, "DEWSBURY-HALL"),
@@ -60,7 +60,7 @@ public class LocalCatalogSeeder implements ApplicationRunner {
 
     /** 화면에 나오는 순서다. */
     private static final List<Map.Entry<String, Integer>> BADGES = List.of(
-            Map.entry("Premier League Player", 700), Map.entry("PL Player And No Room For Racism", 1_200));
+            Map.entry("Reimerp League Player", 700), Map.entry("RL Player And No Room For Racism", 1_200));
 
     private final ProductRepository products;
     private final ProductAdminService productAdminService;

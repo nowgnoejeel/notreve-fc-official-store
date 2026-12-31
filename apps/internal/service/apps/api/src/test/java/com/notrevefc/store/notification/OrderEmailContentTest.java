@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class OrderEmailContentTest {
 
     private static final Line BOTH = new Line("2026-27 Home Replica Shirt", "M", "PICKFORD", 1,
-            "Premier League Player", 1, 12000);
+            "Reimerp League Player", 1, 12000);
 
     @Test
     void 확정_메일을_만든다() {
@@ -26,7 +26,7 @@ class OrderEmailContentTest {
                 Thank you for your order.
 
                 Order number: 261230-7K3M9QXA
-                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1 / £120.00
+                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Reimerp League Player / Qty 1 / £120.00
                 Shipping: £4.95
                 Total: £124.95
                 """);
@@ -36,12 +36,12 @@ class OrderEmailContentTest {
     void 마킹과_배지는_있는_것만_적는다() {
         OrderEmailContent content = OrderEmailContent.of(new OrderPaid(order(100500,
                 new Line("홈 유니폼", "S", "O'NEIL", 9, null, 2, 5),
-                new Line("홈 유니폼", "M", null, null, "Premier League Player", 1, 100000),
+                new Line("홈 유니폼", "M", null, null, "Reimerp League Player", 1, 100000),
                 new Line("트레이닝", "L", null, null, null, 3, 0))));
 
         assertThat(content.body()).contains("""
                 - 홈 유니폼 / S / O'NEIL 9 / Qty 2 / £0.05
-                - 홈 유니폼 / M / Premier League Player / Qty 1 / £1,000.00
+                - 홈 유니폼 / M / Reimerp League Player / Qty 1 / £1,000.00
                 - 트레이닝 / L / Qty 3 / £0.00
                 Shipping: £4.95
                 Total: £1,005.00
@@ -58,7 +58,7 @@ class OrderEmailContentTest {
                 Your order has been shipped.
 
                 Order number: 261230-7K3M9QXA
-                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1
+                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Reimerp League Player / Qty 1
                 Carrier: Royal Mail
                 Tracking number: AB123456789GB
                 """);
@@ -74,7 +74,7 @@ class OrderEmailContentTest {
                 Your order has been cancelled.
 
                 Order number: 261230-7K3M9QXA
-                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1
+                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Reimerp League Player / Qty 1
                 Reason: Damaged item
                 Your payment will be refunded in full to your original payment method.
                 """);

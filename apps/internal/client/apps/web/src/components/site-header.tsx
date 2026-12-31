@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { DragScrollList } from '@/components/drag-scroll-list';
 import { MAX_QUERY_LENGTH, productsHref } from '@/features/catalog/product-search';
+import { CartLink } from '@/features/cart/cart-link';
 import { MemberMenu } from '@/features/member/member-menu';
 import { brandImage } from '@/lib/brand-image';
 import { categoryLabel, commonMessages, type Category } from '@/lib/labels';
@@ -35,10 +36,13 @@ export function SiteHeader() {
             </svg>
           </button>
         </Form>
-        <div className="min-w-0 justify-self-end text-sm font-semibold">
-          <Suspense>
-            <MemberMenu />
-          </Suspense>
+        <div className="flex min-w-0 items-center gap-3 justify-self-end text-sm font-semibold wide:gap-5.5">
+          <div className="min-w-0">
+            <Suspense>
+              <MemberMenu />
+            </Suspense>
+          </div>
+          <CartLink />
         </div>
       </div>
       <nav aria-label={commonMessages.categories} className="border-y border-line">

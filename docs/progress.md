@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ① 고객 화면을 Task 5(마킹 선택과 장바구니)부터 이어서 구현한다. Task 1~4는 완료. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
+1. 1-5 ① 고객 화면을 Task 6(주문, 결제, 주문 내역)부터 이어서 구현한다. Task 1~5는 완료. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
 
 ## 로컬 실행
 
@@ -36,11 +36,13 @@ npm ci
 npm run dev        # 테스트할 때는 npm run build 후 npm run test:e2e
 ```
 
-Git에서 제외한 원본 이미지가 있으면 로고와 배너로 쓴다. 저장소의 루트에서 한 번만 복사한다. `wordmark.png`는 `home.png`의 머리글에서 로고 옆 문구(x 240, y 63, 134×44)를 잘라낸 것이다. 상품 사진은 `docs/product-image/`에 있으면 예시 상품을 만들 때 자동으로 쓴다.
+Git에서 제외한 원본 이미지가 있으면 로고와 배너로 쓴다. 저장소의 루트에서 한 번만 복사한다. 로고 옆 문구(`wordmark.png`)와 배지 로고는 사용자가 고친 그림을 쓴다. 상품 사진은 `docs/product-image/`에 있으면 예시 상품을 만들 때 자동으로 쓴다.
 
 ```bash
 L=apps/internal/client/apps/web/public/local && mkdir -p $L
 cp docs/ui-references/{emblem,wordmark,banner-1,banner-3,banner-4,banner-5}.png $L/
+cp docs/ui-references/badge-premier-league-player.png $L/badge-reimerp-league-player.png
+cp docs/ui-references/badge-no-room-for-racism.png $L/
 for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-back-for-number.png $L/back-$k.png; done
 ```
 

@@ -7,8 +7,23 @@ import { catalogMessages } from '@/features/catalog/messages';
 import { Price } from '@/features/catalog/price';
 import { ProductGallery } from '@/features/catalog/product-gallery';
 import { productsHref } from '@/features/catalog/product-search';
-import { findProduct } from '@/features/catalog/products';
-import { categoryLabel, sizeLabel } from '@/lib/labels';
+import { findProduct, type Product } from '@/features/catalog/products';
+import { PurchaseForm } from '@/features/catalog/purchase-form';
+import { brandImage, type BrandImageName } from '@/lib/brand-image';
+import { categoryLabel, type KitType } from '@/lib/labels';
+
+const BACK_IMAGE: Record<KitType, BrandImageName> = {
+  HOME: 'back-home',
+  AWAY: 'back-away',
+  THIRD: 'back-third',
+  GOALKEEPER: 'back-goalkeeper',
+};
+
+/** 상품 API에는 배지의 이미지가 없어 이름으로 찾는다. 없는 배지는 미리보기에 로고를 그리지 않는다. */
+const BADGE_IMAGE = new Map<string, BrandImageName>([
+  ['Reimerp League Player', 'badge-reimerp-league-player'],
+  ['RL Player And No Room For Racism', 'badge-no-room-for-racism'],
+]);
 
 /** 제목과 본문이 같은 요청에서 한 번만 조회한다. */
 const getProduct = cache(async (idParam: string) => {
@@ -38,20 +53,11 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
           <h1 className="text-[17px] font-semibold">{product.name}</h1>
           <p className="mb-4.5 mt-2.5 text-sm">{soldOut ? catalogMessages.soldOut : catalogMessages.available}</p>
           <Price price={product.price} salePrice={product.salePrice} />
-          <h2 className="mb-2.5 mt-6.5 font-medium">{catalogMessages.size}</h2>
-          <ul className="grid grid-cols-4 gap-3">
-            {product.variants.map((variant) => (
-              <li
-                key={variant.id}
-                className={`grid h-12 place-items-center border text-center text-sm font-semibold ${
-                  variant.soldOut ? 'border-line bg-surface text-muted' : 'border-control'
-                }`}
-              >
-                {variant.soldOut ? <s>{sizeLabel[variant.size]}</s> : sizeLabel[variant.size]}
-                {variant.soldOut && <span className="sr-only">{catalogMessages.soldOut}</span>}
-              </li>
-            ))}
-          </ul>
+          <PurchaseForm
+            product={product}
+            backImage={product.kitType && brandImage(BACK_IMAGE[product.kitType])}
+            badgeImages={badgeImages(product)}
+          />
           <div className="mt-6 border-b border-line">
             <Detail title={catalogMessages.description} open>
               {product.description}
@@ -62,6 +68,16 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
         </div>
       </div>
     </>
+  );
+}
+
+/** 배지 ID별 로고 */
+function badgeImages({ badges }: Product): Record<number, string> {
+  return Object.fromEntries(
+    badges.flatMap(({ id, name }) => {
+      const image = BADGE_IMAGE.get(name);
+      return image ? [[id, brandImage(image)]] : [];
+    }),
   );
 }
 

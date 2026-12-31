@@ -125,7 +125,7 @@ class OrderCancelTest {
         addressId = addressService.add(fanId, new AddressDetails("Alex Smith", "+44 20 7946 0958", "GB",
                 "1 Goodison Road", null, "Liverpool", null, "L4 4EL")).id();
         long product = testCatalog.onSale(kit(PRICE, null, MARKING_PRICE), Size.M);
-        badge = badgeService.add("Premier League Player", BADGE_PRICE).getId();
+        badge = badgeService.add("Reimerp League Player", BADGE_PRICE).getId();
         productAdminService.changeBadges(product, Set.of(badge));
         variant = testCatalog.variantId(product, Size.M);
         inventory.receive(variant, 100, "입고", null);
