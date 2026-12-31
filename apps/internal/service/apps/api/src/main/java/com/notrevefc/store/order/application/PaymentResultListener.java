@@ -5,9 +5,11 @@ import com.notrevefc.store.inventory.Inventory;
 import com.notrevefc.store.order.domain.Order;
 import com.notrevefc.store.order.domain.OrderRepository;
 import com.notrevefc.store.order.domain.OrderStatus;
+import com.notrevefc.store.payment.PaymentAmountMismatched;
 import com.notrevefc.store.payment.PaymentApproved;
 import com.notrevefc.store.payment.PaymentRejected;
 import com.notrevefc.store.payment.PaymentUnresolved;
+import com.notrevefc.store.payment.Payments;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,11 +25,13 @@ class PaymentResultListener {
     private final OrderRepository orders;
     private final Cart cart;
     private final Inventory inventory;
+    private final Payments payments;
 
-    PaymentResultListener(OrderRepository orders, Cart cart, Inventory inventory) {
+    PaymentResultListener(OrderRepository orders, Cart cart, Inventory inventory, Payments payments) {
         this.orders = orders;
         this.cart = cart;
         this.inventory = inventory;
+        this.payments = payments;
     }
 
     @EventListener
@@ -36,15 +40,35 @@ class PaymentResultListener {
         // 뺄 항목은 주문을 읽어야 알 수 있으므로 장바구니를 먼저 잠가 순서를 지킨다.
         cart.lockLines(event.memberId());
         Order order = orders.findByIdForUpdate(event.orderId()).orElseThrow();
+        if (order.getStatus() == OrderStatus.EXPIRED) {
+            // 만료될 때 선점이 풀렸으므로 재고를 다시 확보해야 한다.
+            if (!inventory.sellIfAvailable(order.getId(), order.quantities())) {
+                order.changeStatus(OrderStatus.CANCELLED, "재고 부족", null);
+                payments.refund(order.getId(), "재고 부족");
+                return;
+            }
+        } else {
+            inventory.sell(order.getId(), order.quantities());
+        }
         order.changeStatus(OrderStatus.PAID, "결제 완료", null);
         cart.removeOrdered(event.memberId(), order.cartItemQuantities());
-        inventory.sell(order.getId(), order.quantities());
     }
 
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(PaymentRejected event) {
         release(event.orderId(), OrderStatus.PAYMENT_FAILED, event.reason());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(PaymentAmountMismatched event) {
+        Order order = orders.findByIdForUpdate(event.orderId()).orElseThrow();
+        boolean reserved = order.getStatus() != OrderStatus.EXPIRED;
+        order.changeStatus(OrderStatus.CANCELLED, "승인 금액 불일치", null);
+        if (reserved) {
+            inventory.release(order.getId(), order.quantities(), "승인 금액 불일치");
+        }
     }
 
     @EventListener

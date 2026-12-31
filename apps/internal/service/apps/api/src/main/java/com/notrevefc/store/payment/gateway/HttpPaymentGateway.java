@@ -4,8 +4,10 @@ import java.util.function.Supplier;
 
 import com.notrevefc.store.payment.gateway.PaymentApi.PaymentRequest;
 import com.notrevefc.store.payment.gateway.PaymentApi.PaymentResponse;
+import com.notrevefc.store.payment.gateway.PaymentApi.RefundRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
@@ -34,6 +36,16 @@ class HttpPaymentGateway implements PaymentGateway {
                 return new GatewayResult.NotFound();
             }
         });
+    }
+
+    @Override
+    public boolean refund(String reference, String refundReference, int amount) {
+        try {
+            return api.refund(reference, new RefundRequest(refundReference, amount)).getStatusCode() == HttpStatus.OK;
+        } catch (RestClientException exception) {
+            log.warn("환불됐는지 확인하지 못했습니다: {}", refundReference, exception);
+            return false;
+        }
     }
 
     private static GatewayResult call(String reference, Supplier<GatewayResult> request) {

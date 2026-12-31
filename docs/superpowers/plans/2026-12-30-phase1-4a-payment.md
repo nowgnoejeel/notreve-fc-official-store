@@ -272,7 +272,7 @@ member/security/SecurityConfig*
 **Files:**
 - Create: `db/migration/V17__payment_refund.sql`, `payment/PaymentAmountMismatched.java`, `payment/application/{RefundService,RefundJob}.java`, `payment/domain/{Refund,RefundStatus,RefundRepository}.java`
 - Modify: `Payments.java`, `PaymentGateway.java`, `HttpPaymentGateway.java`, `PaymentApi.java`, `PaymentService.java`, `PaymentCheckJob.java`, `PaymentResultListener.java`, `application.yaml`, `IntegrationTest.java`, `StoreTables.java`, `TestPaymentGateway`
-- Test: `payment/RefundTest.java`, `payment/LateApprovalTest.java`
+- Test: `payment/RefundTest.java`, `payment/LateApprovalTest.java`, `payment/HttpPaymentGatewayTest.java`(환불 요청). 금액 불일치와 늦은 거절의 결과가 바뀌어 `OrderPaymentTest`, `PaymentResultTest`도 고친다.
 
 **Interfaces:**
 - `void Payments.refund(long orderId, String reason)`: 승인된 금액 전액의 환불을 등록한다. 이미 있으면 그대로 둔다. `MANDATORY`. ②의 주문 취소도 이 메서드를 쓴다.
@@ -294,7 +294,9 @@ member/security/SecurityConfig*
 
 `UNKNOWN`에 거절이나 기록 없음이 도착하면 결제만 `DECLINED`나 `FAILED`로 바꾸고 주문은 `EXPIRED`로 둔다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+결과 불명의 조회는 요청 40분 뒤에 시작해 23시간 50분 뒤가 마지막이다. 마지막 환불 시도 중에 서버가 꺼져 결과를 저장하지 못했으면, 1분 뒤 더 요청하지 않고 `FAILED`로 끝낸다.
+
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -308,10 +310,10 @@ member/security/SecurityConfig*
 | `환불_응답이_유실되면_같은_번호로_다시_요청한다` | 두 요청의 `refundReference`가 같음, `COMPLETED` |
 | `환불_작업이_겹쳐도_한_번만_완료한다` | 두 스레드 → `COMPLETED` 1건, 서버 오류 없음 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*RefundTest' --tests '*LateApprovalTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 환불 등록은 결과 반영과 같은 트랜잭션에서 하고, 호출은 `RefundJob`이 트랜잭션 밖에서 한다. 결과는 환불 행을 잠그고 `PENDING`일 때만 반영한다. 금액 비교는 `payment`가 한다.
-- [ ] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(payment): 자동 환불과 늦은 승인 처리 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*RefundTest' --tests '*LateApprovalTest'` → FAIL
+- [x] **Step 3: 구현한다.** 환불 등록은 결과 반영과 같은 트랜잭션에서 하고, 호출은 `RefundJob`이 트랜잭션 밖에서 한다. 결과는 환불 행을 잠그고 `PENDING`일 때만 반영한다. 금액 비교는 `payment`가 한다.
+- [x] **Step 4:** 같은 명령 → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(payment): 자동 환불과 늦은 승인 처리 추가` 후 병합
 
 ### Task 6: 관리자 확인 목록
 

@@ -1,18 +1,24 @@
 package com.notrevefc.store.payment;
 
 import com.notrevefc.store.payment.application.PaymentService;
+import com.notrevefc.store.payment.application.RefundService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 다른 모듈이 쓰는 결제 기능. 결과는 {@link PaymentApproved}, {@link PaymentRejected}, {@link PaymentUnresolved} 이벤트로 알린다. */
+/**
+ * 다른 모듈이 쓰는 결제 기능. 결과는 {@link PaymentApproved}, {@link PaymentRejected},
+ * {@link PaymentAmountMismatched}, {@link PaymentUnresolved} 이벤트로 알린다.
+ */
 @Service
 public class Payments {
 
     private final PaymentService paymentService;
+    private final RefundService refundService;
 
-    Payments(PaymentService paymentService) {
+    Payments(PaymentService paymentService, RefundService refundService) {
         this.paymentService = paymentService;
+        this.refundService = refundService;
     }
 
     /**
@@ -33,5 +39,14 @@ public class Payments {
     @Transactional(propagation = Propagation.NEVER)
     public void approve(long paymentId, String cardToken) {
         paymentService.approve(paymentId, cardToken);
+    }
+
+    /**
+     * 승인된 금액 전액의 환불을 등록한다. 이미 있으면 그대로 둔다. 실제 환불은 나중에 따로 하고, 실패하면 다시 시도한다.
+     * 주문 상태를 바꾼 트랜잭션에서 호출해야 한다.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void refund(long orderId, String reason) {
+        refundService.register(orderId, reason);
     }
 }

@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 import com.notrevefc.store.common.BusinessException;
+import com.notrevefc.store.payment.PaymentAmountMismatched;
 import com.notrevefc.store.payment.PaymentApproved;
 import com.notrevefc.store.payment.PaymentRejected;
 import com.notrevefc.store.payment.PaymentUnresolved;
@@ -30,13 +31,15 @@ public class PaymentService {
     private static final Limit MAX_GIVE_UPS = Limit.of(1000);
 
     private final PaymentRepository payments;
+    private final RefundService refundService;
     private final PaymentGateway gateway;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
-    PaymentService(PaymentRepository payments, PaymentGateway gateway, ApplicationEventPublisher events,
-            TransactionTemplate transaction) {
+    PaymentService(PaymentRepository payments, RefundService refundService, PaymentGateway gateway,
+            ApplicationEventPublisher events, TransactionTemplate transaction) {
         this.payments = payments;
+        this.refundService = refundService;
         this.gateway = gateway;
         this.events = events;
         this.transaction = transaction;
@@ -68,10 +71,10 @@ public class PaymentService {
     }
 
     public List<Long> findIdsToCheck() {
-        return payments.findIdsToCheck(PaymentStatus.REQUESTED, Instant.now(), MAX_CHECKS);
+        return payments.findIdsToCheck(Instant.now(), MAX_CHECKS);
     }
 
-    /** 결제사에 결과를 조회해 반영한다. 다른 서버가 먼저 조회했으면 아무것도 하지 않는다. */
+    /** 결제사에 결과를 조회해 반영한다. 다른 서버가 먼저 조회했거나 조회할 기간이 지났으면 조회하지 않는다. */
     @Transactional(propagation = Propagation.NEVER)
     public void check(long paymentId) {
         Instant now = Instant.now();
@@ -82,7 +85,7 @@ public class PaymentService {
                 return null;
             }
             locked.scheduleNextCheck(now);
-            return locked;
+            return locked.isCheckOver(now) ? null : locked;
         });
         if (payment == null) {
             return;
@@ -103,41 +106,66 @@ public class PaymentService {
     @Transactional
     public void giveUp(long paymentId) {
         Payment payment = payments.findByIdForUpdate(paymentId).orElseThrow();
-        if (!payment.isWaiting() || !payment.isOverdue(Instant.now())) {
+        Instant now = Instant.now();
+        if (!payment.isWaiting() || !payment.isOverdue(now)) {
             return;
         }
-        payment.giveUp();
+        payment.giveUp(now);
         events.publishEvent(new PaymentUnresolved(payment.getOrderId()));
     }
 
     /**
-     * 결제 결과를 결제, 장바구니, 주문, 재고에 한 번에 반영한다. 결과를 기다리는 결제가 아니면 아무것도 하지 않는다.
+     * 결제 결과를 결제, 장바구니, 주문, 재고에 한 번에 반영한다. 이미 승인이나 거절로 정해졌으면 아무것도 하지 않는다.
      * 같은 결과가 여러 경로로 동시에 와도 한 번만 반영하도록 결제를 먼저 잠근다. 잠그기 전에 다른 조회를 하면
      * 장바구니를 옛 값으로 읽는다.
      */
     public void apply(long paymentId, GatewayResult result) {
         transaction.executeWithoutResult(status -> {
             Payment payment = payments.findByIdForUpdate(paymentId).orElseThrow();
-            if (!payment.isWaiting()) {
-                return;
-            }
-            switch (result) {
-                case GatewayResult.Approved(int amount) -> {
-                    payment.approve(amount);
-                    events.publishEvent(new PaymentApproved(payment.getOrderId(), payment.getMemberId()));
+            switch (payment.getStatus()) {
+                case REQUESTED -> resolve(payment, result, true);
+                case UNKNOWN -> resolve(payment, result, false);
+                case FAILED -> {
+                    // 고객이 이미 다시 주문했을 수 있으므로 주문은 그대로 두고 돈만 돌려준다.
+                    if (result instanceof GatewayResult.Approved(int amount)) {
+                        payment.approve(amount);
+                        refundService.register(payment.getOrderId(), "실패한 결제의 늦은 승인");
+                    }
                 }
-                case GatewayResult.Declined() -> {
-                    payment.decline();
-                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "결제 거절"));
-                }
-                case GatewayResult.NotFound() -> {
-                    payment.fail();
-                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "결제 기록 없음"));
-                }
-                case GatewayResult.Unknown() -> {
-                    // 결과를 알 때까지 확인 중으로 둔다.
+                case APPROVED, DECLINED -> {
+                    // 이미 반영했다.
                 }
             }
         });
+    }
+
+    /** @param orderWaiting 주문이 아직 결과를 기다리는지. 결과 불명이 되어 만료된 주문은 결제되지 않았어도 그대로 둔다. */
+    private void resolve(Payment payment, GatewayResult result, boolean orderWaiting) {
+        switch (result) {
+            case GatewayResult.Approved(int amount) -> {
+                payment.approve(amount);
+                if (amount == payment.getAmount()) {
+                    events.publishEvent(new PaymentApproved(payment.getOrderId(), payment.getMemberId()));
+                } else {
+                    refundService.register(payment.getOrderId(), "승인 금액 불일치");
+                    events.publishEvent(new PaymentAmountMismatched(payment.getOrderId(), payment.getMemberId()));
+                }
+            }
+            case GatewayResult.Declined() -> {
+                payment.decline();
+                if (orderWaiting) {
+                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "결제 거절"));
+                }
+            }
+            case GatewayResult.NotFound() -> {
+                payment.fail();
+                if (orderWaiting) {
+                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "결제 기록 없음"));
+                }
+            }
+            case GatewayResult.Unknown() -> {
+                // 결과를 알 때까지 그대로 둔다.
+            }
+        }
     }
 }
