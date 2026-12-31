@@ -2,11 +2,16 @@ package com.notrevefc.store.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+
+import javax.imageio.ImageIO;
 
 import com.notrevefc.store.IntegrationTest;
 import com.notrevefc.store.StoreTables;
@@ -23,11 +28,14 @@ import com.notrevefc.store.common.PageQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 class LocalCatalogSeederTest {
 
@@ -60,7 +68,7 @@ class LocalCatalogSeederTest {
 
             assertThat(jdbc.queryForList("select status, count(*) as count from product group by status"))
                     .containsExactlyInAnyOrder(
-                            Map.of("status", "ON_SALE", "count", 10L),
+                            Map.of("status", "ON_SALE", "count", 18L),
                             Map.of("status", "DRAFT", "count", 1L),
                             Map.of("status", "STOPPED", "count", 1L));
             assertThat(count("select count(*) from player")).isEqualTo(11);
@@ -85,7 +93,8 @@ class LocalCatalogSeederTest {
                     new ProductCondition(null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
                     .getContent();
 
-            assertThat(products.stream().filter(ListedProduct::soldOut)).hasSize(1);
+            assertThat(products.stream().filter(ListedProduct::soldOut)).extracting(ListedProduct::name)
+                    .containsExactlyInAnyOrder("2026-27 Away Shorts", "1986 Retro Home Shirt");
             assertThat(products.stream().filter(product -> !product.soldOut())
                     .filter(product -> productQueryService.get(product.id()).sizes().stream()
                             .anyMatch(SizeOption::soldOut))).hasSize(1);
@@ -96,18 +105,49 @@ class LocalCatalogSeederTest {
         }
 
         @Test
-        void 모든_유니폼에_배지_두_종류를_연결한다() {
-            assertThat(jdbc.queryForList("""
-                    select (select count(*) from product_badge b where b.product_id = p.id)
-                    from product p where p.kit_type is not null
-                    """, Integer.class)).isNotEmpty().containsOnly(2);
+        void 유니폼에만_마킹과_배지_두_종류를_연결한다() {
+            List<Map<String, Object>> customisable = jdbc.queryForList("""
+                    select p.name, (select count(*) from product_badge b where b.product_id = p.id) as badges
+                    from product p where p.marking_price is not null
+                    """);
+
+            assertThat(customisable).hasSize(6).allSatisfy(product -> assertThat(product)
+                    .hasEntrySatisfying("name", name -> assertThat((String) name).contains("Shirt"))
+                    .containsEntry("badges", 2L));
+            assertThat(count("select count(distinct product_id) from product_badge")).isEqualTo(6);
+        }
+
+        @Test
+        void 홈_유니폼이_최신순의_처음에_나온다() {
+            assertThat(productQueryService.list(
+                    new ProductCondition(null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
+                    .getContent()).extracting(ListedProduct::name)
+                    .startsWith("2026-27 Home Replica Shirt", "2026-27 Away Replica Shirt",
+                            "2026-27 Third Replica Shirt", "2026-27 Goalkeeper Shirt", "2026-27 Home Shorts");
+        }
+
+        /** 관리자가 상품만 지우거나 선수를 먼저 등록한 DB에서도 스토어가 켜져야 한다. */
+        @Test
+        void 같은_선수와_배지가_이미_있으면_그대로_쓴다() {
+            StoreTables.clear(jdbc);
+            jdbc.update("insert into player (name, number) values ('HARPER', 1)");
+            jdbc.update("insert into badge (name, price) values ('Premier League Player', 900)");
+
+            seeder.run(new DefaultApplicationArguments());
+
+            assertThat(count("select count(*) from product")).isEqualTo(20);
+            assertThat(count("select count(*) from player")).isEqualTo(11);
+            assertThat(jdbc.queryForObject("select name from player where number = 1", String.class))
+                    .isEqualTo("HARPER");
+            assertThat(jdbc.queryForList("select price from badge order by price", Integer.class))
+                    .containsExactly(900, 1200);
         }
 
         @Test
         void 예시_상품의_이미지_파일이_있다() throws IOException {
             List<String> fileNames = jdbc.queryForList("select file_name from product_image", String.class);
 
-            assertThat(fileNames).hasSizeGreaterThanOrEqualTo(11);
+            assertThat(fileNames).hasSize(20);
             for (String fileName : fileNames) {
                 assertThat(Files.size(imageProperties.directory().resolve(fileName))).isPositive();
             }
@@ -127,6 +167,58 @@ class LocalCatalogSeederTest {
 
         private int count(String sql) {
             return jdbc.queryForObject(sql, Integer.class);
+        }
+    }
+
+    @Nested
+    @IntegrationTest
+    @ActiveProfiles("local")
+    class 사진_폴더가_있는_로컬_프로필 {
+
+        @TempDir
+        static Path photos;
+
+        @Autowired
+        LocalCatalogSeeder seeder;
+
+        @Autowired
+        ImageProperties imageProperties;
+
+        @Autowired
+        JdbcTemplate jdbc;
+
+        @DynamicPropertySource
+        static void 사진_폴더를_지정한다(DynamicPropertyRegistry registry) {
+            registry.add("store.sample-images.directory", photos::toString);
+        }
+
+        @Test
+        void 있는_사진을_정한_순서로_등록하고_없는_상품은_그린다() throws IOException {
+            Path directory = Files.createDirectories(photos.resolve("home-shirt"));
+            byte[] thumbnail = png(1);
+            byte[] back = png(2);
+            Files.write(directory.resolve("home-shirt-back.png"), back);
+            Files.write(directory.resolve("home-shirt-back-for-number.png"), png(3));
+            Files.write(directory.resolve("home-shirt-thumbnail.png"), thumbnail);
+            StoreTables.clear(jdbc);
+
+            seeder.run(new DefaultApplicationArguments());
+
+            List<String> fileNames = jdbc.queryForList("""
+                    select i.file_name from product_image i join product p on p.id = i.product_id
+                    where p.name = '2026-27 Home Replica Shirt' order by i.sort_order
+                    """, String.class);
+            assertThat(fileNames).hasSize(2);
+            assertThat(imageProperties.directory().resolve(fileNames.get(0))).hasBinaryContent(thumbnail);
+            assertThat(imageProperties.directory().resolve(fileNames.get(1))).hasBinaryContent(back);
+            assertThat(jdbc.queryForObject("select count(*) from product", Integer.class)).isEqualTo(20);
+            assertThat(jdbc.queryForObject("select count(*) from product_image", Integer.class)).isEqualTo(21);
+        }
+
+        private static byte[] png(int size) throws IOException {
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            ImageIO.write(new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB), "png", output);
+            return output.toByteArray();
         }
     }
 

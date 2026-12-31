@@ -28,6 +28,9 @@ springdoc:
 store:
   images:
     directory: ./.local/images
+  sample-images:
+    # 저장소에 올리지 않은 상품 사진. bootRun을 실행하는 위치(apps/api)가 기준이며, 없으면 그림을 만들어 쓴다.
+    directory: ../../../../../docs/product-image
   payments:
     # 가짜 결제 서버의 fakepay.notification-secret과 같아야 한다.
     notification-secret: local-notification-secret

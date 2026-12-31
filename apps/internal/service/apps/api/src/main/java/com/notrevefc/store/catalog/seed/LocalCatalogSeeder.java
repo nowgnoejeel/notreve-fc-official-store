@@ -1,22 +1,30 @@
 package com.notrevefc.store.catalog.seed;
 
 import java.awt.Color;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.notrevefc.store.catalog.application.BadgeService;
 import com.notrevefc.store.catalog.application.PlayerService;
 import com.notrevefc.store.catalog.application.ProductAdminService;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
 import com.notrevefc.store.catalog.application.ProductImageService;
+import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.Category;
 import com.notrevefc.store.catalog.domain.KitType;
+import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductRepository;
 import com.notrevefc.store.catalog.domain.ProductStatus;
 import com.notrevefc.store.catalog.domain.Size;
 import com.notrevefc.store.inventory.Inventory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -29,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LocalCatalogSeeder implements ApplicationRunner {
 
     private static final String SEASON = "2026-27";
+    private static final String RANGE = " from the official Notreve FC range.";
     private static final int MARKING_PRICE = 1_500;
     private static final int STOCK = 50;
 
@@ -49,22 +58,28 @@ public class LocalCatalogSeeder implements ApplicationRunner {
             Map.entry(10, "GREALISH"), Map.entry(11, "BARRY"), Map.entry(15, "O'BRIEN"),
             Map.entry(16, "MYKOLENKO"), Map.entry(22, "JOHNSON"));
 
+    /** 화면에 나오는 순서다. */
+    private static final List<Map.Entry<String, Integer>> BADGES = List.of(
+            Map.entry("Premier League Player", 700), Map.entry("PL Player And No Room For Racism", 1_200));
+
     private final ProductRepository products;
     private final ProductAdminService productAdminService;
     private final ProductImageService productImageService;
     private final PlayerService playerService;
     private final BadgeService badgeService;
     private final Inventory inventory;
+    private final SamplePhotos photos;
 
     LocalCatalogSeeder(ProductRepository products, ProductAdminService productAdminService,
             ProductImageService productImageService, PlayerService playerService, BadgeService badgeService,
-            Inventory inventory) {
+            Inventory inventory, @Value("${store.sample-images.directory}") String photoDirectory) {
         this.products = products;
         this.productAdminService = productAdminService;
         this.productImageService = productImageService;
         this.playerService = playerService;
         this.badgeService = badgeService;
         this.inventory = inventory;
+        this.photos = new SamplePhotos(Path.of(photoDirectory));
     }
 
     /** 중간에 실패하면 일부만 남지 않도록 한 트랜잭션에서 만든다. */
@@ -74,18 +89,38 @@ public class LocalCatalogSeeder implements ApplicationRunner {
         if (products.count() > 0) {
             return;
         }
-        PLAYERS.forEach((number, name) -> playerService.add(name, number));
-        Set<Long> badgeIds = Set.of(
-                badgeService.add("Premier League Player", 700).getId(),
-                badgeService.add("PL Player And No Room For Racism", 1_200).getId());
+        addMissingPlayers();
+        Set<Long> badgeIds = addMissingBadges();
         // 대표 상품이 최신순 목록의 앞에 오도록 거꾸로 등록한다.
         samples().reversed().forEach(sample -> create(sample, badgeIds));
     }
 
+    private void addMissingPlayers() {
+        Set<Integer> usedNumbers = playerService.list().stream().map(Player::getNumber).collect(Collectors.toSet());
+        PLAYERS.forEach((number, name) -> {
+            if (!usedNumbers.contains(number)) {
+                playerService.add(name, number);
+            }
+        });
+    }
+
+    /** @return 예시 유니폼에 연결할 배지의 ID */
+    private Set<Long> addMissingBadges() {
+        Map<String, Long> existing = badgeService.list().stream()
+                .collect(Collectors.toMap(Badge::getName, Badge::getId));
+        Set<Long> badgeIds = new HashSet<>();
+        for (Map.Entry<String, Integer> badge : BADGES) {
+            Long existingId = existing.get(badge.getKey());
+            badgeIds.add(existingId != null ? existingId
+                    : badgeService.add(badge.getKey(), badge.getValue()).getId());
+        }
+        return badgeIds;
+    }
+
     private void create(Sample sample, Set<Long> badgeIds) {
         long productId = productAdminService.create(sample.details(), sample.sizes());
-        productImageService.add(productId, sample.image());
-        if (sample.details().kitType() != null) {
+        sample.images().forEach(image -> productImageService.add(productId, image));
+        if (sample.details().markingPrice() != null) {
             productAdminService.changeBadges(productId, badgeIds);
         }
         for (AdminVariant variant : productAdminService.get(productId).variants()) {
@@ -101,16 +136,25 @@ public class LocalCatalogSeeder implements ApplicationRunner {
         }
     }
 
-    private static List<Sample> samples() {
-        return List.of(
-                kit("2026-27 Home Replica Shirt", 8_000, KitType.HOME, Category.MEN, ADULT_SIZES, GREEN, CREAM),
-                kit("2026-27 Away Replica Shirt", 8_000, KitType.AWAY, Category.MEN, ADULT_SIZES, CREAM, GREEN)
-                        .soldOut(Set.of(Size.S, Size.M)),
-                kit("2026-27 Third Replica Shirt", 8_000, KitType.THIRD, Category.MEN, ADULT_SIZES, PURPLE, CREAM),
-                kit("2026-27 Goalkeeper Shirt", 8_500, KitType.GOALKEEPER, Category.MEN, ADULT_SIZES, ORANGE, CHARCOAL),
-                kit("2026-27 Home Replica Shirt - Womens", 8_000, KitType.HOME, Category.WOMEN, ADULT_SIZES, GREEN,
-                        CREAM),
-                kit("2026-27 Home Replica Shirt - Kids", 6_500, KitType.HOME, Category.KIDS, KIDS_SIZES, GREEN, CREAM),
+    private List<Sample> samples() {
+        List<Sample> samples = new ArrayList<>(List.of(
+                shirt("Home Replica Shirt", 8_000, 4_000, KitType.HOME, GREEN, CREAM),
+                shirt("Away Replica Shirt", 8_000, null, KitType.AWAY, CREAM, GREEN).soldOut(Set.of(Size.S, Size.M)),
+                shirt("Third Replica Shirt", 8_000, 5_600, KitType.THIRD, PURPLE, CREAM),
+                shirt("Goalkeeper Shirt", 8_500, null, KitType.GOALKEEPER, ORANGE, CHARCOAL),
+                shorts(KitType.HOME, CREAM, GREEN),
+                shorts(KitType.AWAY, GREEN, CREAM).soldOut(ADULT_SIZES),
+                shorts(KitType.THIRD, PURPLE, CREAM),
+                shorts(KitType.GOALKEEPER, ORANGE, CHARCOAL),
+                socks(KitType.HOME, GREEN, CREAM),
+                socks(KitType.AWAY, CREAM, GREEN),
+                socks(KitType.THIRD, PURPLE, CREAM),
+                socks(KitType.GOALKEEPER, ORANGE, CHARCOAL)));
+        samples.addAll(List.of(
+                kit("Home Replica Shirt - Womens", 8_000, null, KitType.HOME, MARKING_PRICE, Category.WOMEN,
+                        ADULT_SIZES, List.of(SampleImage.SHIRT.draw(GREEN, CREAM))),
+                kit("Home Replica Shirt - Kids", 6_500, null, KitType.HOME, MARKING_PRICE, Category.KIDS, KIDS_SIZES,
+                        List.of(SampleImage.SHIRT.draw(GREEN, CREAM))),
                 item("Training T-Shirt", 3_500, null, Set.of(Category.TRAINING, Category.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(CHARCOAL, ORANGE)),
                 item("Training T-Shirt - Womens", 3_500, null, Set.of(Category.TRAINING, Category.WOMEN), ADULT_SIZES,
@@ -123,35 +167,60 @@ public class LocalCatalogSeeder implements ApplicationRunner {
                         Set.of(Category.CLEARANCE, Category.TRAINING, Category.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(ORANGE, CREAM)),
                 item("Club Mug", 1_200, null, Set.of(Category.ACCESSORY), ONE_SIZE,
-                        SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT));
+                        SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT)));
+        return samples;
     }
 
-    private static Sample kit(String name, int price, KitType type, Category category, Set<Size> sizes, Color color,
-            Color trim) {
+    private Sample shirt(String name, int price, Integer salePrice, KitType type, Color color, Color trim) {
+        return kit(name, price, salePrice, type, MARKING_PRICE, Category.MEN, ADULT_SIZES,
+                photosOr(type, "shirt", SampleImage.SHIRT.draw(color, trim)));
+    }
+
+    private Sample shorts(KitType type, Color color, Color trim) {
+        return kit(label(type) + " Shorts", 3_500, null, type, null, Category.MEN, ADULT_SIZES,
+                photosOr(type, "shorts", SampleImage.SHORTS.draw(color, trim)));
+    }
+
+    private Sample socks(KitType type, Color color, Color trim) {
+        return kit(label(type) + " Socks", 1_500, null, type, null, Category.MEN, ONE_SIZE,
+                photosOr(type, "socks", SampleImage.SOCKS.draw(color, trim)));
+    }
+
+    private List<byte[]> photosOr(KitType type, String item, byte[] drawing) {
+        List<byte[]> images = photos.of(type.name().toLowerCase(Locale.ROOT) + "-" + item);
+        return images.isEmpty() ? List.of(drawing) : images;
+    }
+
+    private static String label(KitType type) {
+        return type.name().charAt(0) + type.name().substring(1).toLowerCase(Locale.ROOT);
+    }
+
+    private static Sample kit(String name, int price, Integer salePrice, KitType type, Integer markingPrice,
+            Category category, Set<Size> sizes, List<byte[]> images) {
+        String fullName = SEASON + " " + name;
+        String customisable = markingPrice == null ? "" : " Add a name, number and sleeve badge.";
         return new Sample(
-                new ProductDetails(name,
-                        name + " from the official Notreve FC range. Add a name, number and sleeve badge.", price, null,
-                        Set.of(Category.KIT, category), SEASON, type, MARKING_PRICE),
-                sizes, Set.of(), ProductStatus.ON_SALE, SampleImage.SHIRT.draw(color, trim));
+                new ProductDetails(fullName, fullName + RANGE + customisable, price, salePrice,
+                        Set.of(Category.KIT, category), SEASON, type, markingPrice),
+                sizes, Set.of(), ProductStatus.ON_SALE, images);
     }
 
     private static Sample item(String name, int price, Integer salePrice, Set<Category> categories, Set<Size> sizes,
             byte[] image) {
         return new Sample(
-                new ProductDetails(name, name + " from the official Notreve FC range.", price, salePrice, categories,
-                        null, null, null),
-                sizes, Set.of(), ProductStatus.ON_SALE, image);
+                new ProductDetails(name, name + RANGE, price, salePrice, categories, null, null, null),
+                sizes, Set.of(), ProductStatus.ON_SALE, List.of(image));
     }
 
     private record Sample(ProductDetails details, Set<Size> sizes, Set<Size> soldOutSizes, ProductStatus status,
-            byte[] image) {
+            List<byte[]> images) {
 
         private Sample soldOut(Set<Size> soldOutSizes) {
-            return new Sample(details, sizes, soldOutSizes, status, image);
+            return new Sample(details, sizes, soldOutSizes, status, images);
         }
 
         private Sample status(ProductStatus status) {
-            return new Sample(details, sizes, soldOutSizes, status, image);
+            return new Sample(details, sizes, soldOutSizes, status, images);
         }
     }
 }

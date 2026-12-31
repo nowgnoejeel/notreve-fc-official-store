@@ -16,6 +16,8 @@ import org.springframework.context.annotation.Import;
         properties = {
                 // 동시에 실행한 테스트끼리 파일이 섞이지 않게 한다.
                 "store.images.directory=build/test-images/${random.uuid}",
+                // 컴퓨터에 상품 사진이 있는지에 따라 결과가 달라지지 않게 한다.
+                "store.sample-images.directory=../../../../../build/no-sample-images",
                 // 주기적으로 실행하는 작업은 테스트에서 직접 실행한다.
                 "store.orders.expiration-cron=-",
                 "store.payments.check-cron=-",
