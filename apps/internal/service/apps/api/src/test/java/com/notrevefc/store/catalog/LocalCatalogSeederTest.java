@@ -74,8 +74,8 @@ class LocalCatalogSeederTest {
             assertThat(count("select count(*) from player")).isEqualTo(11);
             assertThat(jdbc.queryForList("select name, price from badge order by id"))
                     .containsExactly(
-                            Map.of("name", "Premier League Player", "price", 700),
-                            Map.of("name", "PL Player And No Room For Racism", "price", 1200));
+                            Map.of("name", "Reimerp League Player", "price", 700),
+                            Map.of("name", "RL Player And No Room For Racism", "price", 1200));
         }
 
         @Test
@@ -131,7 +131,7 @@ class LocalCatalogSeederTest {
         void 같은_선수와_배지가_이미_있으면_그대로_쓴다() {
             StoreTables.clear(jdbc);
             jdbc.update("insert into player (name, number) values ('HARPER', 1)");
-            jdbc.update("insert into badge (name, price) values ('Premier League Player', 900)");
+            jdbc.update("insert into badge (name, price) values ('Reimerp League Player', 900)");
 
             seeder.run(new DefaultApplicationArguments());
 

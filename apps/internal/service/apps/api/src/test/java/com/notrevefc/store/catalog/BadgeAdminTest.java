@@ -47,8 +47,8 @@ class BadgeAdminTest {
     private static final String BADGES = "/api/admin/badges";
     private static final String PRODUCTS = "/api/admin/products";
     private static final String SEASON = "2026-27";
-    private static final String LEAGUE = "Premier League Player";
-    private static final String LEAGUE_CAMPAIGN = "PL Player And No Room For Racism";
+    private static final String LEAGUE = "Reimerp League Player";
+    private static final String LEAGUE_CAMPAIGN = "RL Player And No Room For Racism";
 
     @Autowired
     MockMvc mvc;

@@ -59,8 +59,8 @@ class CartTest {
 
     private static final String CART = "/api/cart";
     private static final String ITEMS = "/api/cart/items";
-    private static final String LEAGUE = "Premier League Player";
-    private static final String LEAGUE_CAMPAIGN = "PL Player And No Room For Racism";
+    private static final String LEAGUE = "Reimerp League Player";
+    private static final String LEAGUE_CAMPAIGN = "RL Player And No Room For Racism";
 
     @Autowired
     MockMvc mvc;

@@ -235,7 +235,7 @@ notification/
 Thank you for your order.
 
 Order number: 261230-7K3M9QXA
-- 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1 / £120.00
+- 2026-27 Home Replica Shirt / M / PICKFORD 1 / Reimerp League Player / Qty 1 / £120.00
 Shipping: £4.95
 Total: £124.95
 ```

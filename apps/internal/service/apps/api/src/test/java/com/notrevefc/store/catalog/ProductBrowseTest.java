@@ -250,15 +250,15 @@ class ProductBrowseTest {
 
     @Test
     void 연결된_배지를_보여준다() throws Exception {
-        long league = badgeService.add("Premier League Player", 700).getId();
-        long campaign = badgeService.add("PL Player And No Room For Racism", 1200).getId();
+        long league = badgeService.add("Reimerp League Player", 700).getId();
+        long campaign = badgeService.add("RL Player And No Room For Racism", 1200).getId();
         long id = onSale(kit(KitType.HOME, Set.of(Category.KIT), null), Size.M);
         productAdminService.changeBadges(id, Set.of(league, campaign));
 
         detail(id).andExpect(jsonPath("$.marking").value(nullValue()))
                 .andExpect(jsonPath("$.badges[*].id").value(contains((int) league, (int) campaign)))
                 .andExpect(jsonPath("$.badges[*].name").value(
-                        contains("Premier League Player", "PL Player And No Room For Racism")))
+                        contains("Reimerp League Player", "RL Player And No Room For Racism")))
                 .andExpect(jsonPath("$.badges[*].price").value(contains(700, 1200)));
     }
 

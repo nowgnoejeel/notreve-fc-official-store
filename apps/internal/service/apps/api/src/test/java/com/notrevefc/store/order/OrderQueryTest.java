@@ -318,7 +318,7 @@ class OrderQueryTest {
     private Order customisedOrder() {
         long product = testCatalog.onSale(kit(8000, null, 1500), Size.M);
         long variant = receive(product);
-        long badge = badgeService.add("Premier League Player", 700).getId();
+        long badge = badgeService.add("Reimerp League Player", 700).getId();
         productAdminService.changeBadges(product, Set.of(badge));
         cartService.add(fan.id(), variant, new MarkingChoice(null, "O'NEIL", 9), badge, 2);
         return order(fan, "key-1", 20400);
@@ -334,7 +334,7 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.items[0].marking.name").value("O'NEIL"))
                 .andExpect(jsonPath("$.items[0].marking.number").value(9))
                 .andExpect(jsonPath("$.items[0].marking.price").value(1500))
-                .andExpect(jsonPath("$.items[0].badge.name").value("Premier League Player"))
+                .andExpect(jsonPath("$.items[0].badge.name").value("Reimerp League Player"))
                 .andExpect(jsonPath("$.items[0].badge.price").value(700))
                 .andExpect(jsonPath("$.items[0].quantity").value(2))
                 .andExpect(jsonPath("$.items[0].amount").value(20400))
