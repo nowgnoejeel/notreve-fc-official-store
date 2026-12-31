@@ -20,5 +20,12 @@ services:
       timeout: 3s
       retries: 40
 
+  # 받은 메일을 실제로 보내지 않고 http://localhost:8025 에서 보여준다. 끄면 받은 메일은 사라진다.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
 volumes:
   mysql-data:

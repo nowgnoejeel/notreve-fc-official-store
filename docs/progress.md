@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-4 ②(주문 취소, 배송 상태, 이메일)를 Task 3(이메일 저장과 발송)부터 구현한다. Task 1, 2는 끝났다. 계획: `docs/superpowers/plans/2026-12-31-phase1-4b-fulfillment-email.md` (승인됨)
+1. 1-4 ②(주문 취소, 배송 상태, 이메일)를 Task 4(주문 확정, 발송, 취소 메일)부터 구현한다. Task 1~3은 끝났다. 계획: `docs/superpowers/plans/2026-12-31-phase1-4b-fulfillment-email.md` (승인됨)
 
 ## 로컬 실행
 
@@ -29,6 +29,7 @@ cd apps/external/payment-gateway
 ```
 
 - 상품 목록: http://localhost:8080/api/products (처음 실행하면 예시 상품이 만들어진다)
+- 받은 메일: http://localhost:8025
 - API 문서: http://localhost:8080/swagger-ui.html
 - 예시 계정: `admin@notrevefc.local`(관리자), `fan@notrevefc.local`(고객). 비밀번호는 둘 다 `password1!`
 

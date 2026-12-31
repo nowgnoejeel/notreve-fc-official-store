@@ -14,6 +14,12 @@ spring:
         # 넘으면 실패가 아니라 결과를 모르는 것으로 다룬다.
         connect-timeout: 1s
         read-timeout: 5s
+  mail:
+    properties:
+      # 기본값은 끝없이 기다린다. 응답하지 않는 메일 서버 때문에 다른 메일까지 밀리지 않게 한다. (ms)
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   jpa:
     open-in-view: false
     hibernate:
@@ -50,6 +56,10 @@ management:
     web:
       exposure:
         include: health
+  health:
+    mail:
+      # 메일 서버가 꺼져도 주문은 받을 수 있으므로 스토어 전체를 DOWN으로 알리지 않는다.
+      enabled: false
 
 # API 문서는 local 프로필에서만 켠다.
 springdoc:
@@ -68,3 +78,8 @@ store:
     # 10초마다 등록된 환불을 요청한다. 실패하면 환불마다 간격을 늘려 다시 시도한다.
     refund-cron: "*/10 * * * * *"
     # 알림 서명을 확인하는 notification-secret은 환경마다 따로 정한다. 없으면 앱이 시작되지 않는다.
+  emails:
+    # 10초마다 저장된 메일을 보낸다. 실패하면 메일마다 간격을 늘려 다시 시도한다.
+    send-cron: "*/10 * * * * *"
+    from: Notreve FC Store <no-reply@notrevefc.local>
+    # 메일 서버 주소인 spring.mail.host는 환경마다 따로 정한다. 없으면 앱이 시작되지 않는다.
