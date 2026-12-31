@@ -11,8 +11,12 @@
   --color-line: #cbcccc;
   --color-control: #6e6e6e;
   --color-surface: #f4f5f5;
-  --color-brand: #1a009c;
-  --color-brand-dark: #08009e;
+  --color-brand: #012a83;
+  --color-brand-dark: #011f63;
+  --color-link: #0b3a8f;
+  --color-danger: #b3140c;
+  --color-required: #e8590c;
+  --color-success: #20751b;
 }
 
 @layer base {

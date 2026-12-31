@@ -83,6 +83,7 @@ export const commonMessages = {
   home: 'Home',
   unexpectedError: 'Something went wrong. Please try again.',
   tryAgain: 'Try Again',
+  loading: 'Loading…',
   pageNotFound: 'Page not found',
   pageNotFoundDescription: 'The page may have moved, or the product may no longer be on sale.',
   continueShopping: 'Continue Shopping',
