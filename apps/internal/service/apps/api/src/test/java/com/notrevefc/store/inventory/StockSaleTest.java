@@ -107,6 +107,24 @@ class StockSaleTest {
     }
 
     @Test
+    void 판매한_수량을_되돌린다() {
+        setStock(A, 3, 1);
+        setStock(B, 0, 0);
+
+        transaction.executeWithoutResult(status -> inventory.restock(ORDER, Map.of(A, 2, B, 1), "고객 취소"));
+
+        assertThat(level(A)).isEqualTo(new StockLevel(5, 1));
+        assertThat(level(B)).isEqualTo(new StockLevel(1, 0));
+        assertThat(allChanges())
+                .extracting(StockChange::getType, StockChange::getQuantity, StockChange::getOnHandAfter,
+                        StockChange::getReservedAfter, StockChange::getReason, StockChange::getOrderId)
+                .containsExactly(tuple(StockChangeType.RESTOCK, 2, 5, 1, "고객 취소", ORDER),
+                        tuple(StockChangeType.RESTOCK, 1, 1, 0, "고객 취소", ORDER));
+        assertThatThrownBy(() -> inventory.restock(ORDER, Map.of(A, 1), "고객 취소"))
+                .isInstanceOf(IllegalTransactionStateException.class);
+    }
+
+    @Test
     void 트랜잭션_없이_팔_수_없다() {
         setStock(A, 5, 2);
 

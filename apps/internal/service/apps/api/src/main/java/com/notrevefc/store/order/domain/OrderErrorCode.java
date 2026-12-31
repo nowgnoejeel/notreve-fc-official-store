@@ -13,6 +13,7 @@ public enum OrderErrorCode implements ErrorCode {
             "마킹이나 배지가 있는 상품은 결제 후 취소할 수 없습니다. 동의해 주세요."),
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
     ORDER_NOT_CANCELLABLE(HttpStatus.CONFLICT, "취소할 수 없는 주문입니다."),
+    CUSTOMISED_ORDER_NOT_CANCELLABLE(HttpStatus.CONFLICT, "마킹이나 배지가 있는 주문은 결제 후 취소할 수 없습니다."),
     ORDER_NOT_PAYABLE(HttpStatus.CONFLICT, "결제할 수 없는 주문입니다."),
     ORDER_STATUS_NOT_CHANGEABLE(HttpStatus.CONFLICT, "지금 상태에서는 할 수 없는 작업입니다.");
 

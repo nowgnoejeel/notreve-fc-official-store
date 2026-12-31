@@ -131,7 +131,7 @@ notification/
 
 **Files:**
 - Create: `order/application/OrderCancelService.java`
-- Modify: `OrderReleaseService.java`, `Order.java`, `OrderErrorCode.java`, `OrderController.java`, `OrderAdminController.java`, `Inventory.java`, `StockService.java`, `Stock.java`, `StockChangeType.java`, 설계 문서(결정 A)
+- Modify: `OrderReleaseService.java`, `Order.java`, `OrderItem.java`, `OrderErrorCode.java`, `OrderController.java`, `OrderAdminController.java`, `Inventory.java`, `StockService.java`, `Stock.java`, `StockChangeType.java`, 설계 문서(결정 A)
 - Test: `order/OrderCancelTest.java`, `inventory/StockSaleTest.java`. `OrderQueryTest`와 `OrderPaymentTest`는 `OrderCancelService`를 쓰도록 고친다.
 
 **Interfaces:**
@@ -143,7 +143,7 @@ notification/
 - API: 고객 `POST /api/orders/{orderNumber}/cancel`은 그대로. 관리자 `POST /api/admin/orders/{orderNumber}/cancel` `{reason, restock}` → 204. `reason` 1~200자, `restock` 필수
 - 오류: `CUSTOMISED_ORDER_NOT_CANCELLABLE` 409 "마킹이나 배지가 있는 주문은 결제 후 취소할 수 없습니다.", 그 밖의 상태는 기존 `ORDER_NOT_CANCELLABLE` 409
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -160,10 +160,10 @@ notification/
 | `취소와_중복_결제_알림이_겹쳐도_교착되지_않는다` | 20회 → 서버 오류 없음, `CANCELLED`, 재고는 한 번만 복구 |
 | `환불에_실패해도_취소는_유지된다` | 환불 5번 실패 → `CANCELLED` 그대로, 확인 목록에 `REFUND_FAILED` |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*OrderCancelTest' --tests '*StockSaleTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 주문 잠금 → 복구할 수량 계산 → 상태 변경 → `Payments.refund` → `Inventory.restock` 순서다. 복구할 수량이 없으면 `restock`을 호출하지 않는다.
-- [ ] **Step 4:** 같은 명령과 `--tests 'com.notrevefc.store.order.*'` → PASS, `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(order): 결제된 주문의 취소와 재고 복구 추가` 후 병합
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*OrderCancelTest' --tests '*StockSaleTest'` → FAIL
+- [x] **Step 3: 구현한다.** 주문 잠금 → 복구할 수량 계산 → 상태 변경 → `Payments.refund` → `Inventory.restock` 순서다. 복구할 수량이 없으면 `restock`을 호출하지 않는다.
+- [x] **Step 4:** 같은 명령과 `--tests 'com.notrevefc.store.order.*'` → PASS, `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(order): 결제된 주문의 취소와 재고 복구 추가` 후 병합
 
 ### Task 3: 이메일 저장과 발송
 

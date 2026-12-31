@@ -82,4 +82,14 @@ public class Inventory {
     public boolean sellIfAvailable(long orderId, Map<Long, Integer> quantities) {
         return stockService.sellIfAvailable(orderId, quantities);
     }
+
+    /**
+     * 취소된 주문이 판매한 재고를 되돌린다. 주문 상태를 바꾼 트랜잭션에서 호출해야 한다.
+     *
+     * @param quantities 옵션 ID별 수량
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void restock(long orderId, Map<Long, Integer> quantities, String reason) {
+        stockService.restock(orderId, quantities, reason);
+    }
 }

@@ -3,9 +3,9 @@ package com.notrevefc.store.order.web;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import com.notrevefc.store.member.LoginMember;
+import com.notrevefc.store.order.application.OrderCancelService;
 import com.notrevefc.store.order.application.OrderPaymentService;
 import com.notrevefc.store.order.application.OrderQueryService;
-import com.notrevefc.store.order.application.OrderReleaseService;
 import com.notrevefc.store.order.application.OrderService;
 import com.notrevefc.store.order.application.OrderService.CreatedOrder;
 import com.notrevefc.store.order.application.OrderService.NewOrder;
@@ -30,14 +30,14 @@ class OrderController {
 
     private final OrderService orderService;
     private final OrderPaymentService orderPaymentService;
-    private final OrderReleaseService orderReleaseService;
+    private final OrderCancelService orderCancelService;
     private final OrderQueryService orderQueryService;
 
     OrderController(OrderService orderService, OrderPaymentService orderPaymentService,
-            OrderReleaseService orderReleaseService, OrderQueryService orderQueryService) {
+            OrderCancelService orderCancelService, OrderQueryService orderQueryService) {
         this.orderService = orderService;
         this.orderPaymentService = orderPaymentService;
-        this.orderReleaseService = orderReleaseService;
+        this.orderCancelService = orderCancelService;
         this.orderQueryService = orderQueryService;
     }
 
@@ -69,10 +69,10 @@ class OrderController {
         return OrderResponse.from(orderPaymentService.pay(loginMember.id(), orderNumber, request.cardToken()));
     }
 
-    /** 결제하기 전에만 취소할 수 있다. */
+    /** 마킹이나 배지가 있으면 결제하기 전에만, 없으면 발송하기 전까지 취소할 수 있다. */
     @PostMapping("/{orderNumber}/cancel")
     OrderResponse cancel(@AuthenticationPrincipal LoginMember loginMember, @PathVariable String orderNumber) {
-        return OrderResponse.from(orderReleaseService.cancel(loginMember.id(), orderNumber));
+        return OrderResponse.from(orderCancelService.cancel(loginMember.id(), orderNumber));
     }
 
     /**

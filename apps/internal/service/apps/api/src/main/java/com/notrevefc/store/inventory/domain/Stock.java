@@ -62,6 +62,11 @@ public class Stock {
         reserved -= quantity;
     }
 
+    /** 판매한 수량을 되돌린다. */
+    public void restock(int quantity) {
+        onHand += quantity;
+    }
+
     public Long getVariantId() {
         return variantId;
     }
