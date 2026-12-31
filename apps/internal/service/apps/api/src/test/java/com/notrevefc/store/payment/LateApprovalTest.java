@@ -130,14 +130,14 @@ class LateApprovalTest {
         approve(order);
 
         assertThat(statusOf(order)).isEqualTo("CANCELLED");
-        assertThat(reasonOf(order, "CANCELLED")).isEqualTo("재고 부족");
+        assertThat(reasonOf(order, "CANCELLED")).isEqualTo("Out of stock");
         assertThat(paymentStatusOf(order)).isEqualTo("APPROVED");
         assertThat(level()).isEqualTo(new StockLevel(0, 0));
         assertThat(cartService.lines(order.getMemberId())).hasSize(1);
 
         refundJob.run();
         assertThat(refundOf(order)).containsEntry("status", "COMPLETED").containsEntry("amount", AMOUNT)
-                .containsEntry("reason", "재고 부족");
+                .containsEntry("reason", "Out of stock");
     }
 
     @Test

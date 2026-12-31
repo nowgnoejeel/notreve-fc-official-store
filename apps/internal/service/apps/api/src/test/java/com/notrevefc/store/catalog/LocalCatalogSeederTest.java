@@ -114,6 +114,12 @@ class LocalCatalogSeederTest {
         }
 
         @Test
+        void 예시_상품은_영어로_쓴다() {
+            assertThat(jdbc.queryForList("select concat(name, ' ', description) from product", String.class))
+                    .isNotEmpty().allSatisfy(text -> assertThat(text).doesNotContainPattern("[가-힣]"));
+        }
+
+        @Test
         void 예시_재고도_이력을_남긴다() {
             assertThat(count("select count(*) from stock where on_hand > 0")).isPositive()
                     .isEqualTo(count("select count(*) from stock_change where type = 'RECEIPT'"));

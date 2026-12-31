@@ -5,8 +5,8 @@ import org.springframework.http.HttpStatus;
 
 public enum InventoryErrorCode implements ErrorCode {
 
-    STOCK_NOT_FOUND(HttpStatus.NOT_FOUND, "재고를 찾을 수 없습니다."),
-    STOCK_NOT_ENOUGH(HttpStatus.CONFLICT, "판매 가능한 수량보다 많이 줄일 수 없습니다.");
+    STOCK_NOT_FOUND(HttpStatus.NOT_FOUND, "Stock not found."),
+    STOCK_NOT_ENOUGH(HttpStatus.CONFLICT, "Stock cannot be reduced by more than the available quantity.");
 
     private final HttpStatus status;
     private final String message;

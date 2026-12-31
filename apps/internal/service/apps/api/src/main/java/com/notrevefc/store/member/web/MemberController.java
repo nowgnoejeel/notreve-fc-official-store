@@ -41,18 +41,18 @@ class MemberController {
     }
 
     record SignUpRequest(
-            @NotBlank(message = "이메일을 입력해 주세요.")
-            @Email(message = "이메일 형식이 올바르지 않습니다.")
-            @Size(max = 254, message = "이메일은 254자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter your email address.")
+            @Email(message = "Please enter a valid email address.")
+            @Size(max = 254, message = "Email address must be 254 characters or fewer.")
             String email,
 
-            @NotNull(message = "비밀번호를 입력해 주세요.")
+            @NotNull(message = "Please enter your password.")
             @Pattern(regexp = "[\\x21-\\x7E]{8,64}",
-                    message = "비밀번호는 공백 없이 영문, 숫자, 특수문자로 8~64자를 입력해 주세요.")
+                    message = "Password must be 8 to 64 letters, numbers or symbols, with no spaces.")
             String password,
 
-            @NotBlank(message = "이름을 입력해 주세요.")
-            @Size(max = 50, message = "이름은 50자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter your name.")
+            @Size(max = 50, message = "Name must be 50 characters or fewer.")
             String name) {
 
         // 저장할 형식으로 바꾼 값을 검사한다. 앞뒤 공백은 오류가 아니다.

@@ -142,12 +142,13 @@ public class StockService {
 
     private void reserve(Stock stock, long orderId, int quantity) {
         stock.reserve(quantity);
-        changes.save(new StockChange(stock, StockChangeType.RESERVATION, quantity, "주문 선점", null, orderId));
+        changes.save(new StockChange(stock, StockChangeType.RESERVATION, quantity, "Reserved for order", null,
+                orderId));
     }
 
     private void sell(Stock stock, long orderId, int quantity) {
         stock.sell(quantity);
-        changes.save(new StockChange(stock, StockChangeType.SALE, -quantity, "결제 완료", null, orderId));
+        changes.save(new StockChange(stock, StockChangeType.SALE, -quantity, "Paid", null, orderId));
     }
 
     private StockLevel change(long variantId, Consumer<Stock> change, StockChangeType type, int quantity,

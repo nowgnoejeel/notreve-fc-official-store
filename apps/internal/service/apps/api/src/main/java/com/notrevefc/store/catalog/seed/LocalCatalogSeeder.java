@@ -90,7 +90,7 @@ public class LocalCatalogSeeder implements ApplicationRunner {
         }
         for (AdminVariant variant : productAdminService.get(productId).variants()) {
             if (!sample.soldOutSizes().contains(variant.size())) {
-                inventory.receive(variant.id(), STOCK, "예시 데이터", null);
+                inventory.receive(variant.id(), STOCK, "Sample data", null);
             }
         }
         if (sample.status() != ProductStatus.DRAFT) {
@@ -103,31 +103,34 @@ public class LocalCatalogSeeder implements ApplicationRunner {
 
     private static List<Sample> samples() {
         return List.of(
-                kit("2026-27 홈 레플리카 유니폼", 8_000, KitType.HOME, Category.MEN, ADULT_SIZES, GREEN, CREAM),
-                kit("2026-27 원정 레플리카 유니폼", 8_000, KitType.AWAY, Category.MEN, ADULT_SIZES, CREAM, GREEN)
+                kit("2026-27 Home Replica Shirt", 8_000, KitType.HOME, Category.MEN, ADULT_SIZES, GREEN, CREAM),
+                kit("2026-27 Away Replica Shirt", 8_000, KitType.AWAY, Category.MEN, ADULT_SIZES, CREAM, GREEN)
                         .soldOut(Set.of(Size.S, Size.M)),
-                kit("2026-27 서드 레플리카 유니폼", 8_000, KitType.THIRD, Category.MEN, ADULT_SIZES, PURPLE, CREAM),
-                kit("2026-27 골키퍼 유니폼", 8_500, KitType.GOALKEEPER, Category.MEN, ADULT_SIZES, ORANGE, CHARCOAL),
-                kit("2026-27 여성 홈 레플리카 유니폼", 8_000, KitType.HOME, Category.WOMEN, ADULT_SIZES, GREEN, CREAM),
-                kit("2026-27 키즈 홈 레플리카 유니폼", 6_500, KitType.HOME, Category.KIDS, KIDS_SIZES, GREEN, CREAM),
-                item("트레이닝 티셔츠", 3_500, null, Set.of(Category.TRAINING, Category.MEN), ADULT_SIZES,
+                kit("2026-27 Third Replica Shirt", 8_000, KitType.THIRD, Category.MEN, ADULT_SIZES, PURPLE, CREAM),
+                kit("2026-27 Goalkeeper Shirt", 8_500, KitType.GOALKEEPER, Category.MEN, ADULT_SIZES, ORANGE, CHARCOAL),
+                kit("2026-27 Home Replica Shirt - Womens", 8_000, KitType.HOME, Category.WOMEN, ADULT_SIZES, GREEN,
+                        CREAM),
+                kit("2026-27 Home Replica Shirt - Kids", 6_500, KitType.HOME, Category.KIDS, KIDS_SIZES, GREEN, CREAM),
+                item("Training T-Shirt", 3_500, null, Set.of(Category.TRAINING, Category.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(CHARCOAL, ORANGE)),
-                item("여성 트레이닝 티셔츠", 3_500, null, Set.of(Category.TRAINING, Category.WOMEN), ADULT_SIZES,
+                item("Training T-Shirt - Womens", 3_500, null, Set.of(Category.TRAINING, Category.WOMEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(PURPLE, ORANGE)).status(ProductStatus.STOPPED),
-                item("1986 레트로 홈 셔츠", 4_500, null, Set.of(Category.RETRO, Category.MEN), ADULT_SIZES,
+                item("1986 Retro Home Shirt", 4_500, null, Set.of(Category.RETRO, Category.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(GREEN, ORANGE)).soldOut(ADULT_SIZES),
-                item("클래식 머플러", 1_500, null, Set.of(Category.ACCESSORY), ONE_SIZE,
+                item("Classic Scarf", 1_500, null, Set.of(Category.ACCESSORY), ONE_SIZE,
                         SampleImage.SCARF.draw(GREEN, CREAM)),
-                item("2025-26 트레이닝 티셔츠", 3_000, 1_500, Set.of(Category.CLEARANCE, Category.TRAINING, Category.MEN),
-                        ADULT_SIZES, SampleImage.SHIRT.draw(ORANGE, CREAM)),
-                item("구단 머그컵", 1_200, null, Set.of(Category.ACCESSORY), ONE_SIZE,
+                item("2025-26 Training T-Shirt", 3_000, 1_500,
+                        Set.of(Category.CLEARANCE, Category.TRAINING, Category.MEN), ADULT_SIZES,
+                        SampleImage.SHIRT.draw(ORANGE, CREAM)),
+                item("Club Mug", 1_200, null, Set.of(Category.ACCESSORY), ONE_SIZE,
                         SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT));
     }
 
     private static Sample kit(String name, int price, KitType type, Category category, Set<Size> sizes, Color color,
             Color trim) {
         return new Sample(
-                new ProductDetails(name, name + "입니다. 이름과 번호, 소매 배지를 추가할 수 있습니다.", price, null,
+                new ProductDetails(name,
+                        name + " from the official Notreve FC range. Add a name, number and sleeve badge.", price, null,
                         Set.of(Category.KIT, category), SEASON, type, MARKING_PRICE),
                 sizes, Set.of(), ProductStatus.ON_SALE, SampleImage.SHIRT.draw(color, trim));
     }
@@ -135,7 +138,8 @@ public class LocalCatalogSeeder implements ApplicationRunner {
     private static Sample item(String name, int price, Integer salePrice, Set<Category> categories, Set<Size> sizes,
             byte[] image) {
         return new Sample(
-                new ProductDetails(name, name + "입니다.", price, salePrice, categories, null, null, null),
+                new ProductDetails(name, name + " from the official Notreve FC range.", price, salePrice, categories,
+                        null, null, null),
                 sizes, Set.of(), ProductStatus.ON_SALE, image);
     }
 

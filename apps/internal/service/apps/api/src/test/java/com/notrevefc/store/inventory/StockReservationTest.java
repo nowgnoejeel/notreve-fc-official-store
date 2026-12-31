@@ -64,7 +64,7 @@ class StockReservationTest {
         assertThat(level(A)).isEqualTo(new StockLevel(5, 3));
         assertThat(level(A).available()).isEqualTo(2);
 
-        release(ORDER, Map.of(A, 3), "고객 취소");
+        release(ORDER, Map.of(A, 3), "Cancelled by customer");
         assertThat(level(A)).isEqualTo(new StockLevel(5, 0));
 
         mvc.perform(get("/api/admin/stocks/" + A + "/changes").cookie(testLogin.loginOnly(Role.ADMIN).cookie()))
@@ -74,7 +74,7 @@ class StockReservationTest {
                 .andExpect(jsonPath("$.items[*].onHandAfter").value(contains(5, 5)))
                 .andExpect(jsonPath("$.items[*].reservedAfter").value(contains(0, 3)))
                 .andExpect(jsonPath("$.items[*].orderId").value(contains((int) ORDER, (int) ORDER)))
-                .andExpect(jsonPath("$.items[*].reason").value(contains("고객 취소", "주문 선점")))
+                .andExpect(jsonPath("$.items[*].reason").value(contains("Cancelled by customer", "Reserved for order")))
                 .andExpect(jsonPath("$.items[*].adminId").value(contains(null, null)));
     }
 
@@ -131,7 +131,7 @@ class StockReservationTest {
         setOnHand(A, 5);
         reserve(ORDER, Map.of(A, 2));
 
-        assertThatThrownBy(() -> release(ORDER, Map.of(A, 3), "고객 취소"))
+        assertThatThrownBy(() -> release(ORDER, Map.of(A, 3), "Cancelled by customer"))
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(level(A)).isEqualTo(new StockLevel(5, 2));
@@ -145,7 +145,7 @@ class StockReservationTest {
         assertThatThrownBy(() -> inventory.lock(List.of(A))).isInstanceOf(IllegalTransactionStateException.class);
         assertThatThrownBy(() -> inventory.reserve(ORDER, Map.of(A, 1)))
                 .isInstanceOf(IllegalTransactionStateException.class);
-        assertThatThrownBy(() -> inventory.release(ORDER, Map.of(A, 1), "고객 취소"))
+        assertThatThrownBy(() -> inventory.release(ORDER, Map.of(A, 1), "Cancelled by customer"))
                 .isInstanceOf(IllegalTransactionStateException.class);
     }
 

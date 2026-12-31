@@ -54,13 +54,13 @@ class BadgeAdminController {
     }
 
     record BadgeAddRequest(
-            @NotBlank(message = "이름을 입력해 주세요.")
-            @Size(max = 50, message = "이름은 50자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a name.")
+            @Size(max = 50, message = "Name must be 50 characters or fewer.")
             String name,
 
-            @NotNull(message = "금액을 입력해 주세요.")
-            @Min(value = 1, message = "금액은 1펜스 이상으로 입력해 주세요.")
-            @Max(value = 10_000, message = "금액은 10000펜스 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a price.")
+            @Min(value = 1, message = "Price must be at least 1p.")
+            @Max(value = 10_000, message = "Price must be £100 or less.")
             Integer price) {
 
         BadgeAddRequest {
@@ -69,13 +69,13 @@ class BadgeAdminController {
     }
 
     record BadgeChangeRequest(
-            @NotBlank(message = "이름을 입력해 주세요.")
-            @Size(max = 50, message = "이름은 50자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a name.")
+            @Size(max = 50, message = "Name must be 50 characters or fewer.")
             String name,
 
-            @NotNull(message = "금액을 입력해 주세요.")
-            @Min(value = 1, message = "금액은 1펜스 이상으로 입력해 주세요.")
-            @Max(value = 10_000, message = "금액은 10000펜스 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a price.")
+            @Min(value = 1, message = "Price must be at least 1p.")
+            @Max(value = 10_000, message = "Price must be £100 or less.")
             Integer price) {
 
         BadgeChangeRequest {

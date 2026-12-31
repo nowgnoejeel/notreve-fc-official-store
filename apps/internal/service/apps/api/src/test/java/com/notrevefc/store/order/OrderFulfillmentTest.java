@@ -160,7 +160,7 @@ class OrderFulfillmentTest {
                 .andExpect(jsonPath("$.shipment.deliveredAt").isNotEmpty())
                 .andExpect(jsonPath("$.statusChanges[3:].from").value(contains("PAID", "PREPARING", "SHIPPED")))
                 .andExpect(jsonPath("$.statusChanges[3:].to").value(contains("PREPARING", "SHIPPED", "DELIVERED")))
-                .andExpect(jsonPath("$.statusChanges[3:].reason").value(contains("상품 준비", "발송", "배송 완료")))
+                .andExpect(jsonPath("$.statusChanges[3:].reason").value(contains("Preparing", "Shipped", "Delivered")))
                 .andExpect(jsonPath("$.statusChanges[3:].memberId").value(contains(77, 77, 77)));
         mvc.perform(get("/api/orders/{orderNumber}", order.getOrderNumber())
                         .with(authentication(login(new LoginMember(fanId, Role.CUSTOMER)))))
@@ -179,7 +179,7 @@ class OrderFulfillmentTest {
             assertThat(statusOf(order)).isEqualTo("MARKING");
             act(order, "ship").andExpect(status().isNoContent());
             assertThat(statusOf(order)).isEqualTo("SHIPPED");
-            detail(order).andExpect(jsonPath("$.statusChanges[4].reason").value("마킹 제작"));
+            detail(order).andExpect(jsonPath("$.statusChanges[4].reason").value("Customising"));
         }
     }
 

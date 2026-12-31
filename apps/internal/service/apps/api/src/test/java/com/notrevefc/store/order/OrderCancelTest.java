@@ -150,15 +150,17 @@ class OrderCancelTest {
                     .andExpect(jsonPath("$.orderNumber").value(order.getOrderNumber()))
                     .andExpect(jsonPath("$.status").value("CANCELLED"));
             assertThat(lastStatusChange(order)).containsEntry("to_status", "CANCELLED")
-                    .containsEntry("reason", "고객 취소").containsEntry("member_id", fanId);
-            assertThat(refundOf(order)).containsEntry("status", "PENDING").containsEntry("reason", "고객 취소")
+                    .containsEntry("reason", "Cancelled by customer").containsEntry("member_id", fanId);
+            assertThat(refundOf(order)).containsEntry("status", "PENDING")
+                    .containsEntry("reason", "Cancelled by customer")
                     .containsEntry("amount", order.getTotalAmount());
         }
 
         assertThat(level()).isEqualTo(new StockLevel(100, 0));
         assertThat(jdbc.queryForMap("select * from stock_change where type = 'RESTOCK' and order_id = ?",
                 paid.getId())).containsEntry("quantity", 2).containsEntry("on_hand_after", 99)
-                .containsEntry("reserved_after", 0).containsEntry("reason", "고객 취소").containsEntry("admin_id", null);
+                .containsEntry("reserved_after", 0).containsEntry("reason", "Cancelled by customer")
+                .containsEntry("admin_id", null);
         refundJob.run();
         assertThat(refundOf(paid)).containsEntry("status", "COMPLETED");
         assertThat(gateway.refunds()).extracting(TestPaymentGateway.RefundRequest::amount)

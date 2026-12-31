@@ -156,7 +156,7 @@ public class PaymentService {
                     // 고객이 이미 다시 주문했을 수 있으므로 주문은 그대로 두고 돈만 돌려준다.
                     if (result instanceof GatewayResult.Approved(int amount)) {
                         payment.approve(amount);
-                        refundService.register(payment.getOrderId(), "실패한 결제의 늦은 승인");
+                        refundService.register(payment.getOrderId(), "Late approval of a failed payment");
                         if (amount != payment.getAmount()) {
                             reviewService.open(paymentId, PaymentReviewType.AMOUNT_MISMATCH);
                         }
@@ -177,7 +177,7 @@ public class PaymentService {
                 if (amount == payment.getAmount()) {
                     events.publishEvent(new PaymentApproved(payment.getOrderId(), payment.getMemberId()));
                 } else {
-                    refundService.register(payment.getOrderId(), "승인 금액 불일치");
+                    refundService.register(payment.getOrderId(), "Approved amount mismatch");
                     events.publishEvent(new PaymentAmountMismatched(payment.getOrderId(), payment.getMemberId()));
                     reviewService.open(payment.getId(), PaymentReviewType.AMOUNT_MISMATCH);
                 }
@@ -185,13 +185,13 @@ public class PaymentService {
             case GatewayResult.Declined() -> {
                 payment.decline();
                 if (orderWaiting) {
-                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "결제 거절"));
+                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "Payment declined"));
                 }
             }
             case GatewayResult.NotFound() -> {
                 payment.fail();
                 if (orderWaiting) {
-                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "결제 기록 없음"));
+                    events.publishEvent(new PaymentRejected(payment.getOrderId(), "No payment record"));
                 }
             }
             case GatewayResult.Unknown() -> {

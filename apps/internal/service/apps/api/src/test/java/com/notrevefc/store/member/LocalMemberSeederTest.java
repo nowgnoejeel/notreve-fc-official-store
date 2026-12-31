@@ -47,10 +47,10 @@ class LocalMemberSeederTest {
             seeder.run(new DefaultApplicationArguments());
 
             assertThat(members.findAll())
-                    .extracting(Member::getEmail, Member::getRole)
+                    .extracting(Member::getEmail, Member::getName, Member::getRole)
                     .containsExactlyInAnyOrder(
-                            tuple("admin@notrevefc.local", Role.ADMIN),
-                            tuple("fan@notrevefc.local", Role.CUSTOMER));
+                            tuple("admin@notrevefc.local", "Sample Admin", Role.ADMIN),
+                            tuple("fan@notrevefc.local", "Sample Fan", Role.CUSTOMER));
             assertThat(members.findAll())
                     .allMatch(member -> passwordEncoder.matches("password1!", member.getPasswordHash()));
         }

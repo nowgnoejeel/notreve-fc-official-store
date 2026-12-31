@@ -254,7 +254,7 @@ class PaymentResultTest {
         passSeconds(order, 60);
         checkJob.run();
         assertThat(statusOf(order)).isEqualTo("PAYMENT_FAILED");
-        assertThat(reasonOf(order, "PAYMENT_FAILED")).isEqualTo("결제 기록 없음");
+        assertThat(reasonOf(order, "PAYMENT_FAILED")).isEqualTo("No payment record");
         assertThat(paymentStatusOf(order)).isEqualTo("FAILED");
         assertThat(level()).isEqualTo(new StockLevel(5, 0));
     }
@@ -275,7 +275,7 @@ class PaymentResultTest {
         assertThat(paymentStatusOf(order)).isEqualTo("UNKNOWN");
         assertThat(jdbc.queryForObject("select resolved_at from payment", Object.class)).isNull();
         assertThat(statusOf(order)).isEqualTo("EXPIRED");
-        assertThat(reasonOf(order, "EXPIRED")).isEqualTo("결제 결과 확인 시간 초과");
+        assertThat(reasonOf(order, "EXPIRED")).isEqualTo("Payment result not confirmed in time");
         assertThat(level()).isEqualTo(new StockLevel(5, 0));
     }
 

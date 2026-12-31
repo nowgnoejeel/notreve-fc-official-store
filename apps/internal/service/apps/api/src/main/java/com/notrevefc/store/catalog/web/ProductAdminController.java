@@ -132,37 +132,37 @@ class ProductAdminController {
 
     /** @param sizes 등록할 때만 보낸다. 등록한 뒤에는 사이즈 추가 API를 쓴다. */
     record ProductRequest(
-            @NotBlank(message = "상품명을 입력해 주세요.")
-            @jakarta.validation.constraints.Size(max = 100, message = "상품명은 100자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a product name.")
+            @jakarta.validation.constraints.Size(max = 100, message = "Product name must be 100 characters or fewer.")
             String name,
 
-            @NotBlank(message = "설명을 입력해 주세요.")
-            @jakarta.validation.constraints.Size(max = 2000, message = "설명은 2000자 이내로 입력해 주세요.")
+            @NotBlank(message = "Please enter a description.")
+            @jakarta.validation.constraints.Size(max = 2000, message = "Description must be 2,000 characters or fewer.")
             String description,
 
-            @NotNull(message = "정가를 입력해 주세요.")
-            @Min(value = 1, message = "정가는 1펜스 이상으로 입력해 주세요.")
-            @Max(value = 1_000_000, message = "정가는 1000000펜스 이하로 입력해 주세요.")
+            @NotNull(message = "Please enter a regular price.")
+            @Min(value = 1, message = "Regular price must be at least 1p.")
+            @Max(value = 1_000_000, message = "Regular price must be £10,000 or less.")
             Integer price,
 
-            @Min(value = 1, message = "할인가는 1펜스 이상으로 입력해 주세요.")
+            @Min(value = 1, message = "Sale price must be at least 1p.")
             Integer salePrice,
 
-            @NotEmpty(message = "분류를 하나 이상 선택해 주세요.")
-            Set<@NotNull(message = "분류를 확인해 주세요.") Category> categories,
+            @NotEmpty(message = "Please choose at least one category.")
+            Set<@NotNull(message = "Please check the categories.") Category> categories,
 
             @Season
             String season,
 
             KitType kitType,
 
-            @Min(value = 1, message = "마킹 금액은 1펜스 이상으로 입력해 주세요.")
-            @Max(value = 10_000, message = "마킹 금액은 10000펜스 이하로 입력해 주세요.")
+            @Min(value = 1, message = "Customisation price must be at least 1p.")
+            @Max(value = 10_000, message = "Customisation price must be £100 or less.")
             Integer markingPrice,
 
-            @NotEmpty(groups = OnCreate.class, message = "사이즈를 하나 이상 선택해 주세요.")
-            @Null(groups = OnChange.class, message = "사이즈는 사이즈 추가로 등록해 주세요.")
-            Set<@NotNull(message = "사이즈를 확인해 주세요.") Size> sizes) {
+            @NotEmpty(groups = OnCreate.class, message = "Please choose at least one size.")
+            @Null(groups = OnChange.class, message = "Sizes cannot be changed here. Please add them separately.")
+            Set<@NotNull(message = "Please check the sizes.") Size> sizes) {
 
         ProductRequest {
             name = strip(name);
@@ -175,26 +175,26 @@ class ProductAdminController {
         }
     }
 
-    record SizeRequest(@NotNull(message = "사이즈를 선택해 주세요.") Size size) {
+    record SizeRequest(@NotNull(message = "Please choose a size.") Size size) {
     }
 
-    record StatusRequest(@NotNull(message = "상태를 선택해 주세요.") ProductStatus status) {
+    record StatusRequest(@NotNull(message = "Please choose a status.") ProductStatus status) {
     }
 
     record BadgesRequest(
-            @NotNull(message = "연결할 배지를 입력해 주세요.")
-            Set<@NotNull(message = "배지를 확인해 주세요.") Long> badgeIds) {
+            @NotNull(message = "Please provide the badges to link.")
+            Set<@NotNull(message = "Please check the badges.") Long> badgeIds) {
     }
 
     record ImageOrderRequest(
-            @NotNull(message = "이미지 순서를 입력해 주세요.")
-            List<@NotNull(message = "이미지를 확인해 주세요.") Long> imageIds) {
+            @NotNull(message = "Please provide the image order.")
+            List<@NotNull(message = "Please check the images.") Long> imageIds) {
     }
 
     record ProductFilter(
             ProductStatus status,
 
-            @jakarta.validation.constraints.Size(max = 50, message = "검색어는 50자 이내로 입력해 주세요.")
+            @jakarta.validation.constraints.Size(max = 50, message = "Search must be 50 characters or fewer.")
             String q) {
 
         ProductFilter {

@@ -54,7 +54,7 @@ public class OrderPaymentService {
         if (order.getStatus() != OrderStatus.PENDING_PAYMENT || !order.getExpiresAt().isAfter(Instant.now())) {
             throw new BusinessException(OrderErrorCode.ORDER_NOT_PAYABLE);
         }
-        order.changeStatus(OrderStatus.PAYMENT_CONFIRMING, "결제 요청", memberId);
+        order.changeStatus(OrderStatus.PAYMENT_CONFIRMING, "Payment requested", memberId);
         return Optional.of(payments.request(order.getId(), memberId, order.getTotalAmount()));
     }
 }

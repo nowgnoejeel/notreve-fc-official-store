@@ -145,7 +145,7 @@ class OrderPaymentTest {
         assertThat(cartService.lines(fan.id())).extracting(CartLine::quantity).containsExactly(2);
         assertThat(jdbc.queryForObject("""
                 select reason from order_status_change where order_id = ? and to_status = 'PAYMENT_FAILED'
-                """, String.class, order.getId())).isEqualTo("결제 거절");
+                """, String.class, order.getId())).isEqualTo("Payment declined");
         assertThat(payment(order)).containsEntry("status", "DECLINED").containsEntry("approved_amount", null)
                 .containsEntry("next_check_at", null);
 

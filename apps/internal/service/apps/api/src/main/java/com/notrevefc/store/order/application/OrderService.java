@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class OrderService {
 
-    private static final String REPLACED = "새 주문으로 대체";
+    private static final String REPLACED = "Replaced by a new order";
 
     private final OrderRepository orders;
     private final Cart cart;

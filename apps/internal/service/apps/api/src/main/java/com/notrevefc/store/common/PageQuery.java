@@ -8,12 +8,12 @@ import org.springframework.data.domain.Sort;
 
 /** 목록 API의 페이지 조건. 컨트롤러에서 {@code @Valid}로 받는다. */
 public record PageQuery(
-        @Min(value = 0, message = "페이지는 0 이상으로 입력해 주세요.")
-        @Max(value = 100_000, message = "페이지는 100000 이하로 입력해 주세요.")
+        @Min(value = 0, message = "Page must be 0 or more.")
+        @Max(value = 100_000, message = "Page must be 100,000 or less.")
         Integer page,
 
-        @Min(value = 1, message = "페이지 크기는 1 이상으로 입력해 주세요.")
-        @Max(value = 60, message = "페이지 크기는 60 이하로 입력해 주세요.")
+        @Min(value = 1, message = "Page size must be at least 1.")
+        @Max(value = 60, message = "Page size must be 60 or less.")
         Integer pageSize) {
 
     private static final int DEFAULT_PAGE_SIZE = 24;

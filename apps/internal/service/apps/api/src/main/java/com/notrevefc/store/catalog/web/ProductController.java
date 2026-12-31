@@ -53,7 +53,7 @@ class ProductController {
 
             KitType kitType,
 
-            @jakarta.validation.constraints.Size(max = 50, message = "검색어는 50자 이내로 입력해 주세요.")
+            @jakarta.validation.constraints.Size(max = 50, message = "Search must be 50 characters or fewer.")
             String q,
 
             ProductSort sort) {

@@ -27,20 +27,20 @@ public class OrderFulfillmentService {
 
     @Transactional
     public void prepare(long adminId, String orderNumber) {
-        change(lock(orderNumber), OrderStatus.PREPARING, "상품 준비", adminId);
+        change(lock(orderNumber), OrderStatus.PREPARING, "Preparing", adminId);
     }
 
     /** 마킹이나 배지가 있는 주문만 할 수 있다. */
     @Transactional
     public void startMarking(long adminId, String orderNumber) {
-        change(lock(orderNumber), OrderStatus.MARKING, "마킹 제작", adminId);
+        change(lock(orderNumber), OrderStatus.MARKING, "Customising", adminId);
     }
 
     /** 마킹이나 배지가 있는 주문은 마킹 제작을 거쳐야 한다. */
     @Transactional
     public void ship(long adminId, String orderNumber, String carrier, String trackingNumber) {
         Order order = lock(orderNumber);
-        change(order, OrderStatus.SHIPPED, "발송", adminId);
+        change(order, OrderStatus.SHIPPED, "Shipped", adminId);
         shipping.ship(order.getId(), carrier, trackingNumber);
         events.publishEvent(new OrderShipped(order.info(), carrier, trackingNumber));
     }
@@ -48,7 +48,7 @@ public class OrderFulfillmentService {
     @Transactional
     public void deliver(long adminId, String orderNumber) {
         Order order = lock(orderNumber);
-        change(order, OrderStatus.DELIVERED, "배송 완료", adminId);
+        change(order, OrderStatus.DELIVERED, "Delivered", adminId);
         shipping.deliver(order.getId());
     }
 

@@ -26,8 +26,8 @@ public class LocalMemberSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        createIfAbsent("admin@notrevefc.local", "예시 관리자", Role.ADMIN);
-        createIfAbsent("fan@notrevefc.local", "예시 고객", Role.CUSTOMER);
+        createIfAbsent("admin@notrevefc.local", "Sample Admin", Role.ADMIN);
+        createIfAbsent("fan@notrevefc.local", "Sample Fan", Role.CUSTOMER);
     }
 
     private void createIfAbsent(String email, String name, Role role) {

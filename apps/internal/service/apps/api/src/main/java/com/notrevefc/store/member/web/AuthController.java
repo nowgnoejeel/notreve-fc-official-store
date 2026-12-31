@@ -65,10 +65,10 @@ class AuthController {
     }
 
     record LoginRequest(
-            @NotBlank(message = "이메일을 입력해 주세요.")
+            @NotBlank(message = "Please enter your email address.")
             String email,
 
-            @NotBlank(message = "비밀번호를 입력해 주세요.")
+            @NotBlank(message = "Please enter your password.")
             String password) {
 
         LoginRequest {

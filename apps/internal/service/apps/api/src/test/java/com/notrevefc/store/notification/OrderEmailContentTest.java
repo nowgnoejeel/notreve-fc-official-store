@@ -14,21 +14,21 @@ import org.junit.jupiter.api.Test;
 
 class OrderEmailContentTest {
 
-    private static final Line BOTH = new Line("2026-27 홈 레플리카", "M", "PICKFORD", 1, "Premier League Player", 1,
-            12000);
+    private static final Line BOTH = new Line("2026-27 Home Replica Shirt", "M", "PICKFORD", 1,
+            "Premier League Player", 1, 12000);
 
     @Test
     void 확정_메일을_만든다() {
         OrderEmailContent content = OrderEmailContent.of(new OrderPaid(order(12495, BOTH)));
 
-        assertThat(content.subject()).isEqualTo("[Notreve FC] 주문이 확정되었습니다 (261230-7K3M9QXA)");
+        assertThat(content.subject()).isEqualTo("[Notreve FC] Your order is confirmed (261230-7K3M9QXA)");
         assertThat(content.body()).isEqualTo("""
-                주문해 주셔서 감사합니다.
+                Thank you for your order.
 
-                주문 번호: 261230-7K3M9QXA
-                - 2026-27 홈 레플리카 / M / PICKFORD 1 / Premier League Player / 1개 / £120.00
-                배송비: £4.95
-                총액: £124.95
+                Order number: 261230-7K3M9QXA
+                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1 / £120.00
+                Shipping: £4.95
+                Total: £124.95
                 """);
     }
 
@@ -40,11 +40,11 @@ class OrderEmailContentTest {
                 new Line("트레이닝", "L", null, null, null, 3, 0))));
 
         assertThat(content.body()).contains("""
-                - 홈 유니폼 / S / O'NEIL 9 / 2개 / £0.05
-                - 홈 유니폼 / M / Premier League Player / 1개 / £1,000.00
-                - 트레이닝 / L / 3개 / £0.00
-                배송비: £4.95
-                총액: £1,005.00
+                - 홈 유니폼 / S / O'NEIL 9 / Qty 2 / £0.05
+                - 홈 유니폼 / M / Premier League Player / Qty 1 / £1,000.00
+                - 트레이닝 / L / Qty 3 / £0.00
+                Shipping: £4.95
+                Total: £1,005.00
                 """);
     }
 
@@ -53,30 +53,30 @@ class OrderEmailContentTest {
         OrderEmailContent content = OrderEmailContent.of(
                 new OrderShipped(order(12495, BOTH), "Royal Mail", "AB123456789GB"));
 
-        assertThat(content.subject()).isEqualTo("[Notreve FC] 상품을 발송했습니다 (261230-7K3M9QXA)");
+        assertThat(content.subject()).isEqualTo("[Notreve FC] Your order has been shipped (261230-7K3M9QXA)");
         assertThat(content.body()).isEqualTo("""
-                주문하신 상품을 발송했습니다.
+                Your order has been shipped.
 
-                주문 번호: 261230-7K3M9QXA
-                - 2026-27 홈 레플리카 / M / PICKFORD 1 / Premier League Player / 1개
-                택배사: Royal Mail
-                송장번호: AB123456789GB
+                Order number: 261230-7K3M9QXA
+                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1
+                Carrier: Royal Mail
+                Tracking number: AB123456789GB
                 """);
     }
 
     /** 승인 금액이 총액과 다를 수 있으므로 금액을 적지 않는다. */
     @Test
     void 취소_메일을_만든다() {
-        OrderEmailContent content = OrderEmailContent.of(new OrderCancelled(order(12495, BOTH), "상품 파손"));
+        OrderEmailContent content = OrderEmailContent.of(new OrderCancelled(order(12495, BOTH), "Damaged item"));
 
-        assertThat(content.subject()).isEqualTo("[Notreve FC] 주문이 취소되었습니다 (261230-7K3M9QXA)");
+        assertThat(content.subject()).isEqualTo("[Notreve FC] Your order has been cancelled (261230-7K3M9QXA)");
         assertThat(content.body()).isEqualTo("""
-                주문이 취소되었습니다.
+                Your order has been cancelled.
 
-                주문 번호: 261230-7K3M9QXA
-                - 2026-27 홈 레플리카 / M / PICKFORD 1 / Premier League Player / 1개
-                취소 사유: 상품 파손
-                결제하신 금액은 결제 수단으로 전액 환불됩니다.
+                Order number: 261230-7K3M9QXA
+                - 2026-27 Home Replica Shirt / M / PICKFORD 1 / Premier League Player / Qty 1
+                Reason: Damaged item
+                Your payment will be refunded in full to your original payment method.
                 """);
     }
 

@@ -28,7 +28,7 @@ public class OrderReleaseService {
         if (order.getStatus() != OrderStatus.PENDING_PAYMENT || order.getExpiresAt().isAfter(now)) {
             return false;
         }
-        release(order, OrderStatus.EXPIRED, "결제 시간 초과", null);
+        release(order, OrderStatus.EXPIRED, "Payment time expired", null);
         return true;
     }
 
