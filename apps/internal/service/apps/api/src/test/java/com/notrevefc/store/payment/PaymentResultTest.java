@@ -337,7 +337,7 @@ class PaymentResultTest {
 
             assertThat(results).containsExactlyInAnyOrder(204, 0);
             assertThat(paymentStatusOf(order) + " " + statusOf(order))
-                    .isIn("DECLINED PAYMENT_FAILED", "UNKNOWN EXPIRED");
+                    .isIn("DECLINED PAYMENT_FAILED", "DECLINED EXPIRED");
             assertThat(stockChanges(order, "RELEASE")).isEqualTo(1);
             assertThat(level()).isEqualTo(new StockLevel(5, 0));
         }

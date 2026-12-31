@@ -45,6 +45,7 @@ import tools.jackson.databind.json.JsonMapper;
 class HttpPaymentGatewayTest {
 
     private static final String REFERENCE = "3f0c9a52-6f0e-4b7e-9a43-0d3f8f1f2a11";
+    private static final String REFUND_REFERENCE = "8d1f4c30-2b7a-4f0e-8a51-6c9e2d7b3f44";
     private static final HttpServer SERVER = startServer();
 
     private static volatile HttpHandler handler;
@@ -163,6 +164,48 @@ class HttpPaymentGatewayTest {
                     assertThat(unreachable.approve(REFERENCE, 5495, "tok_approve")).isEqualTo(new Unknown());
                     assertThat(unreachable.find(REFERENCE)).isEqualTo(new Unknown());
                 });
+    }
+
+    @Test
+    void 환불을_요청한다() {
+        String[] received = new String[3];
+        handler = exchange -> {
+            received[0] = exchange.getRequestMethod();
+            received[1] = exchange.getRequestURI().getPath();
+            received[2] = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            respond(exchange, 200, "{\"status\": \"REFUNDED\"}");
+        };
+
+        assertThat(refund()).isTrue();
+
+        assertThat(received[0]).isEqualTo("POST");
+        assertThat(received[1]).isEqualTo("/payments/" + REFERENCE + "/refunds");
+        JsonMapper json = JsonMapper.shared();
+        assertThat(json.readTree(received[2])).isEqualTo(json.readTree("""
+                {"refundReference": "%s", "amount": 5495}
+                """.formatted(REFUND_REFERENCE)));
+    }
+
+    @Test
+    void 환불은_200만_성공으로_본다() {
+        for (int status : new int[] {202, 400, 404, 409, 500, 502}) {
+            handler = exchange -> respond(exchange, status, "{}");
+            assertThat(refund()).as("%d", status).isFalse();
+        }
+        handler = HttpExchange::close;
+        assertThat(refund()).isFalse();
+
+        CountDownLatch finished = new CountDownLatch(1);
+        try {
+            handler = exchange -> await(finished);
+            assertThat(refund()).isFalse();
+        } finally {
+            finished.countDown();
+        }
+    }
+
+    private boolean refund() {
+        return gateway.refund(REFERENCE, REFUND_REFERENCE, 5495);
     }
 
     private void expectBoth(int status, String body, GatewayResult expected) {

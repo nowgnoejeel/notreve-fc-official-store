@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Import;
                 // 주기적으로 실행하는 작업은 테스트에서 직접 실행한다.
                 "store.orders.expiration-cron=-",
                 "store.payments.check-cron=-",
+                "store.payments.refund-cron=-",
                 "store.payments.notification-secret=" + IntegrationTest.NOTIFICATION_SECRET
         })
 @AutoConfigureMockMvc

@@ -14,7 +14,7 @@ import jakarta.persistence.Id;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** 주문 하나의 결제. 결과는 한 번만 정해진다. */
+/** 주문 하나의 결제. 승인과 거절은 한 번 정해지면 바뀌지 않는다. */
 @Entity
 public class Payment {
 
@@ -25,6 +25,10 @@ public class Payment {
     private static final Duration EARLY_PERIOD = Duration.ofMinutes(1);
     private static final Duration EARLY_CHECK_INTERVAL = Duration.ofSeconds(10);
     private static final Duration CHECK_INTERVAL = Duration.ofMinutes(1);
+
+    /** 결과 불명이 된 뒤에는 뜸하게 조회하고, 이 시간이 지나면 알림만 기다린다. */
+    private static final Duration UNKNOWN_CHECK_INTERVAL = Duration.ofMinutes(10);
+    private static final Duration MAX_CHECK_PERIOD = Duration.ofHours(24);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -65,11 +69,8 @@ public class Payment {
         this.nextCheckAt = requestedAt.plus(EARLY_CHECK_INTERVAL);
     }
 
+    /** @param approvedAmount 실제로 승인된 금액. 요청한 금액과 다를 수 있다. */
     public void approve(int approvedAmount) {
-        if (approvedAmount != amount) {
-            throw new IllegalStateException(
-                    "승인 금액이 다릅니다: %s, 요청 %d, 승인 %d".formatted(reference, amount, approvedAmount));
-        }
         resolve(PaymentStatus.APPROVED);
         this.approvedAmount = approvedAmount;
     }
@@ -84,23 +85,21 @@ public class Payment {
     }
 
     /** 결과를 모르는 채로 기다리기를 그만둔다. */
-    public void giveUp() {
-        requireWaiting();
-        status = PaymentStatus.UNKNOWN;
-        nextCheckAt = null;
-    }
-
-    private void resolve(PaymentStatus result) {
-        requireWaiting();
-        status = result;
-        resolvedAt = Instant.now();
-        nextCheckAt = null;
-    }
-
-    private void requireWaiting() {
+    public void giveUp(Instant now) {
         if (!isWaiting()) {
             throw new IllegalStateException("결과를 기다리는 결제가 아닙니다: " + reference);
         }
+        status = PaymentStatus.UNKNOWN;
+        scheduleNextCheck(now);
+    }
+
+    private void resolve(PaymentStatus result) {
+        if (status == PaymentStatus.APPROVED || status == PaymentStatus.DECLINED) {
+            throw new IllegalStateException("이미 결과가 정해진 결제입니다: " + reference);
+        }
+        status = result;
+        resolvedAt = Instant.now();
+        nextCheckAt = null;
     }
 
     /** 결제사의 결과를 기다리고 있는지. */
@@ -109,14 +108,22 @@ public class Payment {
     }
 
     public boolean isCheckDue(Instant now) {
-        return isWaiting() && !nextCheckAt.isAfter(now);
+        return nextCheckAt != null && !nextCheckAt.isAfter(now);
     }
 
-    /** 조회가 늦어져도 간격이 밀리지 않도록 요청한 시각을 기준으로 다음 조회 시각을 정한다. */
+    /** 조회가 늦어져도 간격이 밀리지 않도록 요청한 시각을 기준으로 다음 조회 시각을 정한다. 더 조회하지 않을 때면 비운다. */
     public void scheduleNextCheck(Instant now) {
-        Duration interval = isEarly(now) ? EARLY_CHECK_INTERVAL : CHECK_INTERVAL;
+        Duration interval = status == PaymentStatus.UNKNOWN ? UNKNOWN_CHECK_INTERVAL
+                : isEarly(now) ? EARLY_CHECK_INTERVAL : CHECK_INTERVAL;
         long passed = Duration.between(requestedAt, now).dividedBy(interval);
-        nextCheckAt = requestedAt.plus(interval.multipliedBy(passed + 1));
+        Instant next = requestedAt.plus(interval.multipliedBy(passed + 1));
+        nextCheckAt = status == PaymentStatus.UNKNOWN && !next.isBefore(requestedAt.plus(MAX_CHECK_PERIOD))
+                ? null : next;
+    }
+
+    /** 결과 불명인 채로 오래 지나 더 조회하지 않을 때인지. */
+    public boolean isCheckOver(Instant now) {
+        return status == PaymentStatus.UNKNOWN && !now.isBefore(requestedAt.plus(MAX_CHECK_PERIOD));
     }
 
     /** 결제 요청이 아직 결제사에 도착하지 않았을 수 있는 때인지. */
@@ -146,5 +153,17 @@ public class Payment {
 
     public int getAmount() {
         return amount;
+    }
+
+    public PaymentStatus getStatus() {
+        return status;
+    }
+
+    /** 펜스 단위. 승인되지 않은 결제면 예외를 던진다. */
+    public int requireApprovedAmount() {
+        if (status != PaymentStatus.APPROVED) {
+            throw new IllegalStateException("승인된 결제가 아닙니다: " + reference);
+        }
+        return approvedAmount;
     }
 }

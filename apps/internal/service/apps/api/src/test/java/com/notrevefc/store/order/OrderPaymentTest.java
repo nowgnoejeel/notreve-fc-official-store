@@ -177,7 +177,6 @@ class OrderPaymentTest {
     @Test
     void 반영에_실패하면_확인_중으로_남긴다() throws Exception {
         List<TestPaymentGateway.ApprovalHandler> failures = List.of(
-                approval -> new GatewayResult.Approved(approval.amount() + 100),
                 approval -> {
                     throw new IllegalStateException("예상하지 못한 오류");
                 },

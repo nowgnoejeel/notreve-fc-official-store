@@ -1,5 +1,6 @@
 package com.notrevefc.store.payment.gateway;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.GetExchange;
@@ -16,8 +17,15 @@ interface PaymentApi {
     @GetExchange("/{reference}")
     PaymentResponse get(@PathVariable String reference);
 
+    @PostExchange("/{reference}/refunds")
+    ResponseEntity<Void> refund(@PathVariable String reference, @RequestBody RefundRequest request);
+
     /** @param amount 펜스 단위 */
     record PaymentRequest(String reference, int amount, String currency, String cardToken) {
+    }
+
+    /** @param amount 펜스 단위 */
+    record RefundRequest(String refundReference, int amount) {
     }
 
     /**
