@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --breakpoint-*: initial;
+  /* 폭 900px 이하에서는 한 줄로 쌓는다. */
+  --breakpoint-wide: 901px;
+  --font-sans: 'Inter Variable', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --color-ink: #1f1f1f;
+  --color-muted: #5d5d5d;
+  --color-line: #cbcccc;
+  --color-control: #6e6e6e;
+  --color-surface: #f4f5f5;
+  --color-brand: #1a009c;
+  --color-brand-dark: #08009e;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-[15px] leading-normal text-ink;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid #ffa800;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@layer components {
+  .select {
+    appearance: none;
+    height: 50px;
+    padding: 0 38px 0 13px;
+    border: 1px solid var(--color-ink);
+    border-radius: 3px;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%231f1f1f' stroke-width='2'%3E%3Cpath d='m1 1 7 7 7-7'/%3E%3C/svg%3E")
+      no-repeat right 12px center;
+    font-size: 14px;
+  }
+
+  /* 펼친 목록까지 꾸밀 수 있는 브라우저 */
+  @supports (appearance: base-select) {
+    .select,
+    .select::picker(select) {
+      appearance: base-select;
+    }
+
+    .select {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      padding: 0 13px;
+      background: #fff;
+    }
+
+    .select::picker-icon {
+      content: '';
+      width: 10px;
+      height: 10px;
+      margin: 0 2px 5px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+      transition: rotate 150ms, margin 150ms;
+    }
+
+    .select:open::picker-icon {
+      margin: 5px 2px 0;
+      rotate: 225deg;
+    }
+
+    .select::picker(select) {
+      min-width: anchor-size(width);
+      margin: 0;
+      padding: 8px 0;
+      border: 0;
+      border-radius: 0 0 3px 3px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+      opacity: 0;
+      transition: opacity 150ms, overlay 150ms allow-discrete, display 150ms allow-discrete;
+    }
+
+    .select:open::picker(select) {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    .select option {
+      min-height: 46px;
+      padding: 0 12px;
+    }
+
+    .select option::checkmark {
+      display: none;
+    }
+
+    .select option:is(:checked, :hover, :focus-visible) {
+      background: var(--color-surface);
+    }
+
+    .select option:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+}
