@@ -1,20 +1,22 @@
 import Form from 'next/form';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 import { DragScrollList } from '@/components/drag-scroll-list';
 import { MAX_QUERY_LENGTH, productsHref } from '@/features/catalog/product-search';
+import { MemberMenu } from '@/features/member/member-menu';
 import { brandImage } from '@/lib/brand-image';
 import { categoryLabel, commonMessages, type Category } from '@/lib/labels';
 
 export function SiteHeader() {
   return (
     <header className="mx-auto w-full max-w-[1600px]">
-      <div className="grid items-center gap-3 px-4 py-3 wide:h-27 wide:grid-cols-[1fr_minmax(0,544px)_1fr] wide:gap-5 wide:px-6">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 wide:h-27 wide:grid-cols-[1fr_minmax(0,544px)_1fr] wide:gap-5 wide:px-6">
         <Link href="/" aria-label={commonMessages.storeName} className="flex items-center gap-1.5 justify-self-start">
           <img src={brandImage('emblem')} alt="" className="w-10.5 wide:w-13" />
           <img src={brandImage('wordmark')} alt="" className="w-28 wide:w-33.5" />
         </Link>
-        <Form action="/products" role="search" className="flex h-12 border border-control p-[3px]">
+        <Form action="/products" role="search" className="order-1 col-span-2 flex h-12 border border-control p-[3px] wide:order-none wide:col-span-1">
           <input
             type="search"
             name="q"
@@ -33,6 +35,11 @@ export function SiteHeader() {
             </svg>
           </button>
         </Form>
+        <div className="min-w-0 justify-self-end text-sm font-semibold">
+          <Suspense>
+            <MemberMenu />
+          </Suspense>
+        </div>
       </div>
       <nav aria-label={commonMessages.categories} className="border-y border-line">
         <DragScrollList className="flex gap-5.5 px-4 text-sm font-semibold wide:gap-8">

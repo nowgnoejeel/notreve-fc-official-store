@@ -8,7 +8,7 @@
 
 **Architecture:** Next.js가 `/api`와 `/images`를 백엔드로 중계해 브라우저는 주소 하나만 쓴다. 상품 화면은 Next.js 서버가, 로그인이 필요한 화면은 브라우저가 API를 호출한다. TypeScript 타입은 백엔드의 API 문서에서 만들고, 업무 규칙과 금액 계산은 백엔드에만 둔다.
 
-**Tech Stack:** Node.js 26, npm workspaces, Next.js 16.5.3(App Router), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5, TanStack Query 5.109.0, openapi-typescript 7.13.0, openapi-fetch 0.17.0, ESLint 9, Vitest 5.1.2, Playwright 1.66.1
+**Tech Stack:** Node.js 26, npm workspaces, Next.js 16.5.3(App Router), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5, TanStack Query 5.109.0, lucide-react 1.98.0, openapi-typescript 7.13.0, openapi-fetch 0.17.0, ESLint 9, Vitest 5.1.2, Playwright 1.66.1
 
 **Spec:** `docs/superpowers/specs/2026-12-30-store-roadmap-and-phase1-design.md` 5장, 6장, 7장, 8장
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | 1-5 나누기 | ① 고객 화면, ② 관리자 화면, ③ 전체 Compose·지표·README·기술 결정 기록 | 한 번에 진행 |
 | 화면 구성 | 에버튼 스토어 캡처를 따른 시안 `.superpowers/mockups/customer-web-v2.html`로 확정. 지원하지 않는 기능은 뺀다 | 직접 만든 초록·크림 시안과 흰색·검정 시안 |
-| 색 | 흰 바탕과 검은 버튼. 로고와 로그인 화면은 레퍼런스의 파랑 `#1a009c`, `#08009e` | 짙은 초록과 크림 |
+| 색 | 흰 바탕과 검은 버튼. 로그인과 가입 화면은 엠블럼의 파랑 `#012a83`, 오른쪽 양옆은 더 어두운 `#011f63` | 짙은 초록과 크림. 로그인 화면에 레퍼런스의 파랑 `#1a009c`, `#08009e`: 엠블럼과 색이 어긋남 |
 | 결제 위치 | 주문 화면에서 주문 생성과 결제를 이어서 요청한다. 끝내지 못한 결제만 주문 상세에서 이어 한다 | 주문 상세에서만 결제 |
 | 로고, 배너, 상품 사진 | 원본은 로컬에서만 쓰고 Git에서 제외한다. 저장소에는 직접 그린 대체 이미지를 둔다 | 공개 저장소에 올림: 상표권과 저작권 문제. 비공개 전환: 채용 담당자마다 권한이 필요 |
 | 예시 상품 | 사진이 있는 12개(유니폼, 반바지, 양말 × 홈, 원정, 서드, 골키퍼)를 넣고, 기존 상품은 분류와 상태를 보여줄 만큼 남긴다 | 기존 상품만 사용 |
@@ -293,21 +293,23 @@ Total: £66.95
 **브랜치:** `feature/web-member`
 
 **Files:**
-- Create: `src/lib/{api-browser,errors}.ts`, `src/app/providers.tsx`, `src/app/{login,signup}/page.tsx`, `src/app/account/page.tsx`, `src/app/account/addresses/{page,new/page,[id]/page}.tsx`, `src/features/member/*`, `src/components/{Field,ErrorMessage}.tsx`, `e2e/{member.spec,support}.ts`
-- Modify: `src/app/layout.tsx`
-- Test: `api-browser.test.ts`, `errors.test.ts`, `next-path.test.ts`, `e2e/member.spec.ts`
+- Create: `src/lib/{api-browser,errors}.ts`, `src/app/providers.tsx`, `src/app/{login,signup}/page.tsx`, `src/app/account/page.tsx`, `src/app/account/addresses/{page,new/page,[id]/page}.tsx`, `src/features/member/*`, `src/components/{field,error-message,loading,site-frame}.tsx`, `e2e/{member.spec,support}.ts`
+- Modify: `src/app/layout.tsx`, `src/components/site-header.tsx`
+- Test: `api-browser.test.ts`, `errors.test.ts`, `next-path.test.ts`, `countries.test.ts`, `e2e/member.spec.ts`
 
 **Interfaces:**
 - `browserApi`(`lib/api-browser.ts`): 상태를 바꾸는 요청에 CSRF 헤더를 넣는다. 쿠키가 없으면 `GET /api/members/me`를 먼저 한 번 보낸다. 성공이 아닌 응답은 `ApiError`로 던진다.
 - `class ApiError extends Error { status: number; code: string | null; fieldErrors: Record<string, string>; properties: Record<string, unknown> }`. 응답을 받지 못하면 `status`는 0, `code`는 `null`
 - `safeNextPath(value: string | null): string`: 이 사이트 안의 경로만 돌려주고 나머지는 `/`
-- `useMember()`: `{ member: MemberResponse | null, isPending }`. 401이면 `null`
+- `useMember()`: `{ member: MemberResponse | null, isPending, error, refetch }`. 401이면 `null`. 서버 오류로 확인하지 못했으면 `error`가 있고, 로그인 화면으로 보내지 않는다.
 - `<RequireLogin>`: 로그인하지 않았으면 `/login?next=<현재 경로와 조건>`으로 보낸다. 화면을 쓰는 중에 `LOGIN_REQUIRED`가 오면 회원 정보를 비워 같은 곳으로 보낸다.
 - `<AddressForm>`: 추가와 수정 화면에서 쓴다. 저장하면 `safeNextPath(next)`로 가고, `next`가 없으면 배송지 목록으로 간다. 주문 화면에서는 `/account/addresses/new?next=/checkout`으로 연다.
 - 국가 목록: ISO 3166-1 두 글자 코드를 `features/member/countries.ts`에 두고 이름은 `Intl.DisplayNames('en-GB')`로 만든다. 영국과 대한민국을 맨 위에 둔다.
 - E2E `support.ts`: `signUpAndLogin(page)`는 매번 새 이메일로 가입해 테스트끼리 장바구니와 주문이 섞이지 않게 한다. `addAddress(page, countryCode)`
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- 구현하면서 정한 것: 머리글과 바닥글은 `components/site-frame.tsx`가 경로를 보고 로그인과 가입 화면에서만 뺀다. 입력 검사는 백엔드에만 두고 브라우저의 검사는 끈다. 로그아웃하면 `RequireLogin`이 로그인 화면으로 보낸다. 가입은 됐지만 이어진 로그인이 실패하면 로그인 화면으로 간다. 주문 내역 카드는 화면이 생기는 Task 6에서 넣는다. 로그인 화면의 무늬는 에버튼의 도안 대신 단순한 물결선으로 그렸다. 로그인 칸은 레퍼런스처럼 아이콘과 안내 문구를 쓴다. 이메일로 로그인하므로 `Username` 대신 `Email`로 적는다. 아이콘은 `lucide-react`를 쓴다. 가입 칸은 라벨을 칸 위에 두고 앞에 주황색 `*`를 붙인다. 비밀번호 확인은 화면에서만 비교하고 백엔드로 보내지 않는다.
+
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -316,14 +318,18 @@ Total: £66.95
 | `browserApi` | 쿠키가 있으면 헤더로 보냄. 없으면 조회를 한 번 보낸 뒤 보냄. GET에는 넣지 않음 |
 | E2E `가입하고_로그인한다` | 가입 → 자동 로그인 → 이름 표시 → 로그아웃 → 같은 화면에서 다시 로그인 |
 | E2E `입력_오류를_칸_아래에_보여준다` | 짧은 비밀번호, 이미 가입한 이메일, 틀린 비밀번호의 문구 |
+| E2E `비밀번호_확인이_다르면_가입하지_않는다` | 확인 칸 아래에 `Passwords do not match.`, 요청을 보내지 않음. 고치면 가입됨 |
 | E2E `로그인하면_원래_화면으로_돌아온다` | `/account/addresses` → 로그인 → `/account/addresses`. `next`가 외부 주소면 홈 |
 | E2E `세션이_끝나면_로그인_화면으로_간다` | 배송지 화면에서 `SESSION` 쿠키를 지우고 저장 → 로그인 화면, 로그인 뒤 돌아옴 |
 | E2E `배송지를_관리한다` | 추가, 수정, 기본 배송지 변경, 삭제 |
+| E2E `다른_회원으로_로그인하면_이전_회원의_배송지가_남지_않는다` | 로그아웃하고 다른 회원으로 로그인 → 새 응답이 오기 전에도 이전 배송지가 보이지 않음 |
+| E2E `없는_배송지는_찾을_수_없다고_알린다` | 없는 번호의 수정 화면 → `Address not found.` |
+| E2E `회원_화면이_모바일에서_가로로_넘치지_않는다` | 폭 375px의 로그인, 가입, 회원 화면과 긴 이름의 배송지 |
 
-- [ ] **Step 2:** `npm test`와 `npm run test:e2e -- member` → FAIL
-- [ ] **Step 3: 구현한다.** 가입 API는 로그인까지 하지 않으므로 이어서 로그인을 호출한다. 로그인과 로그아웃 때 TanStack Query의 저장 내용을 모두 비워 이전 회원의 정보가 남지 않게 한다.
-- [ ] **Step 4:** 같은 명령과 `lint`, `typecheck`, `build` → 성공
-- [ ] **Step 5: 커밋** `feat(web): 로그인, 가입, 배송지 화면 추가` 후 병합
+- [x] **Step 2:** `npm test`와 `npm run test:e2e -- member` → FAIL
+- [x] **Step 3: 구현한다.** 가입 API는 로그인까지 하지 않으므로 이어서 로그인을 호출한다. 로그인과 로그아웃 때 TanStack Query의 저장 내용을 모두 비워 이전 회원의 정보가 남지 않게 한다.
+- [x] **Step 4:** 같은 명령과 `lint`, `typecheck`, `build` → 성공
+- [x] **Step 5: 커밋** `feat(web): 로그인, 가입, 배송지 화면 추가` 후 병합
 
 ### Task 5: 마킹 선택과 장바구니
 
@@ -395,6 +401,7 @@ Total: £66.95
 
 - [ ] **Step 2:** `npm test`와 `npm run test:e2e -- order` → FAIL
 - [ ] **Step 3: 구현한다.**
+  - 회원 화면(`features/member/account-home.tsx`)에 주문 내역 카드를 더한다.
   - 주문 화면은 기본 배송지를 먼저 고르고 `GET /api/checkout?addressId=`로 금액을 받는다. `orderable`이 거짓이면 항목마다 이유를 보여주고 결제 버튼을 끈다. 항목의 사진은 장바구니 API의 값을 `cartItemId`로 찾는다.
   - 결제 버튼을 누르면 주문을 만들고 이어서 결제를 요청한 뒤 결과와 상관없이 주문 상세로 간다. 주문을 만들지 못했으면 주문 화면에 남는다. 카드 선택은 주문 상세와 같은 컴포넌트를 쓴다.
   - `OUT_OF_STOCK`과 `CART_ITEM_NOT_ON_SALE`은 `cartItemIds`에 해당하는 항목에 표시한다.

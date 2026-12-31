@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ① 고객 화면을 Task 4(로그인, 회원 가입, 배송지)부터 이어서 구현한다. Task 1~3은 완료. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
+1. 1-5 ① 고객 화면을 Task 5(마킹 선택과 장바구니)부터 이어서 구현한다. Task 1~4는 완료. 계획: `docs/superpowers/plans/2026-12-31-phase1-5a-customer-web.md` (승인됨 2026-12-31)
 
 ## 로컬 실행
 
