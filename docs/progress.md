@@ -5,7 +5,7 @@
 ## 현재 위치
 
 - 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 완료, 1-5 ① 완료, 카테고리 구조 개편 완료, 1-5 ② 완료
-- 브랜치: `develop`
+- 브랜치: `develop`. 1-5 ③에 앞서 로고, 배너, 배지의 수정한 이미지를 저장소에 추가했다.
 - 갱신일: 2027-01-01
 
 ## 다음 할 일
@@ -36,13 +36,10 @@ npm ci
 npm run dev        # 테스트할 때는 npm run build 후 npm run test:e2e
 ```
 
-Git에서 제외한 원본 이미지가 있으면 로고와 배너로 쓴다. 저장소의 루트에서 한 번만 복사한다. 로고 옆 문구(`wordmark.png`)와 배지 로고는 사용자가 고친 그림을 쓴다. 상품 사진은 `docs/product-image/`에 있으면 예시 상품을 만들 때 자동으로 쓴다.
+로고, 배너, 배지는 저장소의 `public/brand/`에 있다. 상품 사진은 아직 Git에서 제외한다. `docs/product-image/`에 있으면 예시 상품을 만들 때 자동으로 쓰고, 마킹 미리보기의 유니폼 뒷면은 저장소의 루트에서 한 번만 복사한다. 없으면 대체 그림이 나온다.
 
 ```bash
 L=apps/internal/client/apps/web/public/local && mkdir -p $L
-cp docs/ui-references/{emblem,wordmark,banner-1,banner-3,banner-4,banner-5}.png $L/
-cp docs/ui-references/badge-premier-league-player.png $L/badge-reimerp-league-player.png
-cp docs/ui-references/badge-no-room-for-racism.png $L/
 for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-back-for-number.png $L/back-$k.png; done
 ```
 
@@ -54,7 +51,15 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
-없음
+1-5 ③의 설계 방향. 아래는 모두 추천안이며 아직 결정되지 않았다. 승인받으면 짧은 설계 문서를 쓰고 구현 계획으로 넘어간다.
+
+- 전체 실행: 저장소 루트에 `compose.yaml`을 새로 두고, 개발용 `infra/docker/compose.yaml`과 DB·이미지 볼륨을 나눈다. 같은 DB를 쓰면 이미지 폴더가 달라 상품 사진이 깨진다.
+- 이미지: 상품 사진을 커밋하기 전까지 다른 컴퓨터의 Compose 실행에는 대체 그림이 나온다. 사용자는 어디서 실행해도 같은 데이터가 채워지기를 원하므로, 첫 실행 때 전용 볼륨에 예시 데이터를 채우는 방식을 추천했다.
+- 예시 주문: 지금은 만들지 않아 첫 실행 때 관리자 주문 화면이 비어 있다. 넣을지 묻는다.
+- 백로그의 "로컬 이미지 폴더 위치"를 이번 작업에 포함할지
+- 지표: 별도 관리 포트의 Prometheus 형식. 결제 호출은 자동 지표, 메일 발송은 직접 잰다.
+- CI의 E2E를 전체 실행 Compose로 돌리기
+- 한국어 README와 `docs/decisions/`의 기술 결정 기록 6개
 
 ## 1단계 분할 (승인됨)
 

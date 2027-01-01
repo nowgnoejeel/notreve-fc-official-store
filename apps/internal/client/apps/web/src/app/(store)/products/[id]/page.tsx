@@ -9,10 +9,10 @@ import { ProductGallery } from '@/features/catalog/product-gallery';
 import { productsHref } from '@/features/catalog/product-search';
 import { findProduct, type Product } from '@/features/catalog/products';
 import { PurchaseForm } from '@/features/catalog/purchase-form';
-import { brandImage, type BrandImageName } from '@/lib/brand-image';
+import { brandImage, shirtBackImage, type BrandImageName, type ShirtBackImageName } from '@/lib/brand-image';
 import { categoryGroupLabel, type KitType } from '@/lib/labels';
 
-const BACK_IMAGE: Record<KitType, BrandImageName> = {
+const BACK_IMAGE: Record<KitType, ShirtBackImageName> = {
   HOME: 'back-home',
   AWAY: 'back-away',
   THIRD: 'back-third',
@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
           <Price price={product.price} salePrice={product.salePrice} />
           <PurchaseForm
             product={product}
-            backImage={product.kitType && brandImage(BACK_IMAGE[product.kitType])}
+            backImage={product.kitType && shirtBackImage(BACK_IMAGE[product.kitType])}
             badgeImages={badgeImages(product)}
           />
           <div className="mt-6 border-b border-line">

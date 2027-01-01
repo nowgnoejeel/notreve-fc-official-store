@@ -28,7 +28,7 @@ export default async function HomePage() {
       />
       <ProductRail title={catalogMessages.kitsHeading} href={productsHref(MENUS.kits.search)} products={kits.items} />
       <section className="mt-11">
-        <img src={brandImage('banner-3')} alt="" className="w-full" />
+        <img src={brandImage('banner-2')} alt="" className="w-full" />
         <div className="grid grid-cols-2 text-center">
           <Promotion title={catalogMessages.winterTraining} href={productsHref(MENUS.training.search)} />
           <Promotion title={catalogMessages.gifts} href={productsHref(MENUS.accessories.search)} />
@@ -36,13 +36,13 @@ export default async function HomePage() {
       </section>
       <div className="mt-8 grid gap-11">
         <Banner
-          image="banner-4"
+          image="banner-3"
           alt={catalogMessages.collectionBannerAlt}
           href={productsHref(MENUS.men.search)}
           action={catalogMessages.shopMen}
         />
         <Banner
-          image="banner-5"
+          image="banner-4"
           alt={catalogMessages.retroBannerAlt}
           href={productsHref(MENUS.retro.search)}
           action={catalogMessages.shopRetro}
