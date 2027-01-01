@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 2(관리자 목록에 필요한 정보 추가)까지 마쳤고, 다음은 Task 3(고객 화면의 틀 나누기)이다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
+1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 3(고객 화면의 틀 나누기)까지 마쳤고, 다음은 Task 4(관리자 틀, 권한, Dashboard)다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
 
 ## 로컬 실행
 

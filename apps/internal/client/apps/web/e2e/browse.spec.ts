@@ -207,12 +207,14 @@ test('한_페이지에_보여줄_개수를_고른다', async ({ page }) => {
   await expect(page.getByLabel('Items per page')).toHaveValue('24');
 });
 
-for (const path of ['/products/999999', '/products/abc']) {
+for (const path of ['/products/999999', '/products/abc', '/no-such-page']) {
   test(`없는_상품은_404다 ${path}`, async ({ page }) => {
     const response = await page.goto(path);
 
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: 'Search products' })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
   });
 }
 

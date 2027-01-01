@@ -91,4 +91,7 @@ export const commonMessages = {
   pageNotFound: 'Page not found',
   pageNotFoundDescription: 'The page may have moved, or the product may no longer be on sale.',
   continueShopping: 'Continue Shopping',
+  pagination: 'Pagination',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
 } as const;

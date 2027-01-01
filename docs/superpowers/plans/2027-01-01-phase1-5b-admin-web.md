@@ -138,10 +138,10 @@
 - `PageNotFound()`: 지금 `app/not-found.tsx`의 내용. `(store)/not-found.tsx`는 이것만, `app/not-found.tsx`는 `StoreFrame`으로 감싸서 쓴다.
 - `PageLinks({ page, pageCount, hrefOf }: { page: number; pageCount: number; hrefOf: (page: number) => string })`: `page`는 0부터 시작한다. 이전·다음 링크의 문구는 `commonMessages`로 옮긴다.
 
-- [ ] **Step 1:** `e2e/browse.spec.ts`의 `없는_상품은_404다`에 머리글의 검색창과 바닥글이 보이는지 확인을 더하고, `/no-such-page`도 확인 대상에 넣는다. 옮기기 전 화면에서 통과하는지 확인한다.
-- [ ] **Step 2: 옮기고 나눈다.**
-- [ ] **Step 3:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 기존 테스트를 고치지 않고 모두 성공
-- [ ] **Step 4: 커밋** `refactor(web): 고객 화면의 틀을 폴더로 분리`
+- [x] **Step 1:** `e2e/browse.spec.ts`의 `없는_상품은_404다`에 머리글의 검색창과 바닥글이 보이는지 확인을 더하고, `/no-such-page`도 확인 대상에 넣는다. 옮기기 전 화면에서 통과하는지 확인한다.
+- [x] **Step 2: 옮기고 나눈다.**
+- [x] **Step 3:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 기존 테스트를 고치지 않고 모두 성공
+- [x] **Step 4: 커밋** `refactor(web): 고객 화면의 틀을 폴더로 분리`
 
 ### Task 4: 관리자 틀, 권한, Dashboard
 
