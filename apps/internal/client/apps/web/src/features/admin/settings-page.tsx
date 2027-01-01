@@ -33,7 +33,7 @@ export function SettingsPage<T extends Item>({
   addLabel: string;
   remove: ReturnType<typeof useDeleteBadge>;
   renderDialog: (props: SaveDialogProps<T>) => ReactNode;
-  children: (rowActions: (item: T) => ReactNode, clearNotice: () => void) => ReactNode;
+  children: (rowActions: (item: T) => ReactNode, onNotice: (message: string | null) => void) => ReactNode;
 }) {
   const [opened, setOpened] = useState<Opened<T> | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function SettingsPage<T extends Item>({
         </button>
       </PageTitle>
       <Notice message={notice} />
-      <div className="max-w-[760px]">{children(rowActions, () => setNotice(null))}</div>
+      <div className="max-w-[760px]">{children(rowActions, setNotice)}</div>
       {opened?.type === 'ADD' &&
         renderDialog({ onSaved: (name) => done(adminMessages.added(name)), onClose: close })}
       {opened?.type === 'EDIT' &&

@@ -145,6 +145,7 @@ export const adminMessages = {
   chooseProductType: 'Choose a product type',
   productTypeFixed: 'The product type cannot be changed later.',
   noCategories: 'There are no categories in this group yet.',
+  orderSaved: 'Order saved.',
   moveUp: (name: string) => `Move ${name} up`,
   moveDown: (name: string) => `Move ${name} down`,
   addBadge: 'Add Badge',

@@ -87,6 +87,7 @@ test('카테고리를_추가하고_옮기고_지운다', async ({ page }) => {
     await expect(accessories.first().getByRole('button', { name: /^Move .+ up$/ })).toBeDisabled();
 
     await page.getByRole('button', { name: `Move ${name} up` }).click();
+    await expect(notice(page, 'Order saved.')).toBeVisible();
     await expect(accessories.nth(before - 1)).toContainText(name);
     await page.reload();
     await expect(accessories.nth(before - 1)).toContainText(name);

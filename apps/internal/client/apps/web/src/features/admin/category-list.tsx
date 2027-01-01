@@ -27,7 +27,7 @@ export function CategoryList() {
       remove={remove}
       renderDialog={(props) => <CategoryDialog {...props} />}
     >
-      {(rowActions, clearNotice) =>
+      {(rowActions, onNotice) =>
         categories ? (
           GROUPS.map((group) => (
             <CategoryGroupSection
@@ -35,7 +35,7 @@ export function CategoryList() {
               group={group}
               categories={categories.filter((category) => category.group === group)}
               rowActions={rowActions}
-              onMove={clearNotice}
+              onNotice={onNotice}
             />
           ))
         ) : error ? (
@@ -52,22 +52,22 @@ function CategoryGroupSection({
   group,
   categories,
   rowActions,
-  onMove,
+  onNotice,
 }: {
   group: CategoryGroup;
   categories: Category[];
   rowActions: (category: Category) => ReactNode;
-  onMove: () => void;
+  onNotice: (message: string | null) => void;
 }) {
   const titleId = useId();
   // 묶음마다 따로 두어, 옮기는 동안 그 묶음의 버튼만 막는다.
   const change = useMoveCategory();
 
   function move(index: number, to: number) {
-    onMove();
+    onNotice(null);
     const categoryIds = categories.map(({ id }) => id);
     categoryIds.splice(to, 0, ...categoryIds.splice(index, 1));
-    change.mutate({ group, categoryIds });
+    change.mutate({ group, categoryIds }, { onSuccess: () => onNotice(adminMessages.orderSaved) });
   }
 
   return (
