@@ -20,6 +20,7 @@
 - **진행 상황: `docs/progress.md`. 세션을 시작하면 가장 먼저 읽는다.**
 - 미뤄둔 작업: `docs/backlog.md`. 작업을 시작하기 전과 작업을 미룰 때 읽는다.
 - 로드맵과 1단계 설계: `docs/superpowers/specs/2026-12-30-store-roadmap-and-phase1-design.md`
+- 카테고리, 메뉴, 필터 설계: `docs/superpowers/specs/2027-01-01-category-restructure-design.md`
 
 ## 진행 상황 관리
 
