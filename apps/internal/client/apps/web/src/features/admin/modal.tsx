@@ -38,9 +38,10 @@ export function Modal({
       // 개발 중에는 React가 효과를 두 번 실행해 닫았다가 다시 연다.
       onClose={(event) => !event.currentTarget.open && onClose()}
       onMouseDown={(event) => event.target === event.currentTarget && !locked && event.currentTarget.close()}
-      className={`modal m-auto w-[calc(100%-32px)] rounded-md bg-white p-0 ${wide ? 'max-w-[760px]' : 'max-w-[440px]'}`}
+      className={`modal m-auto w-[calc(100%-32px)] max-h-none overflow-hidden rounded-md bg-white p-0 ${wide ? 'max-w-[760px]' : 'max-w-[440px]'}`}
     >
-      <div className="p-6">
+      {/* 창이 직접 스크롤되면 스크롤 막대를 누를 때 바깥을 누른 것으로 보고 닫힌다. */}
+      <div className="max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain p-6">
         <h2 id={titleId} className="mb-3.5 text-[17px] font-semibold wrap-anywhere">
           {title}
         </h2>
