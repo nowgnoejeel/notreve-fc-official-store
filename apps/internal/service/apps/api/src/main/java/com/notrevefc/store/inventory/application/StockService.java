@@ -11,6 +11,7 @@ import com.notrevefc.store.common.BusinessException;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.inventory.NotEnoughStockException;
 import com.notrevefc.store.inventory.StockLevel;
+import com.notrevefc.store.inventory.VariantStock;
 import com.notrevefc.store.inventory.domain.InventoryErrorCode;
 import com.notrevefc.store.inventory.domain.Stock;
 import com.notrevefc.store.inventory.domain.StockChange;
@@ -18,6 +19,7 @@ import com.notrevefc.store.inventory.domain.StockChangeRepository;
 import com.notrevefc.store.inventory.domain.StockChangeType;
 import com.notrevefc.store.inventory.domain.StockRepository;
 import jakarta.persistence.EntityManager;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -46,6 +48,13 @@ public class StockService {
     @Transactional(readOnly = true)
     public Map<Long, StockLevel> levels(Collection<Long> variantIds) {
         return stocks.findAllById(variantIds).stream().collect(Collectors.toMap(Stock::getVariantId, Stock::level));
+    }
+
+    /** @param maxAvailable 거르지 않으면 {@code null} */
+    @Transactional(readOnly = true)
+    public Page<VariantStock> lowest(Collection<Long> variantIds, @Nullable Integer maxAvailable, PageQuery page) {
+        return stocks.findLowest(variantIds, maxAvailable, page.toPageable(Sort.unsorted()))
+                .map(stock -> new VariantStock(stock.getVariantId(), stock.level()));
     }
 
     @Transactional

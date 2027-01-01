@@ -42,6 +42,10 @@ class ProductFilterQuery {
         return distinct(Size.class, condition, product -> product.join("variants").get("size"));
     }
 
+    List<Long> variantIds(Specification<Product> condition) {
+        return distinct(Long.class, condition, product -> product.join("variants").get("id"));
+    }
+
     private <T> List<T> distinct(Class<T> type, Specification<Product> condition,
             Function<Root<Product>, Expression<T>> value) {
         CriteriaBuilder builder = entityManager.getCriteriaBuilder();

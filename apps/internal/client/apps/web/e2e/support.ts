@@ -28,6 +28,13 @@ export async function login(page: Page, email: string, password = PASSWORD): Pro
   await page.getByRole('button', { name: 'Sign In' }).click();
 }
 
+/** 예시 관리자로 로그인한다. 끝나면 관리자 첫 화면에 있다. */
+export async function loginAsAdmin(page: Page): Promise<void> {
+  await page.goto('/login');
+  await login(page, 'admin@notrevefc.local');
+  await expect(page).toHaveURL('/admin');
+}
+
 /** 배송지를 추가하고 배송지 목록에서 끝난다. */
 export async function addAddress(page: Page, countryCode: string, recipient = 'Test Fan'): Promise<void> {
   await page.goto('/account/addresses/new');
@@ -80,4 +87,23 @@ export async function addToCart(
     await page.getByRole('button', { name: 'Add to Cart' }).click();
   }
   await expect(page.getByRole('status')).toContainText('Added to your cart.');
+}
+
+/** 새로 가입한 고객으로 상품 하나를 주문하고 결제한다. 끝나면 주문 상세에 있다. */
+export async function placeOrder(
+  page: Page,
+  item: Parameters<typeof addToCart>[1],
+  card = 'Approved',
+): Promise<string> {
+  await signUpAndLogin(page);
+  await addAddress(page, 'GB');
+  await addToCart(page, item);
+  await page.goto('/checkout');
+  await page.getByRole('radio', { name: card, exact: true }).check();
+  if (item.marking || item.badge) {
+    await page.getByRole('checkbox', { name: 'I understand that customised items' }).check();
+  }
+  await page.getByRole('button', { name: /^Pay £/ }).click();
+  await expect(page).toHaveURL(/\/orders\/[^/]+$/);
+  return page.url().split('/').at(-1)!;
 }

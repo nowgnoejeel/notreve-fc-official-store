@@ -6,13 +6,13 @@ import java.util.List;
 import java.util.Set;
 
 import com.notrevefc.store.catalog.application.ProductAdminService;
+import com.notrevefc.store.catalog.application.ProductAdminService.AdminListedProduct;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminProduct;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
 import com.notrevefc.store.catalog.application.ProductImageService;
 import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.KitType;
-import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductImage;
 import com.notrevefc.store.catalog.domain.ProductStatus;
@@ -253,12 +253,16 @@ class ProductAdminController {
         }
     }
 
+    /** @param available 모든 사이즈의 판매 가능 수량 합계 */
     record ProductSummaryResponse(long id, String name, int price, @Nullable Integer salePrice,
-            ProductStatus status, Instant createdAt) {
+            ProductStatus status, @Nullable String imageUrl, AdminCategoryResponse category, int available,
+            Instant createdAt) {
 
-        private static ProductSummaryResponse from(Product product) {
-            return new ProductSummaryResponse(product.getId(), product.getName(), product.getPrice(),
-                    product.getSalePrice(), product.getStatus(), product.getCreatedAt());
+        private static ProductSummaryResponse from(AdminListedProduct product) {
+            return new ProductSummaryResponse(product.id(), product.name(), product.price(), product.salePrice(),
+                    product.status(),
+                    product.imageFileName() == null ? null : ImageStorage.urlOf(product.imageFileName()),
+                    AdminCategoryResponse.from(product.category()), product.available(), product.createdAt());
         }
     }
 }

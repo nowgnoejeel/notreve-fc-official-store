@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2027-01-01). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 완료 (2027-01-01). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
 **Goal:** 스토어 직원이 `/admin`에서 지금 할 일을 보고, 주문을 배송 완료까지 처리하고, 상품과 재고를 관리한다.
 
@@ -81,7 +81,7 @@
 - `GET /api/admin/stocks?status=&q=&maxAvailable=&page=&pageSize=` → `PageResponse<ListedStockResponse>`. `ListedStockResponse(long variantId, Size size, long productId, String productName, @Nullable String imageUrl, ProductStatus productStatus, int onHand, int reserved, int available)`
 - `q`는 50자까지, `maxAvailable`은 0~10,000
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | `ProductStockTest` | 확인 |
 |---|---|
@@ -94,11 +94,11 @@
 | `잘못된_조건은_입력_오류다` | `status=NONE`, 51자 `q`, `maxAvailable=-1` → 400 `INVALID_INPUT` |
 | `관리자만_볼_수_있다` | 고객 403, 로그인하지 않으면 401 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ProductStockTest'` → FAIL (404)
-- [ ] **Step 3: 구현한다.** 옵션 ID가 없으면 `Inventory`를 부르지 않고 빈 페이지를 돌려준다. 상품명, 상태, 첫 사진은 그 페이지의 옵션만 한 번에 가져온다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5:** 스토어를 다시 실행하고 `npm run api:generate`
-- [ ] **Step 6: 커밋** `feat(catalog): 모든 상품의 재고 목록 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ProductStockTest'` → FAIL (404)
+- [x] **Step 3: 구현한다.** 옵션 ID가 없으면 `Inventory`를 부르지 않고 빈 페이지를 돌려준다. 상품명, 상태, 첫 사진은 그 페이지의 옵션만 한 번에 가져온다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5:** 스토어를 다시 실행하고 `npm run api:generate`
+- [x] **Step 6: 커밋** `feat(catalog): 모든 상품의 재고 목록 추가`
 
 ### Task 2: 관리자 목록에 필요한 정보 추가
 
@@ -110,7 +110,7 @@
 - `ProductSummaryResponse`에 `@Nullable String imageUrl`, `AdminCategoryResponse category`, `int available`을 더한다. `available`은 모든 사이즈의 판매 가능 수량 합계다.
 - `AdminOrderSummaryResponse`에 `String recipient`를 더한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -118,10 +118,10 @@
 | `ProductAdminTest.상품이_늘어도_관리자_목록의_쿼리_수가_같다` | 상품 2개와 20개, 서로 다른 카테고리 |
 | `OrderQueryTest.관리자는_모든_주문을_상태와_번호로_찾는다` 수정 | `recipient`가 배송지의 받는 사람과 같음 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ProductAdminTest' --tests '*OrderQueryTest'` → FAIL
-- [ ] **Step 3: 구현한다.**
-- [ ] **Step 4:** `./gradlew build` → 성공. 스토어를 다시 실행하고 `npm run api:generate`
-- [ ] **Step 5: 커밋** `feat(admin): 관리자 목록에 사진과 재고, 받는 사람 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ProductAdminTest' --tests '*OrderQueryTest'` → FAIL
+- [x] **Step 3: 구현한다.**
+- [x] **Step 4:** `./gradlew build` → 성공. 스토어를 다시 실행하고 `npm run api:generate`
+- [x] **Step 5: 커밋** `feat(admin): 관리자 목록에 사진과 재고, 받는 사람 추가`
 
 ### Task 3: 고객 화면의 틀 나누기
 
@@ -138,10 +138,10 @@
 - `PageNotFound()`: 지금 `app/not-found.tsx`의 내용. `(store)/not-found.tsx`는 이것만, `app/not-found.tsx`는 `StoreFrame`으로 감싸서 쓴다.
 - `PageLinks({ page, pageCount, hrefOf }: { page: number; pageCount: number; hrefOf: (page: number) => string })`: `page`는 0부터 시작한다. 이전·다음 링크의 문구는 `commonMessages`로 옮긴다.
 
-- [ ] **Step 1:** `e2e/browse.spec.ts`의 `없는_상품은_404다`에 머리글의 검색창과 바닥글이 보이는지 확인을 더하고, `/no-such-page`도 확인 대상에 넣는다. 옮기기 전 화면에서 통과하는지 확인한다.
-- [ ] **Step 2: 옮기고 나눈다.**
-- [ ] **Step 3:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 기존 테스트를 고치지 않고 모두 성공
-- [ ] **Step 4: 커밋** `refactor(web): 고객 화면의 틀을 폴더로 분리`
+- [x] **Step 1:** `e2e/browse.spec.ts`의 `없는_상품은_404다`에 머리글의 검색창과 바닥글이 보이는지 확인을 더하고, `/no-such-page`도 확인 대상에 넣는다. 옮기기 전 화면에서 통과하는지 확인한다.
+- [x] **Step 2: 옮기고 나눈다.**
+- [x] **Step 3:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 기존 테스트를 고치지 않고 모두 성공
+- [x] **Step 4: 커밋** `refactor(web): 고객 화면의 틀을 폴더로 분리`
 
 ### Task 4: 관리자 틀, 권한, Dashboard
 
@@ -162,7 +162,7 @@
 
 메뉴와 문구는 설계 3장과 4장의 이름을 그대로 쓴다. Dashboard의 설명은 차례로 `Paid and waiting to be started`, `Customise or dispatch next`, `Dispatch when finished`, `Failed refunds, unknown results and amount mismatches`, `5 or fewer available, on sale only`다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -173,11 +173,11 @@
 | E2E `관리자는_스토어와_관리_화면을_오간다` | `View Store` → 고객 홈의 `Admin` 링크 → `/admin` → `Sign Out` → 로그인 화면 |
 | E2E `한_항목을_못_불러와도_나머지는_보인다` | 결제 확인의 응답만 500 → 그 항목만 오류, 나머지는 건수가 보임 |
 
-- [ ] **Step 2:** `npm test`, `npx playwright test --project=admin` → FAIL
-- [ ] **Step 3: 구현한다.** 없는 페이지 번호로 들어왔거나 처리한 뒤 그 페이지가 비면 `EmptyList`가 `Back to first page` 링크를 보여준다(Review Focus 5). 실제 확인은 Task 5의 목록에서 한다.
-- [ ] **Step 4:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 관리자 화면의 틀과 할 일 목록 추가`
+- [x] **Step 2:** `npm test`, `npx playwright test --project=admin` → FAIL
+- [x] **Step 3: 구현한다.** 없는 페이지 번호로 들어왔거나 처리한 뒤 그 페이지가 비면 `EmptyList`가 `Back to first page` 링크를 보여준다(Review Focus 5). 실제 확인은 Task 5의 목록에서 한다.
+- [x] **Step 4:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 관리자 화면의 틀과 할 일 목록 추가`
 
 ### Task 5: 주문 처리
 
@@ -193,7 +193,7 @@
 - `FormDialog({ title, submitLabel, closeLabel, onSubmit, pending, error, children })`: 기존 `modal` 모양의 `<dialog>`. 처리하는 동안 두 버튼을 막고, 실패하면 입력을 남긴 채 오류를 보여준다. Task 6~9도 쓴다.
 - 주소: `/admin/orders?status=&q=&orderId=&page=`. `q`는 주문번호, `orderId`는 결제 확인에서 오는 링크에만 쓴다. `orderId`로 걸렀을 때는 `Show all orders` 링크를 보여준다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -205,18 +205,18 @@
 | E2E `없는_페이지에서_첫_페이지로_간다` | `/admin/orders?page=999` → `Back to first page` → 주문이 보임 |
 | E2E `주문_화면이_모바일에서_가로로_넘치지_않는다` | 목록, 상세, 취소 창 |
 
-- [ ] **Step 2:** `npm test`, `npx playwright test --project=admin --no-deps` → FAIL
-- [ ] **Step 3: 구현한다.** 발송 창에는 `The tracking number cannot be changed later.`, 취소 창에는 전액 환불 안내를 둔다. 마킹 제작 중이면 `Customised items are never returned to stock once customising has started.`를 더한다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 주문 처리 화면 추가`
+- [x] **Step 2:** `npm test`, `npx playwright test --project=admin --no-deps` → FAIL
+- [x] **Step 3: 구현한다.** 발송 창에는 `The tracking number cannot be changed later.`, 취소 창에는 전액 환불 안내를 둔다. 마킹 제작 중이면 `Customised items are never returned to stock once customising has started.`를 더한다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 주문 처리 화면 추가`
 
 ### Task 6: 재고 관리
 
 **Files:**
-- Create: `src/app/admin/stock/page.tsx`, `src/features/admin/{stock-list,stock-change-dialog,stock-history-dialog}.tsx`
-- Modify: `src/features/admin/{stock,messages}.ts`, `src/lib/labels.ts`
-- Test: Create `e2e/admin/stock.spec.ts`
+- Create: `src/app/admin/stock/page.tsx`, `src/features/admin/{stock-list,stock-change-dialog,stock-history-dialog,modal}.tsx`
+- Modify: `src/features/admin/{stock,messages}.ts`, `src/features/admin/form-dialog.tsx`(창의 틀을 `modal.tsx`로 분리), `src/components/button.ts`(표 안의 작은 버튼), `src/lib/labels.ts`
+- Test: Create `e2e/admin/stock.spec.ts`, `src/features/admin/stock.test.ts`
 
 **Interfaces:**
 - Consumes: Task 1의 API, Task 4의 `list.tsx`, Task 5의 `FormDialog`
@@ -224,7 +224,7 @@
 - `useStocks(search)`, `useReceiveStock(variantId)`, `useAdjustStock(variantId)`, `useStockChanges(variantId, page)`
 - `productStatusLabel`: Draft, On Sale, Stopped. `stockChangeLabel`: Received, Adjusted, Reserved, Released, Sold, Returned
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | E2E 테스트 | 확인 |
 |---|---|
@@ -234,11 +234,11 @@
 | `상태로_거른다` | 처음에는 판매 중만. `Draft`를 고르면 Club Mug. 새로고침해도 유지 |
 | `재고_화면이_모바일에서_가로로_넘치지_않는다` | 목록과 창 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** `Low`와 `Sold out`은 글자로도 표시한다. 재고 숫자를 바꾸는 테스트는 한 파일 안에서 차례로 실행한다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 재고 관리 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** `Low`와 `Sold out`은 글자로도 표시한다. 재고 숫자를 바꾸는 테스트는 한 파일 안에서 차례로 실행한다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 재고 관리 화면 추가`
 
 ### Task 7: 상품 관리
 
@@ -256,7 +256,7 @@
 - `uploadImages(productId: number, files: File[]): Promise<{ name: string; message: string }[]>`. 차례로 올리고 실패한 것만 돌려준다.
 - 카테고리는 묶음별로 나눈 목록에서 `Kits > Shirts`처럼 보여준다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -269,11 +269,11 @@
 | E2E `잘못된_금액을_칸_아래에_알려준다` | `19.999` → 요청을 보내지 않고 오류. 할인가가 정가보다 높으면 백엔드의 오류 |
 | E2E `상품_화면이_모바일에서_가로로_넘치지_않는다` | 목록, 등록, 상세 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** 기본 정보, 배지, 사진, 판매 상태를 따로 저장한다. 사이즈 표의 링크는 `/admin/stock?status=ALL&q=<상품명>`이다. 만든 상품은 테스트가 끝날 때 판매를 중지한다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공. 다시 실행해도 고객 테스트가 통과한다.
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 상품 관리 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** 기본 정보, 배지, 사진, 판매 상태를 따로 저장한다. 사이즈 표의 링크는 `/admin/stock?status=ALL&q=<상품명>`이다. 만든 상품은 테스트가 끝날 때 판매를 중지한다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공. 다시 실행해도 고객 테스트가 통과한다.
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 상품 관리 화면 추가`
 
 ### Task 8: 결제 확인
 
@@ -288,7 +288,7 @@
 - `usePaymentReviews(search)`, `useRetryRefund(id)`, `useResolveReview(id)`
 - 종류의 이름: `RESULT_UNKNOWN` Result unknown, `AMOUNT_MISMATCH` Amount mismatch, `REFUND_FAILED` Refund failed
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | E2E 테스트 | 확인 |
 |---|---|
@@ -296,11 +296,11 @@
 | `실패한_환불만_다시_시도한다` | 흉내 낸 응답으로 `REFUND_FAILED`·환불 `FAILED`인 항목에만 `Retry Refund`. 누르면 `The refund will be retried shortly.` |
 | `결제_확인이_모바일에서_가로로_넘치지_않는다` | 목록과 창 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** 재시도 버튼은 `refundStatus === 'FAILED'`일 때만 보여준다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 결제 확인 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** 재시도 버튼은 `refundStatus === 'FAILED'`일 때만 보여준다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 결제 확인 화면 추가`
 
 ### Task 9: 카테고리, 배지, 선수 관리
 
@@ -315,7 +315,7 @@
 - `useSaveCategory(id?)`, `useMoveCategory()`, `useDeleteCategory()`. 배지와 선수도 같은 형식이고, 선수는 `usePlayers()`도 만든다.
 - `productTypeLabel`: `KIT_SHIRT` Kit shirt, `KIT_OTHER` Other kit, `GENERAL` General
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** 만드는 이름에는 무작위 값을 넣고, 끝나면 지운다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** 만드는 이름에는 무작위 값을 넣고, 끝나면 지운다.
 
 | E2E 테스트 | 확인 |
 |---|---|
@@ -325,16 +325,16 @@
 | `이름이_겹치면_알려준다` | Kits에 `Shirts` 추가 → `This group already has a category with this name.` 입력은 남음 |
 | `설정_화면이_모바일에서_가로로_넘치지_않는다` | 세 화면 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** 순서 버튼은 처음과 끝에서 막고, 옮기는 동안 그 묶음의 버튼을 모두 막는다. 버튼 이름은 `Move <이름> up`과 `Move <이름> down`이다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 카테고리, 배지, 선수 관리 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** 순서 버튼은 처음과 끝에서 막고, 옮기는 동안 그 묶음의 버튼을 모두 막는다. 버튼 이름은 `Move <이름> up`과 `Move <이름> down`이다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 카테고리, 배지, 선수 관리 화면 추가`
 
 ### 마무리
 
-- [ ] `./gradlew build`, 화면의 전체 검사, `npm run api:generate` 뒤 생성 파일에 변경이 없는지 확인한다.
-- [ ] CI의 E2E 시간 제한 20분 안에 끝나는지 로컬 시간으로 가늠하고, 넘을 것 같으면 사용자에게 알린다.
-- [ ] 브랜치 전체를 리뷰받고, 지적 사항을 확인해 반영한다.
-- [ ] `docs/progress.md`에서 1-5 ②를 완료로 바꾸고 다음 할 일을 1-5 ③으로 바꾼다. 이 계획의 상태와 설계 문서에서 달라진 내용도 고친다.
-- [ ] 병합 커밋 `merge: 관리자 화면`을 승인받아 `develop`에 `--no-ff`로 병합하고 브랜치를 삭제한다.
+- [x] `./gradlew build`, 화면의 전체 검사, `npm run api:generate` 뒤 생성 파일에 변경이 없는지 확인한다.
+- [x] CI의 E2E 시간 제한 20분 안에 끝나는지 로컬 시간으로 가늠하고, 넘을 것 같으면 사용자에게 알린다.
+- [x] 브랜치 전체를 리뷰받고, 지적 사항을 확인해 반영한다.
+- [x] `docs/progress.md`에서 1-5 ②를 완료로 바꾸고 다음 할 일을 1-5 ③으로 바꾼다. 이 계획의 상태와 설계 문서에서 달라진 내용도 고친다.
+- [x] 병합 커밋 `merge: 관리자 화면`을 승인받아 `develop`에 `--no-ff`로 병합하고 브랜치를 삭제한다.

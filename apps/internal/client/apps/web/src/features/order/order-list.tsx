@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { buttonStyles } from '@/components/button';
 import { ErrorMessage } from '@/components/error-message';
 import { Loading } from '@/components/loading';
+import { PageLinks } from '@/components/page-links';
 import { Thumbnail } from '@/components/thumbnail';
 import { productsHref } from '@/features/catalog/product-search';
 import { formatDateTime, formatPrice } from '@/lib/format';
@@ -57,32 +58,10 @@ export function OrderList({ page }: { page: number }) {
           </li>
         ))}
       </ul>
-      <OrderPagination page={page} pageCount={Math.ceil(orders.totalCount / orders.pageSize)} />
+      <div className="mt-5 flex justify-center empty:hidden">
+        <PageLinks page={page} pageCount={Math.ceil(orders.totalCount / orders.pageSize)} hrefOf={ordersHref} />
+      </div>
     </>
-  );
-}
-
-function OrderPagination({ page, pageCount }: { page: number; pageCount: number }) {
-  if (pageCount <= 1) {
-    return null;
-  }
-  const link = 'grid h-9 min-w-9 place-items-center hover:underline';
-  return (
-    <nav aria-label={orderMessages.pagination} className="mt-5 flex items-center justify-center gap-1">
-      {page > 0 && (
-        <Link className={link} href={ordersHref(Math.min(page, pageCount) - 1)} aria-label={orderMessages.previousPage}>
-          ‹
-        </Link>
-      )}
-      <span className="px-2 text-sm">
-        {page + 1} / {pageCount}
-      </span>
-      {page < pageCount - 1 && (
-        <Link className={link} href={ordersHref(page + 1)} aria-label={orderMessages.nextPage}>
-          ›
-        </Link>
-      )}
-    </nav>
   );
 }
 

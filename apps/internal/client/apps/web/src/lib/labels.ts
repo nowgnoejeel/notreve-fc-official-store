@@ -8,6 +8,9 @@ export type KitType = NonNullable<ProductQuery['kitType']>;
 export type Size = NonNullable<ProductQuery['size']>;
 export type ProductSort = NonNullable<ProductQuery['sort']>;
 export type OrderStatus = components['schemas']['OrderResponse']['status'];
+export type ProductStatus = components['schemas']['ListedStockResponse']['productStatus'];
+export type ProductType = components['schemas']['AdminCategoryResponse']['productType'];
+export type StockChangeType = components['schemas']['StockChangeResponse']['type'];
 
 /** 선언한 순서대로 보여준다. */
 export const categoryGroupLabel: Record<CategoryGroup, string> = {
@@ -67,6 +70,27 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
   EXPIRED: 'Expired',
 };
 
+export const productStatusLabel: Record<ProductStatus, string> = {
+  DRAFT: 'Draft',
+  ON_SALE: 'On Sale',
+  STOPPED: 'Stopped',
+};
+
+export const productTypeLabel: Record<ProductType, string> = {
+  KIT_SHIRT: 'Kit shirt',
+  KIT_OTHER: 'Other kit',
+  GENERAL: 'General',
+};
+
+export const stockChangeLabel: Record<StockChangeType, string> = {
+  RECEIPT: 'Received',
+  ADJUSTMENT: 'Adjusted',
+  RESERVATION: 'Reserved',
+  RELEASE: 'Released',
+  SALE: 'Sold',
+  RESTOCK: 'Returned',
+};
+
 /** 여러 화면이 함께 쓰는 문구 */
 export const commonMessages = {
   storeName: 'Notreve FC Official Store',
@@ -91,4 +115,7 @@ export const commonMessages = {
   pageNotFound: 'Page not found',
   pageNotFoundDescription: 'The page may have moved, or the product may no longer be on sale.',
   continueShopping: 'Continue Shopping',
+  pagination: 'Pagination',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
 } as const;

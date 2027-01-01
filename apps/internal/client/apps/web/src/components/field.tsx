@@ -53,11 +53,42 @@ export function Field({
   );
 }
 
-export function SelectField({ label, error, className, ...props }: FieldProps & Omit<ComponentProps<'select'>, 'id'>) {
+export function SelectField({
+  label,
+  error,
+  className,
+  labelAbove = false,
+  ...props
+}: FieldProps & { labelAbove?: boolean } & Omit<ComponentProps<'select'>, 'id'>) {
   const id = useId();
   return (
-    <FieldFrame id={id} label={label} error={error} className={className}>
-      <Select {...props} {...controlProps(id, error)} className={`w-full pt-4 ${borderOf(error)}`} />
+    <FieldFrame id={id} label={label} error={error} className={className} labelStyle={labelAbove ? 'above' : 'inside'}>
+      <Select
+        {...props}
+        {...controlProps(id, error)}
+        className={`w-full ${labelAbove ? '' : 'pt-4'} ${borderOf(error)}`}
+      />
+    </FieldFrame>
+  );
+}
+
+/** 여러 줄 입력 칸. 글이 라벨 밑으로 지나가지 않게 라벨은 칸 위에 둔다. */
+export function TextareaField({
+  label,
+  error,
+  className,
+  required,
+  ...props
+}: FieldProps & Omit<ComponentProps<'textarea'>, 'id'>) {
+  const id = useId();
+  return (
+    <FieldFrame id={id} label={label} error={error} className={className} required={required} labelStyle="above">
+      <textarea
+        {...props}
+        {...controlProps(id, error)}
+        aria-required={required}
+        className={`block w-full rounded-[3px] border bg-[#fcfcfc] px-3 py-2.5 ${borderOf(error)}`}
+      />
     </FieldFrame>
   );
 }

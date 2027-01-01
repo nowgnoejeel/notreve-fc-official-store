@@ -86,7 +86,7 @@ export function productsHref(search: Partial<ProductSearch> = {}): string {
 }
 
 /** 안전하게 다룰 수 있는 크기의 양의 정수만 읽는다. */
-function parseId(value: string | string[] | undefined): number | undefined {
+export function parseId(value: string | string[] | undefined): number | undefined {
   return typeof value === 'string' && /^[1-9]\d{0,14}$/.test(value) ? Number(value) : undefined;
 }
 
@@ -99,7 +99,7 @@ export function hasSelectedFilter({ audience, clearance, kitType, size }: Produc
   return Boolean(audience || clearance || kitType || size);
 }
 
-function oneOf<T extends string>(labels: Record<T, string>, value: string | string[] | undefined): T | undefined {
+export function oneOf<T extends string>(labels: Record<T, string>, value: string | string[] | undefined): T | undefined {
   return typeof value === 'string' && Object.hasOwn(labels, value) ? (value as T) : undefined;
 }
 

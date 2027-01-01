@@ -9,11 +9,12 @@ import { singleParam } from '@/lib/search-params';
 export const metadata: Metadata = { title: memberMessages.signIn };
 
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
-  const next = safeNextPath(singleParam((await searchParams).next));
+  const param = singleParam((await searchParams).next);
+  const next = param === null ? null : safeNextPath(param);
   return (
     <AuthLayout
       title={memberMessages.welcome}
-      other={{ question: memberMessages.noAccount, label: memberMessages.register, href: signUpHref(next) }}
+      other={{ question: memberMessages.noAccount, label: memberMessages.register, href: signUpHref(next ?? '/') }}
     >
       <LoginForm next={next} />
     </AuthLayout>

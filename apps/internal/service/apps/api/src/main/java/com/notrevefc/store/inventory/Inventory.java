@@ -3,7 +3,10 @@ package com.notrevefc.store.inventory;
 import java.util.Collection;
 import java.util.Map;
 
+import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.inventory.application.StockService;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +30,15 @@ public class Inventory {
     /** 재고가 없는 옵션 ID는 결과에 넣지 않는다. */
     public Map<Long, StockLevel> levels(Collection<Long> variantIds) {
         return stockService.levels(variantIds);
+    }
+
+    /**
+     * 판매 가능 수량이 적은 순으로, 같으면 옵션 ID 순으로 반환한다. 재고가 없는 옵션 ID는 결과에 넣지 않는다.
+     *
+     * @param maxAvailable 판매 가능 수량이 이 값 이하인 옵션만 찾는다. 거르지 않으면 {@code null}
+     */
+    public Page<VariantStock> lowest(Collection<Long> variantIds, @Nullable Integer maxAvailable, PageQuery page) {
+        return stockService.lowest(variantIds, maxAvailable, page);
     }
 
     /** @param adminId 관리자가 직접 입고하지 않았으면 {@code null} */
