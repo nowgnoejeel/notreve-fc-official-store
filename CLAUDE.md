@@ -22,6 +22,7 @@
 - 로드맵과 1단계 설계: `docs/superpowers/specs/2026-12-30-store-roadmap-and-phase1-design.md`
 - 카테고리, 메뉴, 필터 설계: `docs/superpowers/specs/2027-01-01-category-restructure-design.md`
 - 관리자 화면 설계: `docs/superpowers/specs/2027-01-01-admin-web-design.md`
+- 전체 실행, 지표, README 설계: `docs/superpowers/specs/2027-01-01-run-metrics-docs-design.md`
 
 ## 진행 상황 관리
 

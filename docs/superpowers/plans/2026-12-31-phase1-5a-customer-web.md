@@ -3,6 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 - 상태: 승인됨, 구현 완료 (2026-12-31). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 이후 변경 (2027-01-01): 수정한 로고, 배너, 배지는 저장소의 `public/brand/`에 커밋하고 배너 번호를 1~4로 당겼다. 이 문서의 "고친 이미지는 커밋하지 않는다", "화면 캡처는 대체 이미지로 찍는다"는 규칙은 더 쓰지 않는다. 지금 기준은 1단계 설계 1장과 8장에 있다
 
 **Goal:** 고객이 화면에서 상품을 찾아 마킹을 고르고, 장바구니에 담아 주문·결제하고, 주문 내역에서 이어서 결제하거나 취소할 수 있다.
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 승인됨, 구현 완료 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
 **Goal:** 관리자가 상품, 선수 명단, 배지, 이미지, 재고를 관리하고, 고객이 판매 중인 상품을 찾아 사이즈별 품절 여부와 마킹 선택지를 볼 수 있게 한다.
 
@@ -52,7 +52,7 @@
 - 1~3단계에는 Redis와 캐시를 넣지 않는다.
 - 금액은 펜스 단위 정수다. 응답의 금액 필드도 펜스다.
 - 모든 업무 오류는 모듈별 `ErrorCode` enum과 `BusinessException`으로 응답한다. 입력값 검사 실패는 400 `INVALID_INPUT`이다.
-- 에버튼의 로고, 이미지, 상품 사진을 쓰지 않는다. 배지와 선수는 레퍼런스의 이름을 쓰되, Premier League는 Reimerp League로 바꿔 쓴다(1-5 ①을 진행하며 변경).
+- 에버튼의 로고, 이미지, 상품 사진을 쓰지 않는다(2027-01-01에 수정한 이미지는 쓰는 것으로 변경). 배지와 선수는 레퍼런스의 이름을 쓰되, Premier League는 Reimerp League로 바꿔 쓴다(1-5 ①을 진행하며 변경).
 - 작업마다 `./gradlew build`가 통과한 뒤 커밋하고 `develop`에 병합한다. 명령은 `apps/internal/service`에서 실행한다.
 
 ## Review Focus

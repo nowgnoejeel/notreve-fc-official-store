@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 승인됨, 구현 완료 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
 **Goal:** 회원이 결제 대기 주문을 테스트 카드로 결제한다. 응답 유실, 중복 알림, 늦은 승인, 금액 불일치가 생겨도 결제, 주문, 재고가 서로 맞고, 돌려줘야 할 돈은 자동으로 환불한다.
 

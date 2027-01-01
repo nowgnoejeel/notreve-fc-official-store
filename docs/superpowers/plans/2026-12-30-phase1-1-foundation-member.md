@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 승인됨, 구현 완료 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
 **Goal:** MySQL과 연결된 Spring Boot 모놀리스를 만들고, 가입·로그인·배송지 API를 CI에서 검증한다.
 

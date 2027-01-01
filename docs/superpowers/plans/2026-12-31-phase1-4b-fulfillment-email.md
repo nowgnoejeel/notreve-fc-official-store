@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2026-12-31). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 승인됨, 구현 완료 (2026-12-31). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
 **Goal:** 관리자가 결제된 주문을 준비, 마킹, 발송, 배송 완료까지 처리하고, 고객과 관리자가 발송 전 주문을 취소하면 환불과 재고 복구가 함께 이뤄진다. 주문 확정, 발송, 취소는 이메일로 알리며, 메일 서버가 꺼져 있어도 주문은 막히지 않는다.
 

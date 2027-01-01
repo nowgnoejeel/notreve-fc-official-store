@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ③ 전체 실행 Compose, 요청·외부 호출 지표, README, 기술 결정 기록의 구현 계획을 쓰고 승인받는다. 시작하기 전에 `docs/backlog.md`에서 이때 처리할 항목(로컬 이미지 폴더의 위치)을 이번 작업에 포함할지 승인받는다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
+1. 1-5 ③의 구현 계획을 쓰고 승인받는다. 설계는 승인됐다: `docs/superpowers/specs/2027-01-01-run-metrics-docs-design.md`. 백로그의 "로컬 이미지 폴더의 위치"도 함께 끝내기로 승인받았다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
 
 ## 로컬 실행
 
@@ -51,15 +51,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
-1-5 ③의 설계 방향. 아래는 모두 추천안이며 아직 결정되지 않았다. 승인받으면 짧은 설계 문서를 쓰고 구현 계획으로 넘어간다.
-
-- 전체 실행: 저장소 루트에 `compose.yaml`을 새로 두고, 개발용 `infra/docker/compose.yaml`과 DB·이미지 볼륨을 나눈다. 같은 DB를 쓰면 이미지 폴더가 달라 상품 사진이 깨진다.
-- 이미지: 상품 사진을 커밋하기 전까지 다른 컴퓨터의 Compose 실행에는 대체 그림이 나온다. 사용자는 어디서 실행해도 같은 데이터가 채워지기를 원하므로, 첫 실행 때 전용 볼륨에 예시 데이터를 채우는 방식을 추천했다.
-- 예시 주문: 지금은 만들지 않아 첫 실행 때 관리자 주문 화면이 비어 있다. 넣을지 묻는다.
-- 백로그의 "로컬 이미지 폴더 위치"를 이번 작업에 포함할지
-- 지표: 별도 관리 포트의 Prometheus 형식. 결제 호출은 자동 지표, 메일 발송은 직접 잰다.
-- CI의 E2E를 전체 실행 Compose로 돌리기
-- 한국어 README와 `docs/decisions/`의 기술 결정 기록 6개
+없음
 
 ## 1단계 분할 (승인됨)
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 승인됨, 구현 완료 (2026-12-30). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
 **Goal:** 회원이 마킹과 배지를 골라 장바구니에 담고, 배송비가 포함된 금액을 확인해 주문하면 재고를 10분간 선점한다. 취소하거나 만료되면 선점을 푼다.
 
