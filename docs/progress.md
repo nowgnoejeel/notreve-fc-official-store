@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ③의 구현 계획을 쓰고 승인받는다. 설계는 승인됐다: `docs/superpowers/specs/2027-01-01-run-metrics-docs-design.md`. 백로그의 "로컬 이미지 폴더의 위치"도 함께 끝내기로 승인받았다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
+1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 1(지표와 관리 포트)부터 직접 구현한다. 백로그의 "로컬 이미지 폴더의 위치"도 함께 끝내기로 승인받았다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
 
 ## 로컬 실행
 
