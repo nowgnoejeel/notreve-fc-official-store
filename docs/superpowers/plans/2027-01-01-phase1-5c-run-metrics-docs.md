@@ -124,12 +124,12 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 - Consumes: Task 1의 readiness 주소와 `MANAGEMENT_SERVER_ADDRESS`
 - Produces: Compose 프로젝트 `notreve-fc-demo`, 서비스 `mysql`, `mailpit`, `payment-gateway`, `store`, `web`, 볼륨 `mysql-data`, `product-images`. 컨테이너 안의 스토어 주소는 `http://store:8080`
 
-- [ ] **Step 1: 저장소 설정을 바꾼다.** `.gitignore`의 `docs/product-image/`를 `docs/product-image/*`와 `!docs/product-image/README.md`로 바꾼다. `.dockerignore`는 전부 제외한 뒤 `apps`와 `docs/product-image`만 넣고, `build`, `.gradle`, `.local`, `node_modules`, `.next`, `test-results`, `playwright-report`를 다시 뺀다. 확인: `git status`에 상품 사진이 나오지 않는다.
-- [ ] **Step 2: Dockerfile 세 개를 쓴다.** 빌드와 실행 단계를 나누고 root가 아닌 사용자로 실행한다. Gradle과 npm의 내려받은 파일은 BuildKit 캐시에 둔다.
+- [x] **Step 1: 저장소 설정을 바꾼다.** `.gitignore`의 `docs/product-image/`를 `docs/product-image/*`와 `!docs/product-image/README.md`로 바꾼다. `.dockerignore`는 전부 제외한 뒤 `apps`와 `docs/product-image`만 넣고, `build`, `.gradle`, `.local`, `node_modules`, `.next`, `test-results`, `playwright-report`를 다시 뺀다. 확인: `git status`에 상품 사진이 나오지 않는다.
+- [x] **Step 2: Dockerfile 세 개를 쓴다.** 빌드와 실행 단계를 나누고 root가 아닌 사용자로 실행한다. Gradle과 npm의 내려받은 파일은 BuildKit 캐시에 둔다.
   - `store`: `bootJar`를 만들고 `docs/product-image`를 `/app/sample-images`로 복사한다. `/data/images`를 실행 사용자의 소유로 미리 만들어야 새 볼륨에 쓸 수 있다.
   - `payment-gateway`: `bootJar`만 실행한다.
   - `web`: 빌드 인자 `API_URL`로 `next build`를 하고 `public/`을 포함해 `next start`로 실행한다.
-- [ ] **Step 3: `compose.yaml`을 쓴다.**
+- [x] **Step 3: `compose.yaml`을 쓴다.**
 
 | 서비스 | 환경 변수 | 시작 조건 |
 |---|---|---|
@@ -139,7 +139,7 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | `web` | 빌드 인자와 실행 환경 모두 `API_URL=http://store:8080` | `store`가 정상 |
 
   `store`의 healthcheck는 `/actuator/health/readiness`, `web`은 첫 화면의 200을 본다.
-- [ ] **Step 4: 검사 환경에서 확인한다.**
+- [x] **Step 4: 검사 환경에서 확인한다.**
 
 | 상황 | 기대 결과 |
 |---|---|
@@ -152,7 +152,7 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | 관리자로 사진을 올린 뒤 `down` → `up` | 같은 주소의 사진이 200 |
 | 실행 전후의 개발용 DB `select count(*) from product_image`와 `.local/images`의 파일 수 | 같음 |
 
-- [ ] **Step 5: 백로그에서 이미지 폴더 항목을 지우고 커밋한다.** `build(docker): 전체 스토어를 한 번에 실행하는 Compose 추가`
+- [x] **Step 5: 백로그에서 이미지 폴더 항목을 지우고 커밋한다.** `build(docker): 전체 스토어를 한 번에 실행하는 Compose 추가`
 
 ### Task 3: 예시 주문
 

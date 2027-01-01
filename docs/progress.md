@@ -5,14 +5,22 @@
 ## 현재 위치
 
 - 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 완료, 1-5 ① 완료, 카테고리 구조 개편 완료, 1-5 ② 완료
-- 브랜치: `develop`. 1-5 ③에 앞서 로고, 배너, 배지의 수정한 이미지를 저장소에 추가했다.
-- 갱신일: 2027-01-01
+- 브랜치: `feature/full-compose`(1-5 ③의 Task 2~4). 지표는 `develop`에 병합했다.
+- 갱신일: 2027-01-02
 
 ## 다음 할 일
 
-1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 2(전체 실행 Compose)부터 직접 구현한다. Task 1은 끝났다. 백로그의 "로컬 이미지 폴더의 위치"도 함께 끝내기로 승인받았다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
+1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 3(예시 주문)부터 `feature/full-compose` 브랜치에서 직접 구현한다. Task 1, 2는 끝났다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
 
 ## 로컬 실행
+
+스토어 전체를 컨테이너로 실행한다. 아래 개발용 서버와 포트가 겹치므로 둘 중 하나만 켠다. 데이터는 개발용과 따로 저장한다.
+
+```bash
+docker compose up --build
+```
+
+개발할 때는 MySQL과 Mailpit만 컨테이너로 실행한다.
 
 ```bash
 docker compose -f infra/docker/compose.yaml up -d --wait
