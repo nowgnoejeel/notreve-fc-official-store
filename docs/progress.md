@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면을 계획한다.
+1. 1-5 ② 관리자 화면의 구현 계획을 쓴다. 설계는 `docs/superpowers/specs/2027-01-01-admin-web-design.md`에 있고, 시안 `.superpowers/mockups/admin-web.html`은 승인됨(2027-01-01).
 
 ## 로컬 실행
 
