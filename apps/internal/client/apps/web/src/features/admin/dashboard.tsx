@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { adminHref } from './admin-search';
 import { adminMessages } from './messages';
 import { useOrderCount } from './orders';
+import { PageTitle } from './page-parts';
 import { useOpenReviewCount } from './payment-reviews';
 import { useLowStockCount } from './stock';
 
@@ -18,7 +19,7 @@ export function Dashboard() {
   const lowStock = useLowStockCount();
   return (
     <>
-      <h1 className="mb-5.5 text-2xl font-semibold">{adminMessages.dashboard}</h1>
+      <PageTitle title={adminMessages.dashboard} />
       <h2 className="mb-3.5 font-semibold">{adminMessages.toDo}</h2>
       <ul className="max-w-[760px] border-t border-ink">
         <Task

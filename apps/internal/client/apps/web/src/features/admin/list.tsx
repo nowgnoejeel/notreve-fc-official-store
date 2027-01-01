@@ -6,13 +6,11 @@ import type { FormEvent, ReactNode } from 'react';
 
 import { buttonStyles } from '@/components/button';
 import { Select } from '@/components/select';
+import { MAX_QUERY_LENGTH } from '@/features/catalog/product-search';
 import { textOf } from '@/lib/form';
 
 import { adminHref } from './admin-search';
 import { adminMessages } from './messages';
-
-/** 백엔드가 받는 검색어의 길이 */
-const MAX_QUERY_LENGTH = 50;
 
 /**
  * 목록의 상태 선택과 검색. 바꾸면 첫 페이지로 간다.

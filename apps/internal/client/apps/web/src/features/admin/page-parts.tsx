@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import { useId, type ReactNode } from 'react';
+
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="mb-2 inline-block text-sm text-link underline-offset-4 hover:underline">
+      <span aria-hidden="true">← </span>
+      {children}
+    </Link>
+  );
+}
+
+/** @param children 제목 옆에 둘 상태나 버튼 */
+export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="mb-5.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <h1 className="text-2xl font-semibold wrap-anywhere">{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+/** 처리에 성공했다는 알림 */
+export function Notice({ message }: { message: string | null }) {
+  return (
+    <div role="status">
+      {message && <p className="mb-4.5 bg-[#eaf4e9] px-3.5 py-2.5 text-sm font-semibold text-success">{message}</p>}
+    </div>
+  );
+}
+
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId} className="border-t border-line py-5.5">
+      <h2 id={titleId} className="mb-3.5 font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}

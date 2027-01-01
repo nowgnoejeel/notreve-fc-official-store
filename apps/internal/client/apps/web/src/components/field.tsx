@@ -62,6 +62,27 @@ export function SelectField({ label, error, className, ...props }: FieldProps & 
   );
 }
 
+/** 여러 줄 입력 칸. 글이 라벨 밑으로 지나가지 않게 라벨은 칸 위에 둔다. */
+export function TextareaField({
+  label,
+  error,
+  className,
+  required,
+  ...props
+}: FieldProps & Omit<ComponentProps<'textarea'>, 'id'>) {
+  const id = useId();
+  return (
+    <FieldFrame id={id} label={label} error={error} className={className} required={required} labelStyle="above">
+      <textarea
+        {...props}
+        {...controlProps(id, error)}
+        aria-required={required}
+        className={`block w-full rounded-[3px] border bg-[#fcfcfc] px-3 py-2.5 ${borderOf(error)}`}
+      />
+    </FieldFrame>
+  );
+}
+
 function FieldFrame({
   id,
   label,

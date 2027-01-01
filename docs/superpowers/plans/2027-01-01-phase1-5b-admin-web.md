@@ -193,7 +193,7 @@
 - `FormDialog({ title, submitLabel, closeLabel, onSubmit, pending, error, children })`: 기존 `modal` 모양의 `<dialog>`. 처리하는 동안 두 버튼을 막고, 실패하면 입력을 남긴 채 오류를 보여준다. Task 6~9도 쓴다.
 - 주소: `/admin/orders?status=&q=&orderId=&page=`. `q`는 주문번호, `orderId`는 결제 확인에서 오는 링크에만 쓴다. `orderId`로 걸렀을 때는 `Show all orders` 링크를 보여준다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -205,11 +205,11 @@
 | E2E `없는_페이지에서_첫_페이지로_간다` | `/admin/orders?page=999` → `Back to first page` → 주문이 보임 |
 | E2E `주문_화면이_모바일에서_가로로_넘치지_않는다` | 목록, 상세, 취소 창 |
 
-- [ ] **Step 2:** `npm test`, `npx playwright test --project=admin --no-deps` → FAIL
-- [ ] **Step 3: 구현한다.** 발송 창에는 `The tracking number cannot be changed later.`, 취소 창에는 전액 환불 안내를 둔다. 마킹 제작 중이면 `Customised items are never returned to stock once customising has started.`를 더한다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 주문 처리 화면 추가`
+- [x] **Step 2:** `npm test`, `npx playwright test --project=admin --no-deps` → FAIL
+- [x] **Step 3: 구현한다.** 발송 창에는 `The tracking number cannot be changed later.`, 취소 창에는 전액 환불 안내를 둔다. 마킹 제작 중이면 `Customised items are never returned to stock once customising has started.`를 더한다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 주문 처리 화면 추가`
 
 ### Task 6: 재고 관리
 

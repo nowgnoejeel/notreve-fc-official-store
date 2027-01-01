@@ -88,3 +88,22 @@ export async function addToCart(
   }
   await expect(page.getByRole('status')).toContainText('Added to your cart.');
 }
+
+/** 새로 가입한 고객으로 상품 하나를 주문하고 결제한다. 끝나면 주문 상세에 있다. */
+export async function placeOrder(
+  page: Page,
+  item: Parameters<typeof addToCart>[1],
+  card = 'Approved',
+): Promise<string> {
+  await signUpAndLogin(page);
+  await addAddress(page, 'GB');
+  await addToCart(page, item);
+  await page.goto('/checkout');
+  await page.getByRole('radio', { name: card, exact: true }).check();
+  if (item.marking || item.badge) {
+    await page.getByRole('checkbox', { name: 'I understand that customised items' }).check();
+  }
+  await page.getByRole('button', { name: /^Pay £/ }).click();
+  await expect(page).toHaveURL(/\/orders\/[^/]+$/);
+  return page.url().split('/').at(-1)!;
+}
