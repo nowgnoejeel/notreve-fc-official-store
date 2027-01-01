@@ -10,8 +10,7 @@
 
 ## 다음 할 일
 
-1. 개발용 DB를 비우고 새로 만든다. 카테고리 구조 개편 전의 예시 상품이 들어 있어, 그대로 실행하면 일부 카테고리가 정확하지 않게 옮겨진다. 지금 내용을 사용자에게 보여주고 승인받은 뒤에 한다. 그전까지는 아래 "별도 DB로 실행"을 쓰고, 끝나면 별도 DB를 지운다.
-2. 1-5 ② 관리자 화면을 계획한다.
+1. 1-5 ② 관리자 화면을 계획한다.
 
 ## 로컬 실행
 
@@ -27,16 +26,6 @@ cd apps/internal/service
 ```bash
 cd apps/external/payment-gateway
 ./gradlew bootRun
-```
-
-별도 DB로 실행: 개발용 DB를 새로 만든 다음 이 항목과 컨테이너 `notreve-store-category-mysql`, 이미지 폴더 `apps/internal/service/apps/api/.local/images-category`를 지운다.
-
-```bash
-docker compose -f infra/docker/compose.yaml up -d --wait mailpit
-docker start notreve-store-category-mysql   # 3307 포트
-cd apps/internal/service
-SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3307/store STORE_IMAGES_DIRECTORY=./.local/images-category \
-  ./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'
 ```
 
 고객 화면은 Node.js 26으로 실행한다. 스토어의 API가 바뀌면 `npm run api:generate`로 타입을 다시 만든다.
@@ -65,7 +54,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
-- 개발용 DB를 비우고 새로 만드는 것
+없음
 
 ## 1단계 분할 (승인됨)
 
