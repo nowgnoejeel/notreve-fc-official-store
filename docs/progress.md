@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 9(카테고리, 배지, 선수 관리)까지 마쳤고, 다음은 계획의 마무리다. 전체 검사와 브랜치 리뷰를 마쳤고, 리뷰의 지적 가운데 미루기로 한 7건을 백로그에 적는 일이 남았다. 작업하며 정한 것과 검사 방법은 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/progress.md`(Git에 없음)에 있다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
+1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 9(카테고리, 배지, 선수 관리)까지 마쳤고, 다음은 계획의 마무리다. 전체 검사와 브랜치 리뷰를 마쳤고, `develop` 병합 승인을 기다린다. 병합할 때 1-5 ②를 완료로 바꾸고 다음 할 일을 1-5 ③으로 바꾼다. 작업하며 정한 것과 검사 방법은 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/progress.md`(Git에 없음)에 있다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
 
 ## 로컬 실행
 
@@ -54,7 +54,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
-없음
+- 관리자 화면을 `develop`에 병합(`merge: 관리자 화면`)
 
 ## 1단계 분할 (승인됨)
 
