@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-- 상태: 승인됨 (2027-01-01). 실행 방식은 직접 구현(`superpowers:executing-plans`)
+- 상태: 완료 (2027-01-01 승인, 같은 날 구현). 실행 방식은 직접 구현(`superpowers:executing-plans`)
 
-**Goal:** 관리자가 카테고리를 관리하고, 고객은 메뉴로 들어가 현재 목록에 맞는 필터로 상품을 찾는다.
+**Goal:** 관리자가 카테고리를 관리하고, 고객은 메뉴로 들어가 카테고리에 맞는 필터로 상품을 찾는다.
 
-**Architecture:** 카테고리는 `catalog` 모듈의 엔티티로 만들고, 묶음·상품 유형·대상·메뉴는 코드의 enum으로 고정한다. 상품은 카테고리 하나를 참조하고, 시즌·마킹·배지 규칙은 카테고리의 상품 유형으로 판단한다. 필터는 목록과 같은 조건을 쓰는 별도 API가 계산하고, 화면은 받은 값만 보여준다.
+**Architecture:** 카테고리는 `catalog` 모듈의 엔티티로 만들고, 묶음·상품 유형·대상은 코드의 enum으로, 메뉴는 화면 코드의 조건 조합으로 고정한다. 상품은 카테고리 하나를 참조하고, 시즌·마킹·배지 규칙은 카테고리의 상품 유형으로 판단한다. 카테고리와 필터의 값은 별도 API가 계산하고, 화면은 받은 값만 보여준다.
 
 **Tech Stack:** 지금 쓰는 것만 쓴다. Java 25, Spring Boot 4.2.1, JPA, Flyway, MySQL 9.7, Testcontainers, Next.js 16.5.3, Vitest, Playwright
 
@@ -18,7 +18,7 @@
 
 | 항목 | 결정 | 고르지 않은 안 | 이유 |
 |---|---|---|---|
-| A. 필터의 값을 구하는 방법 | 항목마다 `select distinct` 쿼리 하나씩, 모두 4개 | 조건에 맞는 상품을 모두 읽어 메모리에서 집계: 쿼리는 적지만 상품이 늘수록 느려짐 | 항목마다 적용할 조건이 다르고, 쿼리 수가 상품 수와 관계없이 같다 |
+| A. 필터의 값을 구하는 방법 | 항목마다 `select distinct` 쿼리 하나씩, 모두 4개. Task 5에서 클리어런스 상품이 있는지 확인하는 쿼리 1개를 더했다 | 조건에 맞는 상품을 모두 읽어 메모리에서 집계: 쿼리는 적지만 상품이 늘수록 느려짐 | 항목마다 적용할 조건이 다르고, 쿼리 수가 상품 수와 관계없이 같다 |
 | B. 카테고리 동시 변경 | 배지처럼 `category_list` 한 행을 먼저 잠가 차례로 처리 | 고유 제약만 사용: 코드는 적지만 순서 번호가 겹치거나 교착될 수 있음 | 관리자가 가끔 하는 작업이라 기다려도 되고, 이미 쓰는 방식이다 |
 | C. 브랜치 | `feature/category` 하나에서 Task별로 커밋하고 마지막에 한 번 병합 | Task마다 병합: 단위는 작지만 API만 바뀐 동안 `develop`의 고객 화면이 깨짐 | 상품 API의 형태가 바뀌어 화면과 함께 병합해야 한다 |
 
@@ -49,7 +49,7 @@
 
 1. 예전 주소 `/products?category=KIT`: 오류 없이 전체 상품을 보여줌 (Task 4)
 2. 보고 있던 카테고리가 삭제된 주소: 오류 화면 대신 `No products found.`를 보여줌 (Task 3, 4)
-3. `/products?menu=WOMEN&audience=MEN`처럼 어긋난 조건: 대상을 빼고 여성 상품을 보여줌 (Task 4)
+3. `/products?group=KITS&category=4`처럼 어긋난 조건: 묶음을 빼고 카테고리의 상품을 보여줌 (Task 5에서 `menu=WOMEN&audience=MEN`을 대체)
 4. 같은 이름이 있는 묶음으로 카테고리를 옮김: 409로 거절하고 원래 묶음에 남음 (Task 1)
 5. 클리어런스를 켜둔 채 할인가만 지움: 400으로 거절하고 기존 값을 유지함 (Task 2)
 
@@ -60,12 +60,13 @@
 | 파일 | 책임 |
 |---|---|
 | `domain/Category.java` | 카테고리 엔티티. 지금의 같은 이름 enum을 대체한다 |
-| `domain/{CategoryGroup,ProductType,Audience,Menu}.java` | 코드에 고정한 묶음, 상품 유형, 대상, 메뉴 |
+| `domain/{CategoryGroup,ProductType,Audience}.java` | 코드에 고정한 묶음, 상품 유형, 대상 |
 | `domain/CategoryRepository.java`, `application/CategoryService.java` | 카테고리 조회, 잠금, 관리 |
 | `web/CategoryAdminController.java` | 관리자 API |
 | `application/ProductFilterQuery.java` | 조건에 맞는 상품에 있는 값을 찾는 쿼리 |
 | `db/migration/V21__category.sql`, `V22__product_category_id.sql` | 카테고리와 기본 데이터, 상품 이전 |
 | 화면의 `src/features/catalog/product-filters.tsx` | 받은 필터 값을 보여줌 |
+| 화면의 `src/features/catalog/menus.ts` | 메뉴의 이름과 조건 조합 |
 
 ---
 
@@ -95,7 +96,7 @@
 | `CATEGORY_IN_USE` | 409 | Categories with products cannot be deleted. |
 | `CATEGORY_ORDER_INVALID` | 400 | Please include every category in the group exactly once. |
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** `StoreTables.clear`는 상품을 지운 뒤 ID가 26보다 큰 카테고리를 지우고 기본 카테고리의 `sort_order`를 `id`로 되돌린다. 이름, 묶음 변경과 삭제는 테스트에서 추가한 카테고리로만 확인한다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** `StoreTables.clear`는 상품을 지운 뒤 ID가 26보다 큰 카테고리를 지우고 기본 카테고리의 `sort_order`를 `id`로 되돌린다. 이름, 묶음 변경과 삭제는 테스트에서 추가한 카테고리로만 확인한다.
 
 | 테스트 | 확인 |
 |---|---|
@@ -109,10 +110,10 @@
 | `같은_카테고리를_동시에_추가하면_한_건만_성공한다` | `Concurrently.send(5, …)` → 201 한 건, 409 네 건 |
 | `고객은_카테고리를_관리할_수_없다` | 고객의 조회와 추가 → 403 |
 
-- [ ] **Step 2:** `cd apps/internal/service && ./gradlew :apps:api:test --tests '*CategoryAdminTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 바꾸는 작업은 모두 `lockList()`를 먼저 부른다. 이름 중복은 `BadgeService`처럼 고유 제약 위반을 오류 코드로 바꾼다. 순서 API의 본문은 `{"group": "KITS", "categoryIds": [3, 1, 2]}`다. `CATEGORY_IN_USE`는 상품이 카테고리를 참조하는 Task 2에서 쓴다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 카테고리 관리 추가`
+- [x] **Step 2:** `cd apps/internal/service && ./gradlew :apps:api:test --tests '*CategoryAdminTest'` → FAIL
+- [x] **Step 3: 구현한다.** 바꾸는 작업은 모두 `lockList()`를 먼저 부른다. 이름 중복은 `BadgeService`처럼 고유 제약 위반을 오류 코드로 바꾼다. 순서 API의 본문은 `{"group": "KITS", "categoryIds": [3, 1, 2]}`다. `CATEGORY_IN_USE`는 상품이 카테고리를 참조하는 Task 2에서 쓴다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 카테고리 관리 추가`
 
 ### Task 2: 상품을 새 카테고리로 전환
 
@@ -142,7 +143,7 @@
 | `BADGE_NOT_ALLOWED` (문구 변경) | 400 | Badges can only be linked to kit shirts. |
 | `BADGE_STILL_LINKED` (문구 변경) | 409 | Please unlink all badges before moving the product out of kit shirts. |
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** 기존 테스트의 분류 입력은 새 형식으로 바꾼다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** 기존 테스트의 분류 입력은 새 형식으로 바꾼다.
 
 | 테스트 | 확인 |
 |---|---|
@@ -158,8 +159,8 @@
 | `ProductBrowseTest` 수정 | `categoryId`, `audience`, `size`, `kitType`을 각각, 그리고 함께 적용. 상세의 `category.group`은 `KITS`, `category.name`은 `Shirts` |
 | `LocalCatalogSeederTest` 수정 | 상품 20개 유지. 클리어런스는 `2025-26 Training T-Shirt` 하나 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.catalog.*'` → FAIL
-- [ ] **Step 3: 구현한다.** 상품을 등록하거나 수정할 때는 상품 행, 카테고리 행(`findByIdForShare`) 순서로 잠근다. 삭제는 카테고리 목록과 행을 잠근 뒤 상품이 있는지 확인한다. 예시 상품은 아래처럼 옮긴다.
+- [x] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.catalog.*'` → FAIL
+- [x] **Step 3: 구현한다.** 상품을 등록하거나 수정할 때는 상품 행, 카테고리 행(`findByIdForShare`) 순서로 잠근다. 삭제는 카테고리 목록과 행을 잠근 뒤 상품이 있는지 확인한다. 예시 상품은 아래처럼 옮긴다.
 
 | 예시 상품 | 카테고리 | 대상 |
 |---|---|---|
@@ -171,14 +172,16 @@
 | Classic Scarf | Accessories의 Scarves & Gloves | 없음 |
 | Club Mug | Accessories의 Mugs & Glassware | 없음 |
 
-- [ ] **Step 4:** `./gradlew build` → 성공. 장바구니, 주문, 결제 테스트도 통과한다.
-- [ ] **Step 5: 커밋** `feat(catalog): 상품의 종류, 대상, 클리어런스 분리`
+- [x] **Step 4:** `./gradlew build` → 성공. 장바구니, 주문, 결제 테스트도 통과한다.
+- [x] **Step 5: 커밋** `feat(catalog): 상품의 종류, 대상, 클리어런스 분리`
 
 ### Task 3: 메뉴와 필터 조회
 
+> 구현한 뒤 Task 5에서 `menu`를 없애고 카테고리를 찾는 조건을 바꿨다. 아래는 처음 계획이며, 지금 규칙은 Task 5와 설계 문서 6장을 따른다.
+
 **Files:**
 - Create: `domain/Menu.java`, `application/ProductFilterQuery.java`
-- Modify: `domain/ProductSpecifications.java`, `application/ProductQueryService.java`, `web/ProductController.java`, `LocalCatalogSeederTest.java`
+- Modify: `domain/{ProductSpecifications,Category}.java`, `application/{ProductQueryService,CategoryService}.java`, `web/ProductController.java`, `LocalCatalogSeederTest.java`
 - Test: `catalog/ProductBrowseTest.java`, Create `catalog/ProductFilterTest.java`
 
 **Interfaces:**
@@ -191,7 +194,7 @@
 
 카테고리는 묶음과 `sortOrder` 순서로, 나머지는 enum을 선언한 순서로 정렬한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -206,12 +209,14 @@
 | `ProductFilterTest.상품이_늘어도_쿼리_수가_같다` | 상품 2개와 20개일 때 같은 횟수. `ProductBrowseTest`의 방식을 따른다 |
 | `ProductFilterTest.잘못된_조건은_입력_오류다` | `menu=NONE`, `categoryId=abc`, `audience=BABY`, 51자 검색어 → 400 `INVALID_INPUT` |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ProductBrowseTest' --tests '*ProductFilterTest'` → FAIL
-- [ ] **Step 3: 구현한다.** `ProductFilterQuery`는 목록과 같은 `Specification<Product>`를 받아 `select distinct`로 값을 찾는다. 항목마다 `ProductCondition`에서 그 항목만 `null`로 바꾼 조건을 쓴다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 메뉴와 상품에 맞는 필터 조회 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ProductBrowseTest' --tests '*ProductFilterTest'` → FAIL
+- [x] **Step 3: 구현한다.** `ProductFilterQuery`는 목록과 같은 `Specification<Product>`를 받아 `select distinct`로 값을 찾는다. 항목마다 `ProductCondition`에서 그 항목만 `null`로 바꾼 조건을 쓴다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 메뉴와 상품에 맞는 필터 조회 추가`
 
 ### Task 4: 고객 화면과 예시 상품
+
+> 구현한 뒤 Task 5에서 메뉴, 필터, 제목, 이동 경로를 바꿨다. 아래의 화면 규칙과 테스트는 처음 계획이며, 지금 규칙은 Task 5와 설계 문서 6장을 따른다.
 
 **Files:**
 - Modify (백엔드): `seed/{LocalCatalogSeeder,SampleImage}.java`, `LocalCatalogSeederTest.java`
@@ -252,7 +257,7 @@
 - 상품 상세의 이동 경로는 `Home / Kits / Shirts / 상품명`이다. 구분 기호는 지금의 `/`를 유지한다. 묶음은 같은 이름의 메뉴로, 카테고리는 `category`만 있는 목록으로 연결한다.
 - 홈의 배너와 목록, 바닥글은 같은 이름의 메뉴로 연결한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -266,17 +271,41 @@
 | E2E `한_페이지에_보여줄_개수를_고른다` 수정 | 2페이지 `13 - 24 of 28`, 24개를 고르면 `1 - 24 of 28` |
 | E2E `모바일에서_가로로_넘치지_않는다` 수정 | `/products?menu=MEN`을 더하고, 필터를 펼친 상태도 확인 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*LocalCatalogSeederTest'` → FAIL. 예시 상품을 구현하고 다시 실행 → PASS
-- [ ] **Step 3: 커밋** `feat(catalog): 카테고리별 예시 상품 10개 추가`
-- [ ] **Step 4: 실행할 DB를 준비한다.** E2E에는 새 예시 데이터가 필요하다. 개발용 DB를 비워도 되는지 사용자에게 묻고, 승인받은 방법으로 스토어를 `local`로 실행한다.
-- [ ] **Step 5:** `npm run api:generate` 후 `npm test`와 `npm run test:e2e` → FAIL
-- [ ] **Step 6: 화면을 구현한다.** 목록과 필터는 서버에서 동시에 요청한다. 필터는 지금처럼 링크로 만들어 자바스크립트 없이도 동작하게 하고, 정렬 폼은 새 조건을 모두 유지한다.
-- [ ] **Step 7:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공. `api:generate`를 다시 실행해도 생성 파일이 바뀌지 않는다.
-- [ ] **Step 8: 화면을 확인받는다.** 실제 화면을 띄워 사용자가 메뉴, 필터, 이동 경로를 PC와 모바일 폭에서 확인하고 고칠 점을 반영한다.
-- [ ] **Step 9: 커밋** `feat(web): 메뉴와 카테고리에 맞는 상품 필터 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*LocalCatalogSeederTest'` → FAIL. 예시 상품을 구현하고 다시 실행 → PASS
+- [x] **Step 3: 커밋** `feat(catalog): 카테고리별 예시 상품 10개 추가`
+- [x] **Step 4: 실행할 DB를 준비한다.** E2E에는 새 예시 데이터가 필요하다. 개발용 DB는 그대로 두고 별도 DB를 만들어 스토어를 `local`로 실행한다(승인됨). `develop`에 병합한 뒤 다시 승인받아 개발용 DB를 비우고 새로 만든 다음 별도 DB를 지운다.
+- [x] **Step 5:** `npm run api:generate` 후 `npm test`와 `npm run test:e2e` → FAIL
+- [x] **Step 6: 화면을 구현한다.** 목록과 필터는 서버에서 동시에 요청한다. 필터는 지금처럼 링크로 만들어 자바스크립트 없이도 동작하게 하고, 정렬 폼은 새 조건을 모두 유지한다.
+- [x] **Step 7:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공. `api:generate`를 다시 실행해도 생성 파일이 바뀌지 않는다.
+- [x] **Step 8: 화면을 확인받는다.** 실제 화면을 띄워 사용자가 메뉴, 필터, 이동 경로를 PC와 모바일 폭에서 확인하고 고칠 점을 반영한다.
+- [x] **Step 9: 커밋** `feat(web): 메뉴와 카테고리에 맞는 상품 필터 추가`
+
+### Task 5: 메뉴를 필터 조합의 진입점으로 변경
+
+Task 4의 화면을 확인하면서 사용자가 메뉴의 뜻을 바로잡아 더한 작업이다(2027-01-01 승인). 제목, 이동 경로, 카테고리와 필터의 관계도 화면을 보며 함께 정했다. 바뀐 규칙은 설계 문서 6장에 있다.
+
+**Files:**
+- Delete: `domain/Menu.java`
+- Modify (백엔드): `application/ProductQueryService.java`, `web/ProductController.java`, `seed/LocalCatalogSeeder.java`(이름과 주석), `{ProductBrowseTest,ProductFilterTest,CategoryAdminTest,LocalCatalogSeederTest}.java`
+- Create (화면): `src/features/catalog/{menus,menus.test}.ts`
+- Modify (화면): Task 4의 화면 파일과 테스트(`breadcrumb.tsx`는 Task 4 이전으로 되돌림), `packages/api-client`의 생성 파일
+
+**Interfaces:**
+- `ProductCondition(CategoryGroup group, Long categoryId, Audience audience, boolean clearance, KitType kitType, Size size, String keyword)`
+- `GET /api/products`, `GET /api/products/filters`: `menu` 대신 `group`, `clearance`. `clearance`는 `true`일 때만 조건으로 쓴다.
+- `ProductFiltersResponse`에 `boolean clearance` 추가. 클리어런스 상품이 있거나 이미 골랐으면 `true`
+- 카테고리의 값은 검색어만으로 찾는다. 나머지 항목의 값은 자신을 뺀 모든 조건으로 찾는다.
+- `menus.ts`의 `MENUS`: 메뉴마다 이름과 `ProductSearch`의 조건. `labels.ts`의 `menuLabel`은 지운다.
+- `ProductSearch`: `menu` 대신 `group`, `clearance`. `group`과 `category`가 모두 있으면 `category`만 쓴다.
+
+- [x] **Step 1:** 백엔드 테스트를 새 조건으로 바꾸고 실패를 확인한 뒤 구현한다.
+- [x] **Step 2:** `npm run api:generate` 후 화면 테스트를 바꾸고 실패를 확인한 뒤 구현한다.
+- [x] **Step 3:** 리뷰 지적 가운데 남은 것을 반영한다. 빈 필터 숨김, 링크 이름의 묶음, 카테고리 삭제와 상품 변경이 겹치는 테스트
+- [x] **Step 4:** 백엔드와 화면의 전체 검사 → 모두 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받고 커밋한다.
 
 ### 마무리
 
-- [ ] 브랜치 전체를 리뷰받고, 지적 사항을 확인해 반영한다.
-- [ ] `docs/progress.md`에서 카테고리 구조 개편을 완료로 바꾸고 다음 할 일을 1-5 ②로 바꾼다. 이 계획의 상태와 설계 문서에서 달라진 내용도 고친다.
-- [ ] 병합 커밋 `merge: 카테고리 구조 개편`을 승인받아 `develop`에 `--no-ff`로 병합하고 브랜치를 삭제한다.
+- [x] 브랜치 전체를 리뷰받고, 지적 사항을 확인해 반영한다. 리뷰 범위는 Task 4까지다.
+- [x] `docs/progress.md`에서 카테고리 구조 개편을 완료로 바꾸고 다음 할 일을 1-5 ②로 바꾼다. 이 계획의 상태와 설계 문서에서 달라진 내용도 고친다.
+- [x] 병합 커밋 `merge: 카테고리 구조 개편`을 승인받아 `develop`에 `--no-ff`로 병합하고 브랜치를 삭제한다.

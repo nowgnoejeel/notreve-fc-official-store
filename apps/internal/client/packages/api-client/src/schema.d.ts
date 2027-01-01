@@ -128,7 +128,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/badges/{id}": {
+    "/api/admin/categories/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -139,6 +139,38 @@ export interface paths {
         put: operations["change_3"];
         post?: never;
         delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/categories/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/badges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["change_4"];
+        post?: never;
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -480,7 +512,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/badges": {
+    "/api/admin/categories": {
         parameters: {
             query?: never;
             header?: never;
@@ -496,7 +528,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/products": {
+    "/api/admin/badges": {
         parameters: {
             query?: never;
             header?: never;
@@ -504,6 +536,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_5"];
+        put?: never;
+        post: operations["add_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -520,6 +568,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["filters"];
         put?: never;
         post?: never;
         delete?: never;
@@ -615,7 +679,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -631,7 +695,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -753,13 +817,26 @@ export interface components {
             price: number;
             /** Format: int32 */
             salePrice?: number;
-            categories: ("KIT" | "TRAINING" | "MEN" | "WOMEN" | "KIDS" | "RETRO" | "ACCESSORY" | "CLEARANCE")[];
+            /** Format: int64 */
+            categoryId: number;
+            /** @enum {string} */
+            audience?: "MEN" | "WOMEN" | "KIDS";
+            clearance: boolean;
             season?: string;
             /** @enum {string} */
             kitType?: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER";
             /** Format: int32 */
             markingPrice?: number;
             sizes?: ("XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE")[];
+        };
+        AdminCategoryResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            group: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+            name: string;
+            /** @enum {string} */
+            productType: "KIT_SHIRT" | "KIT_OTHER" | "GENERAL";
         };
         AdminProductResponse: {
             /** Format: int64 */
@@ -772,7 +849,10 @@ export interface components {
             price: number;
             /** Format: int32 */
             salePrice: number | null;
-            categories: ("KIT" | "TRAINING" | "MEN" | "WOMEN" | "KIDS" | "RETRO" | "ACCESSORY" | "CLEARANCE")[];
+            category: components["schemas"]["AdminCategoryResponse"];
+            /** @enum {string|null} */
+            audience: "MEN" | "WOMEN" | "KIDS" | null;
+            clearance: boolean;
             season: string | null;
             /** @enum {string|null} */
             kitType: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER" | null;
@@ -829,6 +909,16 @@ export interface components {
             name: string;
             /** Format: int32 */
             number: number;
+        };
+        CategoryChangeRequest: {
+            /** @enum {string} */
+            group: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+            name: string;
+        };
+        CategoryOrderRequest: {
+            /** @enum {string} */
+            group: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+            categoryIds: number[];
         };
         BadgeChangeRequest: {
             name: string;
@@ -984,6 +1074,13 @@ export interface components {
             reason: string;
             restock: boolean;
         };
+        CategoryAddRequest: {
+            /** @enum {string} */
+            group: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+            name: string;
+            /** @enum {string} */
+            productType: "KIT_SHIRT" | "KIT_OTHER" | "GENERAL";
+        };
         BadgeAddRequest: {
             name: string;
             /** Format: int32 */
@@ -1016,6 +1113,13 @@ export interface components {
             /** Format: int32 */
             price: number;
         };
+        CategoryOptionResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            group: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+            name: string;
+        };
         MarkingOptionResponse: {
             /** Format: int32 */
             price: number;
@@ -1037,7 +1141,7 @@ export interface components {
             price: number;
             /** Format: int32 */
             salePrice: number | null;
-            categories: ("KIT" | "TRAINING" | "MEN" | "WOMEN" | "KIDS" | "RETRO" | "ACCESSORY" | "CLEARANCE")[];
+            category: components["schemas"]["CategoryOptionResponse"];
             season: string | null;
             /** @enum {string|null} */
             kitType: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER" | null;
@@ -1052,6 +1156,13 @@ export interface components {
             /** @enum {string} */
             size: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
             soldOut: boolean;
+        };
+        ProductFiltersResponse: {
+            categories: components["schemas"]["CategoryOptionResponse"][];
+            audiences: ("MEN" | "WOMEN" | "KIDS")[];
+            clearance: boolean;
+            kitTypes: ("HOME" | "AWAY" | "THIRD" | "GOALKEEPER")[];
+            sizes: ("XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE")[];
         };
         OrderSummaryResponse: {
             orderNumber: string;
@@ -1568,6 +1679,74 @@ export interface operations {
         };
         requestBody: {
             content: {
+                "application/json": components["schemas"]["CategoryChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCategoryResponse"];
+                };
+            };
+        };
+    };
+    delete_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
                 "application/json": components["schemas"]["BadgeChangeRequest"];
             };
         };
@@ -1583,7 +1762,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2207,12 +2386,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BadgeResponse"][];
+                    "*/*": components["schemas"]["AdminCategoryResponse"][];
                 };
             };
         };
     };
     add_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryAddRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCategoryResponse"];
+                };
+            };
+        };
+    };
+    list_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BadgeResponse"][];
+                };
+            };
+        };
+    };
+    add_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2236,12 +2459,15 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
-                category?: "KIT" | "TRAINING" | "MEN" | "WOMEN" | "KIDS" | "RETRO" | "ACCESSORY" | "CLEARANCE";
-                size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
+                group?: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+                categoryId?: number;
+                audience?: "MEN" | "WOMEN" | "KIDS";
+                clearance?: boolean;
                 kitType?: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER";
+                size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
                 q?: string;
                 sort?: "LATEST" | "PRICE_ASC" | "PRICE_DESC";
                 page?: number;
@@ -2282,6 +2508,34 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProductResponse"];
+                };
+            };
+        };
+    };
+    filters: {
+        parameters: {
+            query?: {
+                group?: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
+                categoryId?: number;
+                audience?: "MEN" | "WOMEN" | "KIDS";
+                clearance?: boolean;
+                kitType?: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER";
+                size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductFiltersResponse"];
                 };
             };
         };
@@ -2395,7 +2649,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: {
                 resolved?: boolean;
@@ -2419,7 +2673,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: {
                 status?: "PENDING_PAYMENT" | "PAYMENT_CONFIRMING" | "PAID" | "PREPARING" | "MARKING" | "SHIPPED" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "EXPIRED";

@@ -10,7 +10,7 @@ import { productsHref } from '@/features/catalog/product-search';
 import { findProduct, type Product } from '@/features/catalog/products';
 import { PurchaseForm } from '@/features/catalog/purchase-form';
 import { brandImage, type BrandImageName } from '@/lib/brand-image';
-import { categoryLabel, type KitType } from '@/lib/labels';
+import { categoryGroupLabel, type KitType } from '@/lib/labels';
 
 const BACK_IMAGE: Record<KitType, BrandImageName> = {
   HOME: 'back-home',
@@ -39,12 +39,16 @@ export async function generateMetadata({ params }: PageProps<'/products/[id]'>):
 export default async function ProductPage({ params }: PageProps<'/products/[id]'>) {
   const product = await getProduct((await params).id);
   const soldOut = product.variants.every((variant) => variant.soldOut);
-  const category = product.categories[0];
+  const { category } = product;
 
   return (
     <>
       <Breadcrumb
-        links={category && [{ href: productsHref({ category }), label: categoryLabel[category] }]}
+        links={[
+          { href: productsHref(), label: catalogMessages.products },
+          { href: productsHref({ group: category.group }), label: categoryGroupLabel[category.group] },
+          { href: productsHref({ category: category.id }), label: category.name },
+        ]}
         current={product.name}
       />
       <div className="grid gap-4 px-4 pt-4 wide:grid-cols-[minmax(0,1fr)_minmax(0,470px)] wide:gap-11 wide:pl-7.5 wide:pr-13">

@@ -5,10 +5,13 @@ import java.util.List;
 import com.notrevefc.store.catalog.application.ProductQueryService;
 import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
+import com.notrevefc.store.catalog.application.ProductQueryService.ProductFilters;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductPage;
 import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
+import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -36,9 +39,15 @@ class ProductController {
     }
 
     @GetMapping
-    PageResponse<ListedProductResponse> list(@ParameterObject @Valid ProductListQuery query,
-            @ParameterObject @Valid PageQuery page) {
-        return PageResponse.of(productQueryService.list(query.toCondition(), page), ListedProductResponse::from);
+    PageResponse<ListedProductResponse> list(@ParameterObject @Valid ProductConditionQuery condition,
+            @ParameterObject ProductSortQuery sort, @ParameterObject @Valid PageQuery page) {
+        return PageResponse.of(productQueryService.list(condition.toCondition(), sort.sort(), page),
+                ListedProductResponse::from);
+    }
+
+    @GetMapping("/filters")
+    ProductFiltersResponse filters(@ParameterObject @Valid ProductConditionQuery condition) {
+        return ProductFiltersResponse.from(productQueryService.filters(condition.toCondition()));
     }
 
     @GetMapping("/{id}")
@@ -46,25 +55,37 @@ class ProductController {
         return ProductResponse.from(productQueryService.get(id));
     }
 
-    record ProductListQuery(
-            Category category,
+    /** @param clearance {@code true}일 때만 조건으로 쓴다. */
+    record ProductConditionQuery(
+            CategoryGroup group,
 
-            Size size,
+            Long categoryId,
+
+            Audience audience,
+
+            Boolean clearance,
 
             KitType kitType,
 
+            Size size,
+
             @jakarta.validation.constraints.Size(max = 50, message = "Search must be 50 characters or fewer.")
-            String q,
+            String q) {
 
-            ProductSort sort) {
-
-        ProductListQuery {
+        ProductConditionQuery {
             q = q == null || q.isBlank() ? null : q.strip();
-            sort = sort == null ? ProductSort.LATEST : sort;
         }
 
         private ProductCondition toCondition() {
-            return new ProductCondition(category, size, kitType, q, sort);
+            return new ProductCondition(group, categoryId, audience, Boolean.TRUE.equals(clearance), kitType, size,
+                    q);
+        }
+    }
+
+    record ProductSortQuery(ProductSort sort) {
+
+        ProductSortQuery {
+            sort = sort == null ? ProductSort.LATEST : sort;
         }
     }
 
@@ -77,15 +98,32 @@ class ProductController {
         }
     }
 
+    record CategoryOptionResponse(long id, CategoryGroup group, String name) {
+
+        private static CategoryOptionResponse from(Category category) {
+            return new CategoryOptionResponse(category.getId(), category.getGroup(), category.getName());
+        }
+    }
+
+    record ProductFiltersResponse(List<CategoryOptionResponse> categories, List<Audience> audiences,
+            boolean clearance, List<KitType> kitTypes, List<Size> sizes) {
+
+        private static ProductFiltersResponse from(ProductFilters filters) {
+            return new ProductFiltersResponse(
+                    filters.categories().stream().map(CategoryOptionResponse::from).toList(), filters.audiences(),
+                    filters.clearance(), filters.kitTypes(), filters.sizes());
+        }
+    }
+
     /** @param marking 이름과 번호를 마킹할 수 없으면 {@code null} */
     record ProductResponse(long id, String name, String description, int price, @Nullable Integer salePrice,
-            List<Category> categories, @Nullable String season, @Nullable KitType kitType, List<String> images,
+            CategoryOptionResponse category, @Nullable String season, @Nullable KitType kitType, List<String> images,
             List<SizeResponse> variants, @Nullable MarkingOptionResponse marking, List<BadgeOptionResponse> badges) {
 
         private static ProductResponse from(ProductPage product) {
             ProductDetails details = product.details();
             return new ProductResponse(product.id(), details.name(), details.description(), details.price(),
-                    details.salePrice(), details.categories().stream().sorted().toList(), details.season(),
+                    details.salePrice(), CategoryOptionResponse.from(product.category()), details.season(),
                     details.kitType(), product.imageFileNames().stream().map(ImageStorage::urlOf).toList(),
                     product.sizes().stream().map(SizeResponse::from).toList(),
                     details.markingPrice() == null ? null : MarkingOptionResponse.of(details.markingPrice(),

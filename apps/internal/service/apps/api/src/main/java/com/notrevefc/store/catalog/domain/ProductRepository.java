@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
+    /** 카테고리까지 함께 가져온다. */
+    @Query("select p from Product p join fetch p.category where p.id = :id and p.status = :status")
     Optional<Product> findByIdAndStatus(long id, ProductStatus status);
 
     /** 상품마다 정해진 순서로 반환한다. */

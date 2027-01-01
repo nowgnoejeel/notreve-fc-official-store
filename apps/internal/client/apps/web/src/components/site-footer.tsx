@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { MENUS } from '@/features/catalog/menus';
 import { productsHref } from '@/features/catalog/product-search';
-import { categoryLabel, commonMessages } from '@/lib/labels';
+import { commonMessages } from '@/lib/labels';
 
 export function SiteFooter() {
   const link = 'underline-offset-4 hover:underline';
@@ -17,13 +18,13 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link className={link} href={productsHref({ category: 'KIT' })}>
-                {categoryLabel.KIT}
+              <Link className={link} href={productsHref(MENUS.kits.search)}>
+                {MENUS.kits.label}
               </Link>
             </li>
             <li>
-              <Link className={link} href={productsHref({ category: 'CLEARANCE' })}>
-                {categoryLabel.CLEARANCE}
+              <Link className={link} href={productsHref(MENUS.clearance.search)}>
+                {MENUS.clearance.label}
               </Link>
             </li>
           </ul>

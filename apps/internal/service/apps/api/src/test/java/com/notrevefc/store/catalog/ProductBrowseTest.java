@@ -20,12 +20,15 @@ import com.notrevefc.store.IntegrationTest;
 import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.catalog.application.BadgeService;
+import com.notrevefc.store.catalog.application.CategoryService;
 import com.notrevefc.store.catalog.application.PlayerService;
 import com.notrevefc.store.catalog.application.ProductAdminService;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.Audience;
+import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductStatus;
+import com.notrevefc.store.catalog.domain.ProductType;
 import com.notrevefc.store.catalog.domain.Size;
 import com.notrevefc.store.inventory.Inventory;
 import jakarta.persistence.EntityManagerFactory;
@@ -59,6 +62,9 @@ class ProductBrowseTest {
 
     @Autowired
     ProductAdminService productAdminService;
+
+    @Autowired
+    CategoryService categoryService;
 
     @Autowired
     PlayerService playerService;
@@ -103,19 +109,77 @@ class ProductBrowseTest {
     }
 
     @Test
-    void 분류와_사이즈와_유니폼_종류로_거른다() throws Exception {
-        long menHome = onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.MEN), null), Size.M, Size.L);
-        long menAway = onSale(kit(KitType.AWAY, Set.of(Category.KIT, Category.MEN), null), Size.M);
-        long kidsHome = onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.KIDS), null), Size.AGE_7_8);
+    void 카테고리와_대상과_사이즈와_유니폼_종류로_거른다() throws Exception {
+        long menHome = onSale(kit(KitType.HOME, Audience.MEN, null), Size.M, Size.L);
+        long menAway = onSale(kit(KitType.AWAY, Audience.MEN, null), Size.M);
+        long kidsHome = onSale(kit(KitType.HOME, Audience.KIDS, null), Size.AGE_7_8);
         long training = onSale("트레이닝", 5000, null);
 
-        list("?category=KIT").andExpect(ids(kidsHome, menAway, menHome)).andExpect(totalCount(3));
-        list("?category=MEN").andExpect(ids(menAway, menHome));
+        list("?categoryId=1").andExpect(ids(kidsHome, menAway, menHome)).andExpect(totalCount(3));
+        list("?audience=MEN").andExpect(ids(menAway, menHome));
         list("?size=M").andExpect(ids(training, menAway, menHome));
         list("?kitType=HOME").andExpect(ids(kidsHome, menHome));
-        list("?category=MEN&size=L&kitType=HOME").andExpect(ids(menHome));
-        list("?category=KIDS&size=L").andExpect(jsonPath("$.items").value(empty())).andExpect(totalCount(0));
-        list("?category=&size=&kitType=&sort=").andExpect(totalCount(4));
+        list("?categoryId=1&audience=MEN&size=L&kitType=HOME").andExpect(ids(menHome));
+        list("?audience=KIDS&size=L").andExpect(jsonPath("$.items").value(empty())).andExpect(totalCount(0));
+        list("?categoryId=999999").andExpect(status().isOk()).andExpect(totalCount(0));
+        list("?categoryId=&audience=&size=&kitType=&sort=").andExpect(totalCount(4));
+    }
+
+    @Test
+    void 묶음과_대상과_클리어런스로_거른다() throws Exception {
+        long kit = onSale(kit(KitType.HOME, Audience.MEN, null), Size.M);
+        long training = onSale(general("트레이닝", TestCatalog.TRAINING_TOPS, Audience.WOMEN), Size.M);
+        long menClothing = onSale(general("남성 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.MEN), Size.M);
+        long womenClothing = onSale(general("여성 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.WOMEN), Size.M);
+        long kidsClothing = onSale(general("키즈 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.KIDS),
+                Size.AGE_7_8);
+        long discountedRetro = onSale(new ProductDetails("할인 레트로", "설명", 5000, 4000,
+                TestCatalog.RETRO_SHIRTS, null, false, null, null, null), Size.M);
+        long clearanceHat = onSale(new ProductDetails("클리어런스 모자", "설명", 5000, 1000,
+                TestCatalog.HEADWEAR, null, true, null, null, null), Size.ONE_SIZE);
+
+        list("?group=KITS").andExpect(ids(kit));
+        list("?group=TRAINING").andExpect(ids(training));
+        list("?audience=MEN").andExpect(ids(menClothing, kit));
+        list("?audience=WOMEN").andExpect(ids(womenClothing, training));
+        list("?audience=KIDS").andExpect(ids(kidsClothing));
+        list("?group=RETRO").andExpect(ids(discountedRetro));
+        list("?group=ACCESSORIES").andExpect(ids(clearanceHat));
+        list("?clearance=true").andExpect(ids(clearanceHat));
+        list("?group=CLOTHING").andExpect(ids(kidsClothing, womenClothing, menClothing));
+        list("?group=CLOTHING&audience=WOMEN").andExpect(ids(womenClothing));
+        list("?group=&clearance=").andExpect(totalCount(7));
+        list("?clearance=false").andExpect(totalCount(7));
+    }
+
+    @Test
+    void 카테고리를_다른_묶음으로_옮기면_목록에도_반영된다() throws Exception {
+        long category = categoryService.add(CategoryGroup.ACCESSORIES, "Water Bottles", ProductType.GENERAL).getId();
+        long bottle = onSale(general("물병", category, null), Size.ONE_SIZE);
+        list("?group=ACCESSORIES").andExpect(ids(bottle));
+
+        categoryService.change(category, CategoryGroup.TRAINING, "Water Bottles");
+
+        list("?group=ACCESSORIES").andExpect(totalCount(0));
+        list("?group=TRAINING").andExpect(ids(bottle));
+    }
+
+    @Test
+    void 모든_필터와_검색을_함께_적용한다() throws Exception {
+        long expected = onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true),
+                Size.M);
+        // 아래 상품은 차례로 클리어런스, 카테고리, 대상, 유니폼 종류, 사이즈, 검색어만 맞지 않는다.
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, false), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHORTS, Audience.MEN, KitType.HOME, true), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.WOMEN, KitType.HOME, true), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.AWAY, true), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true), Size.L);
+        onSale(clearanceKit("Home Top", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true), Size.M);
+
+        list("?group=KITS&clearance=true&categoryId=1&audience=MEN&kitType=HOME&size=M&q=shirt")
+                .andExpect(ids(expected))
+                .andExpect(totalCount(1));
+        list("?clearance=true&categoryId=999999").andExpect(status().isOk()).andExpect(totalCount(0));
     }
 
     @Test
@@ -210,7 +274,9 @@ class ProductBrowseTest {
         String body = detail(id).andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.name").value("트레이닝"))
                 .andExpect(jsonPath("$.description").value("설명"))
-                .andExpect(jsonPath("$.categories").value(contains("TRAINING")))
+                .andExpect(jsonPath("$.category.id").value(4))
+                .andExpect(jsonPath("$.category.group").value("TRAINING"))
+                .andExpect(jsonPath("$.category.name").value("Tops"))
                 .andExpect(jsonPath("$.season").value(nullValue()))
                 .andExpect(jsonPath("$.kitType").value(nullValue()))
                 .andExpect(jsonPath("$.images").value(contains("/images/test-" + id + ".png")))
@@ -236,8 +302,8 @@ class ProductBrowseTest {
     void 마킹_가능한_유니폼은_현재_선수를_보여준다() throws Exception {
         playerService.add("HARPER", 9);
         long stone = playerService.add("STONE", 1).getId();
-        long markable = onSale(kit(KitType.HOME, Set.of(Category.KIT), 1500), Size.M);
-        long notMarkable = onSale(kit(KitType.AWAY, Set.of(Category.KIT), null), Size.M);
+        long markable = onSale(kit(KitType.HOME, null, 1500), Size.M);
+        long notMarkable = onSale(kit(KitType.AWAY, null, null), Size.M);
 
         detail(markable).andExpect(jsonPath("$.season").value(SEASON))
                 .andExpect(jsonPath("$.kitType").value("HOME"))
@@ -252,7 +318,7 @@ class ProductBrowseTest {
     void 연결된_배지를_보여준다() throws Exception {
         long league = badgeService.add("Reimerp League Player", 700).getId();
         long campaign = badgeService.add("RL Player And No Room For Racism", 1200).getId();
-        long id = onSale(kit(KitType.HOME, Set.of(Category.KIT), null), Size.M);
+        long id = onSale(kit(KitType.HOME, null, null), Size.M);
         productAdminService.changeBadges(id, Set.of(league, campaign));
 
         detail(id).andExpect(jsonPath("$.marking").value(nullValue()))
@@ -263,7 +329,8 @@ class ProductBrowseTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"category=NONE", "size=HUGE", "kitType=NONE", "sort=NAME", "page=-1", "pageSize=0",
+    @ValueSource(strings = {"group=NONE", "categoryId=abc", "audience=BABY", "size=HUGE", "kitType=NONE",
+            "clearance=maybe", "sort=NAME", "page=-1", "pageSize=0",
             "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
     void 잘못된_조건은_입력_오류다(String query) throws Exception {
         list("?" + query).andExpect(status().isBadRequest())
@@ -273,11 +340,11 @@ class ProductBrowseTest {
 
     @Test
     void 상품이_늘어도_쿼리_수가_같다() throws Exception {
-        onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.MEN), 1500), Size.S, Size.M);
-        onSale(kit(KitType.AWAY, Set.of(Category.KIT, Category.MEN), 1500), Size.S, Size.M);
+        onSale(kit(KitType.HOME, Audience.MEN, 1500), Size.S, Size.M);
+        onSale(kit(KitType.AWAY, Audience.MEN, 1500), Size.S, Size.M);
         long few = statementsForList();
         for (int i = 0; i < 18; i++) {
-            onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.MEN), 1500), Size.S, Size.M);
+            onSale(kit(KitType.HOME, Audience.MEN, 1500), Size.S, Size.M);
         }
 
         assertThat(statementsForList()).isEqualTo(few).isPositive();
@@ -306,11 +373,22 @@ class ProductBrowseTest {
     }
 
     private static ProductDetails training(String name, int price, Integer salePrice) {
-        return new ProductDetails(name, "설명", price, salePrice, Set.of(Category.TRAINING), null, null, null);
+        return new ProductDetails(name, "설명", price, salePrice, TestCatalog.TRAINING_TOPS, null, false, null,
+                null, null);
     }
 
-    private static ProductDetails kit(KitType type, Set<Category> categories, Integer markingPrice) {
-        return new ProductDetails(type + " 유니폼", "설명", 8000, null, categories, SEASON, type, markingPrice);
+    private static ProductDetails kit(KitType type, Audience audience, Integer markingPrice) {
+        return new ProductDetails(type + " 유니폼", "설명", 8000, null, TestCatalog.KIT_SHIRTS, audience, false,
+                SEASON, type, markingPrice);
+    }
+
+    private static ProductDetails general(String name, long categoryId, Audience audience) {
+        return new ProductDetails(name, "설명", 5000, null, categoryId, audience, false, null, null, null);
+    }
+
+    private static ProductDetails clearanceKit(String name, long categoryId, Audience audience, KitType type,
+            boolean clearance) {
+        return new ProductDetails(name, "설명", 8000, 4000, categoryId, audience, clearance, SEASON, type, null);
     }
 
     private static ResultMatcher ids(long... ids) {

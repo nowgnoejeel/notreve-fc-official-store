@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { buttonStyles } from '@/components/button';
 import { catalogMessages } from '@/features/catalog/messages';
+import { MENUS } from '@/features/catalog/menus';
 import { ProductRail } from '@/features/catalog/product-rail';
 import { productsHref } from '@/features/catalog/product-search';
 import { findProducts } from '@/features/catalog/products';
@@ -10,7 +11,7 @@ import { commonMessages } from '@/lib/labels';
 
 export default async function HomePage() {
   const [kits, latest] = await Promise.all([
-    findProducts({ category: 'KIT', sort: 'LATEST', page: 0, pageSize: 6 }),
+    findProducts({ ...MENUS.kits.search, sort: 'LATEST', page: 0, pageSize: 6 }),
     findProducts({ sort: 'LATEST', page: 0, pageSize: 14 }),
   ]);
   const kitIds = new Set(kits.items.map((product) => product.id));
@@ -22,28 +23,28 @@ export default async function HomePage() {
       <Banner
         image="banner-1"
         alt={catalogMessages.saleBannerAlt}
-        href={productsHref({ category: 'CLEARANCE' })}
+        href={productsHref(MENUS.clearance.search)}
         action={catalogMessages.shopSale}
       />
-      <ProductRail title={catalogMessages.kitsHeading} href={productsHref({ category: 'KIT' })} products={kits.items} />
+      <ProductRail title={catalogMessages.kitsHeading} href={productsHref(MENUS.kits.search)} products={kits.items} />
       <section className="mt-11">
         <img src={brandImage('banner-3')} alt="" className="w-full" />
         <div className="grid grid-cols-2 text-center">
-          <Promotion title={catalogMessages.winterTraining} href={productsHref({ category: 'TRAINING' })} />
-          <Promotion title={catalogMessages.gifts} href={productsHref({ category: 'ACCESSORY' })} />
+          <Promotion title={catalogMessages.winterTraining} href={productsHref(MENUS.training.search)} />
+          <Promotion title={catalogMessages.gifts} href={productsHref(MENUS.accessories.search)} />
         </div>
       </section>
       <div className="mt-8 grid gap-11">
         <Banner
           image="banner-4"
           alt={catalogMessages.collectionBannerAlt}
-          href={productsHref({ category: 'MEN' })}
+          href={productsHref(MENUS.men.search)}
           action={catalogMessages.shopMen}
         />
         <Banner
           image="banner-5"
           alt={catalogMessages.retroBannerAlt}
-          href={productsHref({ category: 'RETRO' })}
+          href={productsHref(MENUS.retro.search)}
           action={catalogMessages.shopRetro}
         />
       </div>

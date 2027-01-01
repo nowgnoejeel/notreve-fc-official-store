@@ -10,18 +10,18 @@ import java.util.Set;
 
 import com.notrevefc.store.common.BusinessException;
 import jakarta.persistence.CascadeType;
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -51,12 +51,14 @@ public class Product {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private ProductStatus status;
 
-    @ElementCollection
-    @CollectionTable(name = "product_category", joinColumns = @JoinColumn(name = "product_id"))
-    @Column(name = "category")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Category category;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
-    private Set<Category> categories = new HashSet<>();
+    private Audience audience;
+
+    private boolean clearance;
 
     private String season;
 
@@ -82,38 +84,43 @@ public class Product {
     protected Product() {
     }
 
-    public Product(ProductDetails details, Set<Size> sizes) {
-        change(details);
+    /** @param category {@code details}의 카테고리 */
+    public Product(ProductDetails details, Category category, Set<Size> sizes) {
+        change(details, category);
         sizes.forEach(this::addSize);
         this.status = ProductStatus.DRAFT;
         this.createdAt = Instant.now();
     }
 
-    public void change(ProductDetails details) {
-        validate(details);
-        if (!badges.isEmpty() && !details.categories().contains(Category.KIT)) {
+    /** @param category {@code details}의 카테고리 */
+    public void change(ProductDetails details, Category category) {
+        validate(details, category.getProductType());
+        if (!badges.isEmpty() && !category.getProductType().isCustomisable()) {
             throw new BusinessException(CatalogErrorCode.BADGE_STILL_LINKED);
         }
         this.name = details.name();
         this.description = details.description();
         this.price = details.price();
         this.salePrice = details.salePrice();
-        this.categories.retainAll(details.categories());
-        this.categories.addAll(details.categories());
+        this.category = category;
+        this.audience = details.audience();
+        this.clearance = details.clearance();
         this.season = details.season();
         this.kitType = details.kitType();
         this.markingPrice = details.markingPrice();
     }
 
-    private static void validate(ProductDetails details) {
+    private static void validate(ProductDetails details, ProductType type) {
         if (details.salePrice() != null && details.salePrice() >= details.price()) {
             throw new BusinessException(CatalogErrorCode.SALE_PRICE_INVALID);
         }
-        boolean kit = details.categories().contains(Category.KIT);
-        if ((details.season() != null) != kit || (details.kitType() != null) != kit) {
+        if (details.clearance() && details.salePrice() == null) {
+            throw new BusinessException(CatalogErrorCode.CLEARANCE_SALE_PRICE_REQUIRED);
+        }
+        if ((details.season() != null) != type.isKit() || (details.kitType() != null) != type.isKit()) {
             throw new BusinessException(CatalogErrorCode.KIT_INFO_INVALID);
         }
-        if (details.markingPrice() != null && !kit) {
+        if (details.markingPrice() != null && !type.isCustomisable()) {
             throw new BusinessException(CatalogErrorCode.MARKING_NOT_ALLOWED);
         }
     }
@@ -129,7 +136,7 @@ public class Product {
 
     /** 연결할 배지를 {@code newBadges}로 모두 교체한다. */
     public void changeBadges(Collection<Badge> newBadges) {
-        if (!newBadges.isEmpty() && !categories.contains(Category.KIT)) {
+        if (!newBadges.isEmpty() && !category.getProductType().isCustomisable()) {
             throw new BusinessException(CatalogErrorCode.BADGE_NOT_ALLOWED);
         }
         badges.retainAll(newBadges);
@@ -180,8 +187,8 @@ public class Product {
     }
 
     public ProductDetails details() {
-        return new ProductDetails(name, description, price, salePrice, Set.copyOf(categories), season, kitType,
-                markingPrice);
+        return new ProductDetails(name, description, price, salePrice, category.getId(), audience, clearance, season,
+                kitType, markingPrice);
     }
 
     /** {@link Size}를 선언한 순서로 반환한다. */
@@ -213,6 +220,10 @@ public class Product {
 
     public Integer getSalePrice() {
         return salePrice;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
     /** 이름과 번호를 마킹할 수 없으면 {@code null}이다. */
