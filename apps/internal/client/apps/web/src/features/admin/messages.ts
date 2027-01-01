@@ -1,6 +1,7 @@
 import type { ProductStatus } from '@/lib/labels';
 
 import type { NextAction } from './next-action';
+import type { PaymentReview } from './payment-reviews';
 import { LOW_STOCK } from './stock';
 
 export const adminMessages = {
@@ -116,6 +117,23 @@ export const adminMessages = {
   nowOnSale: 'The product is now on sale.',
   noLongerOnSale: 'The product is no longer on sale.',
 
+  show: 'Show',
+  openReviews: 'Open',
+  closedReviews: 'Closed',
+  noOpenReviews: 'There are no payments to review.',
+  noClosedReviews: 'No reviews have been closed yet.',
+  viewOrder: 'View Order',
+  requested: (amount: string) => `Requested ${amount}`,
+  approved: (amount: string) => `Approved ${amount}`,
+  notApproved: 'Not approved',
+  openedAt: (time: string) => `Opened ${time}`,
+  closedAt: (time: string) => `Closed ${time}`,
+  note: 'Note',
+  retryRefund: 'Retry Refund',
+  refundRetried: 'The refund will be retried shortly.',
+  closeReview: 'Close Review',
+  reviewClosed: 'Review closed.',
+
   orderNumber: 'Order number',
   items: 'Items',
   recipient: 'Recipient',
@@ -170,6 +188,18 @@ export const nextActionText: Record<NextAction, { label: string; description: st
   },
   SHIP: { label: adminMessages.ship, description: 'Add the carrier and tracking number. The customer is emailed.' },
   DELIVER: { label: 'Mark as Delivered', description: 'Confirm once the parcel has arrived.' },
+};
+
+export const paymentReviewText: Record<PaymentReview['type'], { label: string; description: string }> = {
+  RESULT_UNKNOWN: {
+    label: 'Result unknown',
+    description: 'The payment provider has not confirmed whether the payment was taken.',
+  },
+  AMOUNT_MISMATCH: {
+    label: 'Amount mismatch',
+    description: 'The approved amount differs from the order total.',
+  },
+  REFUND_FAILED: { label: 'Refund failed', description: 'Refund attempts have all failed.' },
 };
 
 export const productStatusDescription: Record<ProductStatus, string> = {

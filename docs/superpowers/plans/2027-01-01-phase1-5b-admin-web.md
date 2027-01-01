@@ -288,7 +288,7 @@
 - `usePaymentReviews(search)`, `useRetryRefund(id)`, `useResolveReview(id)`
 - 종류의 이름: `RESULT_UNKNOWN` Result unknown, `AMOUNT_MISMATCH` Amount mismatch, `REFUND_FAILED` Refund failed
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | E2E 테스트 | 확인 |
 |---|---|
@@ -296,11 +296,11 @@
 | `실패한_환불만_다시_시도한다` | 흉내 낸 응답으로 `REFUND_FAILED`·환불 `FAILED`인 항목에만 `Retry Refund`. 누르면 `The refund will be retried shortly.` |
 | `결제_확인이_모바일에서_가로로_넘치지_않는다` | 목록과 창 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** 재시도 버튼은 `refundStatus === 'FAILED'`일 때만 보여준다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 결제 확인 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** 재시도 버튼은 `refundStatus === 'FAILED'`일 때만 보여준다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 결제 확인 화면 추가`
 
 ### Task 9: 카테고리, 배지, 선수 관리
 
