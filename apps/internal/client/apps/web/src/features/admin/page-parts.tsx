@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useId, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -38,5 +38,31 @@ export function Section({ title, children }: { title: string; children: ReactNod
       </h2>
       {children}
     </section>
+  );
+}
+
+export function CheckOption({
+  label,
+  description,
+  ...props
+}: { label: string; description?: string } & Omit<ComponentProps<'input'>, 'id' | 'type' | 'className'>) {
+  const descriptionId = useId();
+  return (
+    <div className="flex items-start gap-2.5 text-sm">
+      <label className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-default has-disabled:text-muted">
+        <input
+          {...props}
+          type="checkbox"
+          aria-describedby={description ? descriptionId : undefined}
+          className="mt-0.5 size-4.5 shrink-0 accent-black"
+        />
+        {label}
+      </label>
+      {description && (
+        <span id={descriptionId} className="text-muted">
+          {description}
+        </span>
+      )}
+    </div>
   );
 }

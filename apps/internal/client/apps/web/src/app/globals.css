@@ -167,6 +167,20 @@
       padding: 0 12px;
     }
 
+    /* 묶음의 이름은 항목보다 작고 흐리게, 왼쪽은 항목에 맞춘다. */
+    .select optgroup {
+      padding-top: 8px;
+      color: var(--color-muted);
+      font-size: 13px;
+      text-indent: 5px;
+    }
+
+    .select optgroup option {
+      color: var(--color-ink);
+      font-size: 14px;
+      text-indent: 0;
+    }
+
     .select option::checkmark {
       display: none;
     }

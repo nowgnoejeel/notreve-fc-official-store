@@ -1,3 +1,5 @@
+import type { ProductStatus } from '@/lib/labels';
+
 import type { NextAction } from './next-action';
 import { LOW_STOCK } from './stock';
 
@@ -64,6 +66,56 @@ export const adminMessages = {
   change: 'Change',
   close: 'Close',
 
+  addProduct: 'Add Product',
+  noProducts: 'No products found.',
+  category: 'Category',
+  price: 'Price',
+  details: 'Details',
+  name: 'Name',
+  description: 'Description',
+  gender: 'Gender (optional)',
+  none: 'None',
+  season: 'Season',
+  seasonExample: '2026-27',
+  kitType: 'Kit type',
+  regularPrice: 'Regular price (£)',
+  salePrice: 'Sale price (£, optional)',
+  markingPrice: 'Name and number price (£, optional)',
+  invalidAmount: 'Please enter an amount such as 19.99.',
+  clearance: 'Clearance',
+  clearanceNotice: 'Needs a sale price.',
+  sizes: 'Sizes',
+  saveAsDraft: 'Save as Draft',
+  saveAsDraftNotice: 'Add images and stock after saving, then put the product on sale.',
+  saveChanges: 'Save Changes',
+  changesSaved: 'Changes saved.',
+  images: 'Images',
+  imagesNotice: 'The first image is shown in lists. Up to 8 JPEG or PNG images.',
+  addImages: 'Add Images',
+  uploading: 'Uploading…',
+  imagesSaved: 'Images saved.',
+  mainImage: 'Main',
+  image: (number: number) => `Image ${number}`,
+  moveImageEarlier: (number: number) => `Move image ${number} earlier`,
+  moveImageLater: (number: number) => `Move image ${number} later`,
+  deleteImage: (number: number) => `Delete image ${number}`,
+  deleteImageTitle: 'Delete this image?',
+  delete: 'Delete',
+  deleteNotice: 'This cannot be undone.',
+  badgePrice: (name: string, price: string) => `${name} (+${price})`,
+  noBadges: 'There are no badges yet.',
+  saveBadges: 'Save Badges',
+  badgesSaved: 'Badges saved.',
+  sizesAndStock: 'Sizes and stock',
+  manage: 'Manage',
+  manageStock: (size: string) => `Manage stock, ${size}`,
+  addSize: 'Add Size',
+  sizeAdded: (size: string) => `${size} added.`,
+  putOnSale: 'Put on Sale',
+  stopSelling: 'Stop Selling',
+  nowOnSale: 'The product is now on sale.',
+  noLongerOnSale: 'The product is no longer on sale.',
+
   orderNumber: 'Order number',
   items: 'Items',
   recipient: 'Recipient',
@@ -118,6 +170,12 @@ export const nextActionText: Record<NextAction, { label: string; description: st
   },
   SHIP: { label: adminMessages.ship, description: 'Add the carrier and tracking number. The customer is emailed.' },
   DELIVER: { label: 'Mark as Delivered', description: 'Confirm once the parcel has arrived.' },
+};
+
+export const productStatusDescription: Record<ProductStatus, string> = {
+  DRAFT: 'Customers cannot see this product yet.',
+  ON_SALE: 'Customers can see and buy this product.',
+  STOPPED: 'Customers can no longer see this product.',
 };
 
 export const stockWarningLabel = { LOW: 'Low', SOLD_OUT: 'Sold out' } as const;

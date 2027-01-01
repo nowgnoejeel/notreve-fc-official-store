@@ -53,11 +53,21 @@ export function Field({
   );
 }
 
-export function SelectField({ label, error, className, ...props }: FieldProps & Omit<ComponentProps<'select'>, 'id'>) {
+export function SelectField({
+  label,
+  error,
+  className,
+  labelAbove = false,
+  ...props
+}: FieldProps & { labelAbove?: boolean } & Omit<ComponentProps<'select'>, 'id'>) {
   const id = useId();
   return (
-    <FieldFrame id={id} label={label} error={error} className={className}>
-      <Select {...props} {...controlProps(id, error)} className={`w-full pt-4 ${borderOf(error)}`} />
+    <FieldFrame id={id} label={label} error={error} className={className} labelStyle={labelAbove ? 'above' : 'inside'}>
+      <Select
+        {...props}
+        {...controlProps(id, error)}
+        className={`w-full ${labelAbove ? '' : 'pt-4'} ${borderOf(error)}`}
+      />
     </FieldFrame>
   );
 }

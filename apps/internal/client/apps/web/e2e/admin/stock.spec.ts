@@ -127,9 +127,9 @@ test('상태로_거른다', async ({ page }) => {
   await searchProduct(page, 'Club Mug');
   await expect(page.getByText('No stock found.')).toBeVisible();
 
-  await page.goto('/admin/stock');
+  // 준비 중인 상품은 지울 수 없어 테스트를 실행할 때마다 늘어나므로 이름으로도 찾는다.
   await page.getByLabel('Product status').selectOption('Draft');
-  await expect(page).toHaveURL('/admin/stock?status=DRAFT');
+  await expect(page).toHaveURL('/admin/stock?status=DRAFT&q=Club+Mug');
   await expect(rowsOf(page).filter({ hasText: 'Club Mug' })).toHaveCount(1);
   await page.reload();
   await expect(page.getByLabel('Product status')).toHaveValue('DRAFT');
