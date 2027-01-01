@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 카테고리 구조 개편의 구현 계획을 작성하고 승인받는다. 설계는 승인됨(2027-01-01): `docs/superpowers/specs/2027-01-01-category-restructure-design.md`. 구현은 별도 브랜치에서 한다. 관리자의 상품 등록 화면이 카테고리를 쓰므로 1-5 ②보다 먼저 한다.
+1. 카테고리 구조 개편을 `feature/category` 브랜치에서 Task 1부터 구현한다. 계획은 승인됨(2027-01-01): `docs/superpowers/plans/2027-01-01-category-restructure.md`. 관리자의 상품 등록 화면이 카테고리를 쓰므로 1-5 ②보다 먼저 한다.
 2. 1-5 ② 관리자 화면을 계획한다.
 
 ## 로컬 실행
