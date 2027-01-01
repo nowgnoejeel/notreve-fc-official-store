@@ -228,7 +228,7 @@ function CategoryOptions({ categories }: { categories: Category[] }) {
   });
 }
 
-function LabelOptions({ labels }: { labels: Record<string, string> }) {
+export function LabelOptions({ labels }: { labels: Record<string, string> }) {
   return Object.entries(labels).map(([value, label]) => (
     <option key={value} value={value}>
       {label}

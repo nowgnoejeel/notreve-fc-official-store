@@ -2,7 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 
 import { ErrorMessage } from '@/components/error-message';
 
-import { FormDialog } from './form-dialog';
+import { DeleteDialog } from './delete-dialog';
 import { adminMessages } from './messages';
 import { Section } from './page-parts';
 import { useChangeImageOrder, useDeleteImage, useUploadImages, type AdminProduct } from './products';
@@ -143,16 +143,12 @@ function DeleteImageDialog({
 }) {
   const remove = useDeleteImage(productId);
   return (
-    <FormDialog
-      title={adminMessages.deleteImageTitle}
-      submitLabel={adminMessages.delete}
-      closeLabel={adminMessages.back}
-      onSubmit={() => remove.mutate(imageId, { onSuccess: onDeleted })}
+    <DeleteDialog
+      name={adminMessages.thisImage}
+      onDelete={() => remove.mutate(imageId, { onSuccess: onDeleted })}
       onClose={onClose}
       pending={remove.isPending}
       error={remove.error}
-    >
-      <p className="text-sm">{adminMessages.deleteNotice}</p>
-    </FormDialog>
+    />
   );
 }

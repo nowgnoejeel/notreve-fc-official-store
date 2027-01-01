@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { components } from '@notrevefc/api-client';
 
 import { browserApi } from '@/lib/api-browser';
 import type { ProductStatus, Size } from '@/lib/labels';
 
+import { useAdminMutation } from './admin-mutation';
 import type { ProductRequest } from './product-input';
 
 export type AdminProduct = components['schemas']['AdminProductResponse'];
@@ -39,49 +40,49 @@ export function useAdminProduct(id: number) {
 }
 
 export function useCreateProduct() {
-  return useProductChange(async (body: ProductRequest) => (await browserApi.POST('/api/admin/products', { body })).data!);
+  return useAdminMutation(async (body: ProductRequest) => (await browserApi.POST('/api/admin/products', { body })).data!);
 }
 
 export function useChangeProduct(id: number) {
-  return useProductChange(
+  return useAdminMutation(
     async (body: ProductRequest) =>
       (await browserApi.PUT('/api/admin/products/{id}', { params: { path: { id } }, body })).data!,
   );
 }
 
 export function useChangeProductStatus(id: number) {
-  return useProductChange((status: ProductStatus) =>
+  return useAdminMutation((status: ProductStatus) =>
     browserApi.PUT('/api/admin/products/{id}/status', { params: { path: { id } }, body: { status } }),
   );
 }
 
 /** 연결된 배지를 모두 교체한다. */
 export function useChangeProductBadges(id: number) {
-  return useProductChange((badgeIds: number[]) =>
+  return useAdminMutation((badgeIds: number[]) =>
     browserApi.PUT('/api/admin/products/{id}/badges', { params: { path: { id } }, body: { badgeIds } }),
   );
 }
 
 export function useAddSize(id: number) {
-  return useProductChange((size: Size) =>
+  return useAdminMutation((size: Size) =>
     browserApi.POST('/api/admin/products/{id}/variants', { params: { path: { id } }, body: { size } }),
   );
 }
 
 /** 결과는 올리지 못한 사진이다. */
 export function useUploadImages(id: number) {
-  return useProductChange((files: File[]) => uploadImages(id, files));
+  return useAdminMutation((files: File[]) => uploadImages(id, files));
 }
 
 export function useDeleteImage(id: number) {
-  return useProductChange((imageId: number) =>
+  return useAdminMutation((imageId: number) =>
     browserApi.DELETE('/api/admin/products/{id}/images/{imageId}', { params: { path: { id, imageId } } }),
   );
 }
 
 /** 모든 사진의 ID를 새 순서대로 보낸다. */
 export function useChangeImageOrder(id: number) {
-  return useProductChange((imageIds: number[]) =>
+  return useAdminMutation((imageIds: number[]) =>
     browserApi.PUT('/api/admin/products/{id}/images/order', { params: { path: { id } }, body: { imageIds } }),
   );
 }
@@ -106,13 +107,4 @@ async function uploadImages(id: number, files: File[]): Promise<UploadFailure[]>
     }
   }
   return failures;
-}
-
-/** 다른 관리자가 먼저 바꿔 거절됐어도 최신 내용을 보여주도록, 성공과 실패 모두 다시 불러온 뒤 끝난다. */
-function useProductChange<V, T>(send: (value: V) => Promise<T>) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: send,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin'] }),
-  });
 }

@@ -73,7 +73,7 @@ export function ProductSizes({
           sizes={missing}
           onAdded={(size) => {
             setAdding(false);
-            onNotice(adminMessages.sizeAdded(sizeLabel[size]));
+            onNotice(adminMessages.added(sizeLabel[size]));
           }}
           onClose={() => setAdding(false)}
         />

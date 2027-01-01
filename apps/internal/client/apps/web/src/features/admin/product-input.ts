@@ -1,11 +1,10 @@
 import type { components } from '@notrevefc/api-client';
 
 import { textOf } from '@/lib/form';
-import type { Audience, KitType, Size } from '@/lib/labels';
+import type { Audience, KitType, ProductType, Size } from '@/lib/labels';
 
 import { adminMessages } from './messages';
 
-export type ProductType = components['schemas']['AdminCategoryResponse']['productType'];
 export type ProductRequest = components['schemas']['ProductRequest'];
 
 /** 금액의 칸 이름 */

@@ -315,7 +315,7 @@
 - `useSaveCategory(id?)`, `useMoveCategory()`, `useDeleteCategory()`. 배지와 선수도 같은 형식이고, 선수는 `usePlayers()`도 만든다.
 - `productTypeLabel`: `KIT_SHIRT` Kit shirt, `KIT_OTHER` Other kit, `GENERAL` General
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** 만드는 이름에는 무작위 값을 넣고, 끝나면 지운다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** 만드는 이름에는 무작위 값을 넣고, 끝나면 지운다.
 
 | E2E 테스트 | 확인 |
 |---|---|
@@ -325,11 +325,11 @@
 | `이름이_겹치면_알려준다` | Kits에 `Shirts` 추가 → `This group already has a category with this name.` 입력은 남음 |
 | `설정_화면이_모바일에서_가로로_넘치지_않는다` | 세 화면 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** 순서 버튼은 처음과 끝에서 막고, 옮기는 동안 그 묶음의 버튼을 모두 막는다. 버튼 이름은 `Move <이름> up`과 `Move <이름> down`이다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 카테고리, 배지, 선수 관리 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** 순서 버튼은 처음과 끝에서 막고, 옮기는 동안 그 묶음의 버튼을 모두 막는다. 버튼 이름은 `Move <이름> up`과 `Move <이름> down`이다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 카테고리, 배지, 선수 관리 화면 추가`
 
 ### 마무리
 
