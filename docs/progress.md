@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 1(지표와 관리 포트)부터 직접 구현한다. 백로그의 "로컬 이미지 폴더의 위치"도 함께 끝내기로 승인받았다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
+1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 2(전체 실행 Compose)부터 직접 구현한다. Task 1은 끝났다. 백로그의 "로컬 이미지 폴더의 위치"도 함께 끝내기로 승인받았다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
 
 ## 로컬 실행
 
@@ -47,6 +47,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 - 상품 목록: http://localhost:8080/api/products (처음 실행하면 예시 상품이 만들어진다)
 - 받은 메일: http://localhost:8025
 - API 문서: http://localhost:8080/swagger-ui.html
+- 지표: http://localhost:8081/actuator/prometheus, 상태: http://localhost:8081/actuator/health
 - 예시 계정: `admin@notrevefc.local`(관리자), `fan@notrevefc.local`(고객). 비밀번호는 둘 다 `password1!`
 
 ## 승인 대기

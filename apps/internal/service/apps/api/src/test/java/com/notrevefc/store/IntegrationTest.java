@@ -23,6 +23,8 @@ import org.springframework.context.annotation.Import;
                 "store.payments.check-cron=-",
                 "store.payments.refund-cron=-",
                 "store.emails.send-cron=-",
+                // 동시에 뜬 테스트끼리 관리 포트가 겹치지 않게 한다.
+                "management.server.port=0",
                 // 메일은 대역이 받으므로 실제로 연결하지 않는다.
                 "spring.mail.host=localhost",
                 "store.payments.notification-secret=" + IntegrationTest.NOTIFICATION_SECRET

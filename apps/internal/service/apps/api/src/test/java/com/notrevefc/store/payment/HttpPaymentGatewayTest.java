@@ -19,6 +19,7 @@ import com.notrevefc.store.payment.gateway.PaymentGatewayConfig;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,11 @@ import org.springframework.boot.http.client.autoconfigure.imperative.ImperativeH
 import org.springframework.boot.http.client.autoconfigure.service.HttpServiceClientPropertiesAutoConfiguration;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
+import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration;
+import org.springframework.boot.micrometer.metrics.autoconfigure.export.simple.SimpleMetricsExportAutoConfiguration;
+import org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
+import org.springframework.boot.restclient.autoconfigure.RestClientObservationAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.service.HttpServiceClientAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -53,6 +58,9 @@ class HttpPaymentGatewayTest {
     @Autowired
     PaymentGateway gateway;
 
+    @Autowired
+    MeterRegistry meters;
+
     @DynamicPropertySource
     static void 결제사_주소를_바꾼다(DynamicPropertyRegistry registry) {
         registry.add("spring.http.serviceclient.payment.base-url",
@@ -62,6 +70,7 @@ class HttpPaymentGatewayTest {
     @AfterEach
     void 응답을_지운다() {
         handler = null;
+        meters.clear();
     }
 
     @AfterAll
@@ -204,6 +213,36 @@ class HttpPaymentGatewayTest {
         }
     }
 
+    @Test
+    void 결제사_호출_시간을_잰다() {
+        handler = exchange -> respond(exchange, 200, payment("APPROVED", 5495));
+
+        approve();
+        gateway.find(REFERENCE);
+        refund();
+
+        assertThat(meters.get("http.client.requests").timers())
+                .extracting(timer -> timer.getId().getTag("uri") + " " + timer.count())
+                .containsExactlyInAnyOrder("/payments 1", "/payments/{reference} 1",
+                        "/payments/{reference}/refunds 1");
+        assertThat(meters.getMeters()).allSatisfy(meter -> assertThat(meter.getId().getTags())
+                .noneMatch(tag -> tag.getValue().contains(REFERENCE)));
+    }
+
+    @Test
+    void 시간을_넘긴_호출도_실패로_잰다() {
+        CountDownLatch finished = new CountDownLatch(1);
+        try {
+            handler = exchange -> await(finished);
+            approve();
+        } finally {
+            finished.countDown();
+        }
+
+        assertThat(meters.get("http.client.requests").tag("outcome", "UNKNOWN")
+                .tag("exception", "ResourceAccessException").timer().count()).isEqualTo(1);
+    }
+
     private boolean refund() {
         return gateway.refund(REFERENCE, REFUND_REFERENCE, 5495);
     }
@@ -257,7 +296,9 @@ class HttpPaymentGatewayTest {
     @ImportAutoConfiguration({HttpClientAutoConfiguration.class, ImperativeHttpClientAutoConfiguration.class,
             HttpServiceClientPropertiesAutoConfiguration.class, JacksonAutoConfiguration.class,
             HttpMessageConvertersAutoConfiguration.class, RestClientAutoConfiguration.class,
-            HttpServiceClientAutoConfiguration.class})
+            HttpServiceClientAutoConfiguration.class, ObservationAutoConfiguration.class,
+            MetricsAutoConfiguration.class, SimpleMetricsExportAutoConfiguration.class,
+            RestClientObservationAutoConfiguration.class})
     static class GatewayOnly {
     }
 }

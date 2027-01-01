@@ -52,10 +52,31 @@ server:
         same-site: lax
 
 management:
+  server:
+    # 지표는 로그인 없이 볼 수 있으므로 고객용 포트와 나누고 밖에 열지 않는다.
+    port: 8081
+    address: 127.0.0.1
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        # readiness는 예시 데이터까지 만든 뒤 UP이 된다.
+        enabled: true
+  metrics:
+    distribution:
+      # p95, p99를 계산할 수 있게 시간 분포를 남긴다.
+      percentiles-histogram:
+        "[http.server.requests]": true
+        "[http.client.requests]": true
+        "[store.emails.send]": true
+      # 시간 제한보다 조금 길게 잡아 구간 수를 줄인다.
+      maximum-expected-value:
+        "[http.server.requests]": 10s
+        "[http.client.requests]": 6s
+        "[store.emails.send]": 15s
   health:
     mail:
       # 메일 서버가 꺼져도 주문은 받을 수 있으므로 스토어 전체를 DOWN으로 알리지 않는다.

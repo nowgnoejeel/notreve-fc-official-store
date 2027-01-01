@@ -8,6 +8,8 @@ import com.notrevefc.store.notification.domain.EmailRepository;
 import com.notrevefc.store.notification.domain.EmailStatus;
 import com.notrevefc.store.notification.domain.EmailType;
 import com.notrevefc.store.notification.mail.EmailSender;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Limit;
@@ -25,11 +27,13 @@ public class EmailService {
     private final EmailRepository emails;
     private final EmailSender sender;
     private final TransactionTemplate transaction;
+    private final MeterRegistry meters;
 
-    EmailService(EmailRepository emails, EmailSender sender, TransactionTemplate transaction) {
+    EmailService(EmailRepository emails, EmailSender sender, TransactionTemplate transaction, MeterRegistry meters) {
         this.emails = emails;
         this.sender = sender;
         this.transaction = transaction;
+        this.meters = meters;
     }
 
     /**
@@ -80,13 +84,18 @@ public class EmailService {
     }
 
     private boolean trySend(long emailId, Email email) {
+        Timer.Sample sample = Timer.start(meters);
+        String outcome = "failure";
         try {
             sender.send(email.getRecipient(), email.getSubject(), email.getBody());
+            outcome = "success";
             return true;
         } catch (RuntimeException exception) {
             // 예외 메시지에는 받는 주소가 들어 있을 수 있어 종류만 남긴다.
             log.warn("메일을 보내지 못했습니다: {}, {}", emailId, exception.getClass().getSimpleName());
             return false;
+        } finally {
+            sample.stop(meters.timer("store.emails.send", "outcome", outcome));
         }
     }
 
