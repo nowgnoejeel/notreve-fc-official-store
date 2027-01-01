@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 5(주문 처리)까지 마쳤고, 다음은 Task 6(재고 관리)이다. 작업하며 정한 것과 검사 방법은 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/progress.md`(Git에 없음)에 있다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
+1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 6(재고 관리)까지 마쳤고, 다음은 Task 7(상품 관리)이다. 작업하며 정한 것과 검사 방법은 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/progress.md`(Git에 없음)에 있다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
 
 ## 로컬 실행
 

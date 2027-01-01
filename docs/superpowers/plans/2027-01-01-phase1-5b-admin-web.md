@@ -214,9 +214,9 @@
 ### Task 6: 재고 관리
 
 **Files:**
-- Create: `src/app/admin/stock/page.tsx`, `src/features/admin/{stock-list,stock-change-dialog,stock-history-dialog}.tsx`
-- Modify: `src/features/admin/{stock,messages}.ts`, `src/lib/labels.ts`
-- Test: Create `e2e/admin/stock.spec.ts`
+- Create: `src/app/admin/stock/page.tsx`, `src/features/admin/{stock-list,stock-change-dialog,stock-history-dialog,modal}.tsx`
+- Modify: `src/features/admin/{stock,messages}.ts`, `src/features/admin/form-dialog.tsx`(창의 틀을 `modal.tsx`로 분리), `src/components/button.ts`(표 안의 작은 버튼), `src/lib/labels.ts`
+- Test: Create `e2e/admin/stock.spec.ts`, `src/features/admin/stock.test.ts`
 
 **Interfaces:**
 - Consumes: Task 1의 API, Task 4의 `list.tsx`, Task 5의 `FormDialog`
@@ -224,7 +224,7 @@
 - `useStocks(search)`, `useReceiveStock(variantId)`, `useAdjustStock(variantId)`, `useStockChanges(variantId, page)`
 - `productStatusLabel`: Draft, On Sale, Stopped. `stockChangeLabel`: Received, Adjusted, Reserved, Released, Sold, Returned
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | E2E 테스트 | 확인 |
 |---|---|
@@ -234,11 +234,11 @@
 | `상태로_거른다` | 처음에는 판매 중만. `Draft`를 고르면 Club Mug. 새로고침해도 유지 |
 | `재고_화면이_모바일에서_가로로_넘치지_않는다` | 목록과 창 |
 
-- [ ] **Step 2:** 실행 → FAIL
-- [ ] **Step 3: 구현한다.** `Low`와 `Sold out`은 글자로도 표시한다. 재고 숫자를 바꾸는 테스트는 한 파일 안에서 차례로 실행한다.
-- [ ] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 재고 관리 화면 추가`
+- [x] **Step 2:** 실행 → FAIL
+- [x] **Step 3: 구현한다.** `Low`와 `Sold out`은 글자로도 표시한다. 재고 숫자를 바꾸는 테스트는 한 파일 안에서 차례로 실행한다.
+- [x] **Step 4:** Task 4의 Step 4와 같은 검사 → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 재고 관리 화면 추가`
 
 ### Task 7: 상품 관리
 

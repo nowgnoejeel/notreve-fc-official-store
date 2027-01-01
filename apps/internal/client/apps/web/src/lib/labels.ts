@@ -8,6 +8,8 @@ export type KitType = NonNullable<ProductQuery['kitType']>;
 export type Size = NonNullable<ProductQuery['size']>;
 export type ProductSort = NonNullable<ProductQuery['sort']>;
 export type OrderStatus = components['schemas']['OrderResponse']['status'];
+export type ProductStatus = components['schemas']['ListedStockResponse']['productStatus'];
+export type StockChangeType = components['schemas']['StockChangeResponse']['type'];
 
 /** 선언한 순서대로 보여준다. */
 export const categoryGroupLabel: Record<CategoryGroup, string> = {
@@ -65,6 +67,21 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
   PAYMENT_FAILED: 'Payment Failed',
   CANCELLED: 'Cancelled',
   EXPIRED: 'Expired',
+};
+
+export const productStatusLabel: Record<ProductStatus, string> = {
+  DRAFT: 'Draft',
+  ON_SALE: 'On Sale',
+  STOPPED: 'Stopped',
+};
+
+export const stockChangeLabel: Record<StockChangeType, string> = {
+  RECEIPT: 'Received',
+  ADJUSTMENT: 'Adjusted',
+  RESERVATION: 'Reserved',
+  RELEASE: 'Released',
+  SALE: 'Sold',
+  RESTOCK: 'Returned',
 };
 
 /** 여러 화면이 함께 쓰는 문구 */

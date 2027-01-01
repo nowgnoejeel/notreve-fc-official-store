@@ -37,6 +37,33 @@ export const adminMessages = {
   status: 'Status',
   allStatuses: 'All statuses',
 
+  product: 'Product',
+  productName: 'Product name',
+  productStatus: 'Product status',
+  size: 'Size',
+  onHand: 'On hand',
+  reserved: 'Reserved',
+  available: 'Available',
+  actions: 'Actions',
+  stockOrder: 'Lowest available first. Available = on hand − reserved.',
+  noStock: 'No stock found.',
+  receive: 'Receive',
+  adjust: 'Adjust',
+  receiveStock: 'Receive Stock',
+  adjustStock: 'Adjust Stock',
+  availableNow: (quantity: number) => `${quantity} available now`,
+  quantityReceived: 'Quantity received',
+  quantityChange: 'Change (use − to reduce)',
+  reason: 'Reason',
+  stockUpdated: (product: string, size: string, available: number) =>
+    `Stock updated. ${product}, ${size}: ${available} available.`,
+  stockHistory: 'Stock History',
+  noStockChanges: 'No stock changes yet.',
+  when: 'When',
+  type: 'Type',
+  change: 'Change',
+  close: 'Close',
+
   orderNumber: 'Order number',
   items: 'Items',
   recipient: 'Recipient',
@@ -92,6 +119,8 @@ export const nextActionText: Record<NextAction, { label: string; description: st
   SHIP: { label: adminMessages.ship, description: 'Add the carrier and tracking number. The customer is emailed.' },
   DELIVER: { label: 'Mark as Delivered', description: 'Confirm once the parcel has arrived.' },
 };
+
+export const stockWarningLabel = { LOW: 'Low', SOLD_OUT: 'Sold out' } as const;
 
 const PAYMENT_STATUS: Record<string, string> = {
   REQUESTED: 'Waiting for the result',

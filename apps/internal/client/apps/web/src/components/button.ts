@@ -5,5 +5,8 @@ const BASE =
 export const buttonStyles = {
   primary: `${BASE} border-black bg-black text-white hover:bg-white hover:text-black`,
   secondary: `${BASE} border-control bg-white text-ink hover:border-black hover:bg-black hover:text-white`,
+  /** 표 안에 여러 개를 둘 때 */
+  small:
+    'inline-flex min-h-9 cursor-pointer items-center justify-center whitespace-nowrap border border-control bg-white px-3 text-[13px] font-semibold text-ink transition-colors duration-150 hover:border-black hover:bg-black hover:text-white',
   brand: `${BASE} border-brand bg-brand text-white hover:bg-white hover:text-brand`,
 } as const;
