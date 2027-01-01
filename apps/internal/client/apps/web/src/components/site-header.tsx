@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { DragScrollList } from '@/components/drag-scroll-list';
+import { MENUS } from '@/features/catalog/menus';
 import { MAX_QUERY_LENGTH, productsHref } from '@/features/catalog/product-search';
 import { CartLink } from '@/features/cart/cart-link';
 import { MemberMenu } from '@/features/member/member-menu';
 import { brandImage } from '@/lib/brand-image';
-import { commonMessages, menuLabel, type Menu } from '@/lib/labels';
+import { commonMessages } from '@/lib/labels';
 
 export function SiteHeader() {
   return (
@@ -42,15 +43,15 @@ export function SiteHeader() {
           <CartLink />
         </div>
       </div>
-      <nav aria-label={commonMessages.categories} className="border-y border-line">
+      <nav aria-label={commonMessages.menu} className="border-y border-line">
         <DragScrollList className="flex gap-5.5 px-4 text-sm font-semibold wide:gap-8">
-          {(Object.keys(menuLabel) as Menu[]).map((menu) => (
-            <li key={menu} className="shrink-0 first:ml-auto last:mr-auto">
+          {Object.values(MENUS).map(({ label, search }) => (
+            <li key={label} className="shrink-0 first:ml-auto last:mr-auto">
               <Link
-                href={productsHref({ menu })}
+                href={productsHref(search)}
                 className="block py-3.5 underline-offset-5 hover:underline focus-visible:-outline-offset-3 wide:py-4"
               >
-                {menuLabel[menu]}
+                {label}
               </Link>
             </li>
           ))}

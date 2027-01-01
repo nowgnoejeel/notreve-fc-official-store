@@ -2,25 +2,12 @@ import type { components, paths } from '@notrevefc/api-client';
 
 type ProductQuery = NonNullable<paths['/api/products']['get']['parameters']['query']>;
 
-export type Menu = NonNullable<ProductQuery['menu']>;
 export type CategoryGroup = components['schemas']['CategoryOptionResponse']['group'];
 export type Audience = NonNullable<ProductQuery['audience']>;
 export type KitType = NonNullable<ProductQuery['kitType']>;
 export type Size = NonNullable<ProductQuery['size']>;
 export type ProductSort = NonNullable<ProductQuery['sort']>;
 export type OrderStatus = components['schemas']['OrderResponse']['status'];
-
-/** 선언한 순서대로 보여준다. */
-export const menuLabel: Record<Menu, string> = {
-  KITS: 'Kits',
-  TRAINING: 'Training',
-  MEN: 'Men',
-  WOMEN: 'Women',
-  KIDS: 'Kids',
-  RETRO: 'Retro',
-  ACCESSORIES: 'Accessories',
-  CLEARANCE: 'Clearance',
-};
 
 /** 선언한 순서대로 보여준다. */
 export const categoryGroupLabel: Record<CategoryGroup, string> = {
@@ -85,7 +72,7 @@ export const commonMessages = {
   storeName: 'Notreve FC Official Store',
   storeDescription: 'Official Notreve FC kits, training wear and accessories.',
   skipToContent: 'Skip to content',
-  categories: 'Categories',
+  menu: 'Menu',
   searchProducts: 'Search products',
   searchPlaceholder: 'What are you looking for?',
   search: 'Search',

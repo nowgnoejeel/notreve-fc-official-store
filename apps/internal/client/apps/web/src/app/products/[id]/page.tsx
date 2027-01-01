@@ -10,7 +10,7 @@ import { productsHref } from '@/features/catalog/product-search';
 import { findProduct, type Product } from '@/features/catalog/products';
 import { PurchaseForm } from '@/features/catalog/purchase-form';
 import { brandImage, type BrandImageName } from '@/lib/brand-image';
-import { categoryGroupLabel, menuLabel, type CategoryGroup, type KitType, type Menu } from '@/lib/labels';
+import { categoryGroupLabel, type KitType } from '@/lib/labels';
 
 const BACK_IMAGE: Record<KitType, BrandImageName> = {
   HOME: 'back-home',
@@ -45,7 +45,8 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
     <>
       <Breadcrumb
         links={[
-          { href: groupHref(category.group), label: categoryGroupLabel[category.group] },
+          { href: productsHref(), label: catalogMessages.products },
+          { href: productsHref({ group: category.group }), label: categoryGroupLabel[category.group] },
           { href: productsHref({ category: category.id }), label: category.name },
         ]}
         current={product.name}
@@ -72,11 +73,6 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
       </div>
     </>
   );
-}
-
-/** 같은 이름의 메뉴로 연결한다. Clothing처럼 메뉴가 없는 묶음은 연결하지 않는다. */
-function groupHref(group: CategoryGroup): string | undefined {
-  return Object.hasOwn(menuLabel, group) ? productsHref({ menu: group as Menu }) : undefined;
 }
 
 /** 배지 ID별 로고 */

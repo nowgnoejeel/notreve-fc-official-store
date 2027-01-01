@@ -1160,6 +1160,7 @@ export interface components {
         ProductFiltersResponse: {
             categories: components["schemas"]["CategoryOptionResponse"][];
             audiences: ("MEN" | "WOMEN" | "KIDS")[];
+            clearance: boolean;
             kitTypes: ("HOME" | "AWAY" | "THIRD" | "GOALKEEPER")[];
             sizes: ("XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE")[];
         };
@@ -2461,9 +2462,10 @@ export interface operations {
     list_6: {
         parameters: {
             query?: {
-                menu?: "KITS" | "TRAINING" | "MEN" | "WOMEN" | "KIDS" | "RETRO" | "ACCESSORIES" | "CLEARANCE";
+                group?: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
                 categoryId?: number;
                 audience?: "MEN" | "WOMEN" | "KIDS";
+                clearance?: boolean;
                 kitType?: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER";
                 size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
                 q?: string;
@@ -2513,9 +2515,10 @@ export interface operations {
     filters: {
         parameters: {
             query?: {
-                menu?: "KITS" | "TRAINING" | "MEN" | "WOMEN" | "KIDS" | "RETRO" | "ACCESSORIES" | "CLEARANCE";
+                group?: "KITS" | "TRAINING" | "CLOTHING" | "RETRO" | "ACCESSORIES";
                 categoryId?: number;
                 audience?: "MEN" | "WOMEN" | "KIDS";
+                clearance?: boolean;
                 kitType?: "HOME" | "AWAY" | "THIRD" | "GOALKEEPER";
                 size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
                 q?: string;

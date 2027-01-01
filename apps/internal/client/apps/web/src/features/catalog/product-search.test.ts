@@ -7,7 +7,6 @@ const DEFAULTS: ProductSearch = { sort: 'LATEST', page: 0, pageSize: 12 };
 test('주소의 조건을 읽는다', () => {
   expect(
     parseProductSearch({
-      menu: 'KITS',
       category: '1',
       audience: 'WOMEN',
       kitType: 'HOME',
@@ -18,7 +17,6 @@ test('주소의 조건을 읽는다', () => {
       pageSize: '24',
     }),
   ).toEqual({
-    menu: 'KITS',
     category: 1,
     audience: 'WOMEN',
     kitType: 'HOME',
@@ -31,8 +29,9 @@ test('주소의 조건을 읽는다', () => {
 });
 
 test.each([
-  ['없는 메뉴', { menu: 'FOO' }],
-  ['물려받은 속성 이름', { menu: 'toString' }],
+  ['없는 묶음', { group: 'FOO' }],
+  ['물려받은 속성 이름', { group: 'toString' }],
+  ['true가 아닌 클리어런스', { clearance: 'false' }],
   ['예전 주소의 분류', { category: 'KIT' }],
   ['0인 카테고리', { category: '0' }],
   ['음수 카테고리', { category: '-1' }],
@@ -47,13 +46,21 @@ test.each([
   ['고를 수 없는 표시 개수', { pageSize: '1000' }],
   ['51자 검색어', { q: 'a'.repeat(51) }],
   ['빈 검색어', { q: '  ' }],
-  ['두 번 온 값', { menu: ['KITS', 'MEN'], category: ['1', '2'], q: ['a', 'b'], page: ['1', '2'] }],
+  ['두 번 온 값', { group: ['KITS', 'RETRO'], category: ['1', '2'], q: ['a', 'b'], page: ['1', '2'] }],
 ])('%s은(는) 무시한다', (_, params) => {
   expect(parseProductSearch(params)).toEqual(DEFAULTS);
 });
 
-test.each(['MEN', 'WOMEN', 'KIDS'])('대상이 정해진 %s 메뉴에서는 대상을 무시한다', (menu) => {
-  expect(parseProductSearch({ menu, audience: 'MEN' })).toEqual({ ...DEFAULTS, menu });
+test('묶음과 카테고리가 모두 있으면 카테고리만 쓴다', () => {
+  expect(parseProductSearch({ group: 'KITS', category: '4' })).toEqual({ ...DEFAULTS, category: 4 });
+});
+
+test('묶음과 클리어런스를 읽는다', () => {
+  expect(parseProductSearch({ group: 'KITS', clearance: 'true' })).toEqual({
+    ...DEFAULTS,
+    group: 'KITS',
+    clearance: true,
+  });
 });
 
 test('기본값은 주소에서 뺀다', () => {
@@ -62,9 +69,9 @@ test('기본값은 주소에서 뺀다', () => {
 
 test('주소로 바꾼 조건을 다시 읽으면 같다', () => {
   const search: ProductSearch = {
-    menu: 'CLEARANCE',
     category: 12,
     audience: 'KIDS',
+    clearance: true,
     size: 'XL',
     kitType: 'AWAY',
     q: 'a&b',

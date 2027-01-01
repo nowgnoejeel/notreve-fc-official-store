@@ -10,11 +10,11 @@ import { PAGE_SIZES, type ProductSearch } from './product-search';
 
 /** 정렬과 표시 개수. 바꾸면 첫 페이지로 간다. */
 export function ListOptionsForm({ search }: { search: ProductSearch }) {
-  const { menu, category, audience, kitType, size, q, sort, pageSize } = search;
+  const { group, category, audience, clearance, kitType, size, q, sort, pageSize } = search;
   return (
     <Form action="/products" className="flex items-center gap-2">
-      {Object.entries({ menu, category, audience, kitType, size, q }).map(
-        ([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />,
+      {Object.entries({ group, category, audience, clearance, kitType, size, q }).map(
+        ([name, value]) => value && <input key={name} type="hidden" name={name} value={String(value)} />,
       )}
       <Select
         key={`sort-${sort}`}

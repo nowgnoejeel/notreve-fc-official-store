@@ -31,8 +31,8 @@ export async function findFilters(search: ProductSearch): Promise<Filters> {
   return data;
 }
 
-function conditionOf({ menu, category, audience, kitType, size, q }: ProductSearch) {
-  return { menu, categoryId: category, audience, kitType, size, q };
+function conditionOf({ group, category, audience, clearance, kitType, size, q }: ProductSearch) {
+  return { group, categoryId: category, audience, clearance, kitType, size, q };
 }
 
 /** @returns 없거나 판매하지 않는 상품이면 null */

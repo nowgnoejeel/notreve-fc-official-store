@@ -1503,7 +1503,7 @@
         "operationId": "list_6",
         "parameters": [
           {
-            "name": "menu",
+            "name": "group",
             "in": "query",
             "required": false,
             "schema": {
@@ -1511,12 +1511,9 @@
               "enum": [
                 "KITS",
                 "TRAINING",
-                "MEN",
-                "WOMEN",
-                "KIDS",
+                "CLOTHING",
                 "RETRO",
-                "ACCESSORIES",
-                "CLEARANCE"
+                "ACCESSORIES"
               ]
             }
           },
@@ -1540,6 +1537,14 @@
                 "WOMEN",
                 "KIDS"
               ]
+            }
+          },
+          {
+            "name": "clearance",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -1679,7 +1684,7 @@
         "operationId": "filters",
         "parameters": [
           {
-            "name": "menu",
+            "name": "group",
             "in": "query",
             "required": false,
             "schema": {
@@ -1687,12 +1692,9 @@
               "enum": [
                 "KITS",
                 "TRAINING",
-                "MEN",
-                "WOMEN",
-                "KIDS",
+                "CLOTHING",
                 "RETRO",
-                "ACCESSORIES",
-                "CLEARANCE"
+                "ACCESSORIES"
               ]
             }
           },
@@ -1716,6 +1718,14 @@
                 "WOMEN",
                 "KIDS"
               ]
+            }
+          },
+          {
+            "name": "clearance",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -3808,6 +3818,9 @@
               ]
             }
           },
+          "clearance": {
+            "type": "boolean"
+          },
           "kitTypes": {
             "type": "array",
             "items": {
@@ -3846,6 +3859,7 @@
         "required": [
           "audiences",
           "categories",
+          "clearance",
           "kitTypes",
           "sizes"
         ]

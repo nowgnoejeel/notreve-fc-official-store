@@ -1,12 +1,12 @@
 import {
   audienceLabel,
+  categoryGroupLabel,
   kitTypeLabel,
-  menuLabel,
   sizeLabel,
   sortLabel,
   type Audience,
+  type CategoryGroup,
   type KitType,
-  type Menu,
   type ProductSort,
   type Size,
 } from '@/lib/labels';
@@ -20,10 +20,13 @@ export const PAGE_SIZES = [12, 24, 36, 60];
 const DEFAULT_PAGE_SIZE = PAGE_SIZES[0];
 
 export type ProductSearch = {
-  menu?: Menu;
+  /** 묶음과 카테고리는 둘 중 하나만 고른다. */
+  group?: CategoryGroup;
   /** 카테고리의 ID */
   category?: number;
   audience?: Audience;
+  /** 클리어런스 상품만 보는지 */
+  clearance?: true;
   kitType?: KitType;
   size?: Size;
   q?: string;
@@ -37,16 +40,17 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 /** 주소는 누구나 고칠 수 있으므로 잘못된 조건은 오류로 다루지 않고 뺀다. */
 export function parseProductSearch(params: SearchParams): ProductSearch {
-  const menu = oneOf(menuLabel, params.menu);
   const category = parseId(params.category);
-  const audience = isAudienceMenu(menu) ? undefined : oneOf(audienceLabel, params.audience);
+  const group = category ? undefined : oneOf(categoryGroupLabel, params.group);
+  const audience = oneOf(audienceLabel, params.audience);
   const kitType = oneOf(kitTypeLabel, params.kitType);
   const size = oneOf(sizeLabel, params.size);
   const q = typeof params.q === 'string' ? params.q.trim() : '';
   return {
-    ...(menu && { menu }),
+    ...(group && { group }),
     ...(category && { category }),
     ...(audience && { audience }),
+    ...(params.clearance === 'true' && { clearance: true }),
     ...(kitType && { kitType }),
     ...(size && { size }),
     ...(q && q.length <= MAX_QUERY_LENGTH && { q }),
@@ -81,14 +85,18 @@ export function productsHref(search: Partial<ProductSearch> = {}): string {
   return query ? `/products?${query}` : '/products';
 }
 
-/** 메뉴로 대상이 이미 정해졌는지 */
-export function isAudienceMenu(menu: Menu | undefined): boolean {
-  return menu !== undefined && Object.hasOwn(audienceLabel, menu);
-}
-
 /** 안전하게 다룰 수 있는 크기의 양의 정수만 읽는다. */
 function parseId(value: string | string[] | undefined): number | undefined {
   return typeof value === 'string' && /^[1-9]\d{0,14}$/.test(value) ? Number(value) : undefined;
+}
+
+/** 카테고리와 검색어는 두고 필터만 지운다. */
+export function clearFilters(search: ProductSearch): ProductSearch {
+  return { ...search, audience: undefined, clearance: undefined, kitType: undefined, size: undefined, page: 0 };
+}
+
+export function hasSelectedFilter({ audience, clearance, kitType, size }: ProductSearch): boolean {
+  return Boolean(audience || clearance || kitType || size);
 }
 
 function oneOf<T extends string>(labels: Record<T, string>, value: string | string[] | undefined): T | undefined {
