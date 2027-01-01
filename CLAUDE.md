@@ -23,6 +23,7 @@
 - 카테고리, 메뉴, 필터 설계: `docs/superpowers/specs/2027-01-01-category-restructure-design.md`
 - 관리자 화면 설계: `docs/superpowers/specs/2027-01-01-admin-web-design.md`
 - 전체 실행, 지표, README 설계: `docs/superpowers/specs/2027-01-01-run-metrics-docs-design.md`
+- 주요 기술 결정과 이유: `docs/decisions/`. 관련 구조를 바꾸기 전에 읽는다.
 
 ## 진행 상황 관리
 

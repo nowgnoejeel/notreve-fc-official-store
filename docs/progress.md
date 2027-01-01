@@ -5,12 +5,12 @@
 ## 현재 위치
 
 - 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 완료, 1-5 ① 완료, 카테고리 구조 개편 완료, 1-5 ② 완료
-- 브랜치: `develop`. 지표, 전체 실행 Compose, 예시 주문, CI 변경을 모두 병합했다.
+- 브랜치: `develop`. 지표, 전체 실행 Compose, 예시 주문, CI 변경을 모두 병합했다. 기술 결정 기록(`docs/decisions/`)도 커밋했다.
 - 갱신일: 2027-01-02
 
 ## 다음 할 일
 
-1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 5(기술 결정 기록)부터 `develop`에서 직접 한다. Task 1~4는 병합했다. 시작하기 전에 `develop`의 CI 네 작업이 통과했는지 확인한다. 계획은 승인됐고 커밋과 병합만 매번 승인받는다. 전체 실행은 계획의 "검사 환경"처럼 다른 포트와 프로젝트 이름으로 확인한다. 사이트 캡처(`docs/ui-references/`)는 사용자가 지웠다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
+1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 6(README)부터 `develop`에서 직접 한다. Task 1~5는 끝났다. 계획은 승인됐고 커밋과 병합만 매번 승인받는다. 전체 실행은 계획의 "검사 환경"처럼 다른 포트와 프로젝트 이름으로 확인한다. 사이트 캡처(`docs/ui-references/`)는 사용자가 지웠다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
 
 ## 로컬 실행
 

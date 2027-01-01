@@ -201,7 +201,7 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 
 - [x] **Step 1: 검사 환경에서 E2E를 먼저 돌린다.** 기존 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`의 `playwright.mirror.ts` 방식으로 3100에 연결한다. 고객 58개, 관리자 38개가 통과해야 한다. 예시 주문 때문에 실패하면 테스트가 처음 데이터의 개수에 기댄 부분만 고친다.
 - [x] **Step 2: CI를 바꾼다.** `e2e` 작업에서 Java 설치, 두 서버의 빌드와 실행, 화면 빌드를 지우고 루트에서 `docker compose up -d --build --wait`를 실행한다. API 타입 확인과 Playwright는 그대로 둔다. 실패하면 `docker compose logs`를 파일로 남겨 함께 올린다. Playwright의 `reuseExistingServer`는 `true`로 바꿔 켜져 있는 화면을 쓴다.
-- [ ] **Step 3: 커밋** `ci: E2E를 전체 실행 Compose로 실행`. 승인받아 `develop`에 병합하고 푸시한 뒤 CI 네 작업이 모두 통과하는지 확인한다.
+- [x] **Step 3: 커밋** `ci: E2E를 전체 실행 Compose로 실행`. 승인받아 `develop`에 병합하고 푸시한 뒤 CI 네 작업이 모두 통과하는지 확인한다.
 
 ### Task 5: 기술 결정 기록
 
@@ -218,9 +218,9 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | `0005-email-outbox.md` | 1-4 ② 계획, `EmailService`, `OrderEmailListener` |
 | `0006-session-in-mysql.md` | 1단계 설계 6장, 1-1 계획 |
 
-- [ ] **Step 1: 여섯 개를 쓴다.** 제목은 상황, 선택지, 결정과 이유, 감수한 단점, 관련 코드와 테스트로 통일한다. 한 쪽 안팎으로 쓴다. 승인된 문서에 없는 이유가 필요하면 지어내지 않고 사용자에게 묻는다.
-- [ ] **Step 2: 확인한다.** 연결한 코드와 테스트가 실제로 있고, 적은 내용이 지금 코드와 같다. 측정하지 않은 성능 효과를 적지 않았다.
-- [ ] **Step 3: 사용자가 읽은 뒤 커밋** `docs: 주요 기술 결정 기록 추가`
+- [x] **Step 1: 여섯 개를 쓴다.** 제목은 상황, 선택지, 결정과 이유, 감수한 단점, 관련 코드와 테스트로 통일한다. 한 쪽 안팎으로 쓴다. 승인된 문서에 없는 이유가 필요하면 지어내지 않고 사용자에게 묻는다.
+- [x] **Step 2: 확인한다.** 연결한 코드와 테스트가 실제로 있고, 적은 내용이 지금 코드와 같다. 측정하지 않은 성능 효과를 적지 않았다.
+- [x] **Step 3: 사용자가 읽은 뒤 커밋** `docs: 주요 기술 결정 기록 추가`
 
 ### Task 6: README
 
