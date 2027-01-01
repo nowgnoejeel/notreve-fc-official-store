@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { cache } from 'react';
 
 import { Breadcrumb } from '@/components/breadcrumb';
 import { ListOptionsForm } from '@/features/catalog/list-options-form';
@@ -7,18 +8,32 @@ import { catalogMessages } from '@/features/catalog/messages';
 import { Pagination } from '@/features/catalog/pagination';
 import { ProductCard } from '@/features/catalog/product-card';
 import { ProductFilters } from '@/features/catalog/product-filters';
-import { parseProductSearch, productsHref, type ProductSearch } from '@/features/catalog/product-search';
-import { findProducts } from '@/features/catalog/products';
-import { categoryLabel, commonMessages } from '@/lib/labels';
+import {
+  parseProductSearch,
+  productsHref,
+  toQueryString,
+  type ProductSearch,
+} from '@/features/catalog/product-search';
+import { findFilters, findProducts, type Filters } from '@/features/catalog/products';
+import { categoryGroupLabel, commonMessages, menuLabel } from '@/lib/labels';
+
+/** 제목과 본문이 같은 요청에서 한 번만 조회하도록 객체 대신 주소로 구분한다. */
+const getFilters = cache((query: string) =>
+  findFilters(parseProductSearch(Object.fromEntries(new URLSearchParams(query)))),
+);
 
 export async function generateMetadata({ searchParams }: PageProps<'/products'>): Promise<Metadata> {
-  return { title: titleOf(parseProductSearch(await searchParams)) };
+  const search = parseProductSearch(await searchParams);
+  return { title: titleOf(search, await getFilters(toQueryString(search))) };
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<'/products'>) {
   const search = parseProductSearch(await searchParams);
-  const { items, totalCount } = await findProducts(search);
-  const title = titleOf(search);
+  const [{ items, totalCount }, filters] = await Promise.all([
+    findProducts(search),
+    getFilters(toQueryString(search)),
+  ]);
+  const title = titleOf(search, filters);
   const pageCount = Math.ceil(totalCount / search.pageSize);
   const first = search.page * search.pageSize + 1;
 
@@ -29,7 +44,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
         <div>
           <h1 className="pb-4 text-2xl font-semibold wrap-anywhere">{title}</h1>
           <aside className="hidden wide:block">
-            <ProductFilters search={search} />
+            <ProductFilters search={search} filters={filters} />
           </aside>
         </div>
         <div>
@@ -42,7 +57,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
             <details className="w-full border border-control px-4 py-3 wide:hidden">
               <summary className="text-sm font-semibold">{catalogMessages.filters}</summary>
               <div className="pt-3">
-                <ProductFilters search={search} />
+                <ProductFilters search={search} filters={filters} />
               </div>
             </details>
           </div>
@@ -73,9 +88,13 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
   );
 }
 
-function titleOf({ category, q }: ProductSearch): string {
+function titleOf({ menu, category, q }: ProductSearch, { categories }: Filters): string {
   if (q) {
     return catalogMessages.resultsFor(q);
   }
-  return category ? categoryLabel[category] : commonMessages.allProducts;
+  const selected = categories.find(({ id }) => id === category);
+  if (selected) {
+    return `${categoryGroupLabel[selected.group]} > ${selected.name}`;
+  }
+  return menu ? menuLabel[menu] : commonMessages.allProducts;
 }

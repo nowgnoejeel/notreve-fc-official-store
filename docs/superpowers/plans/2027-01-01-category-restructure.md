@@ -269,11 +269,11 @@
 - [x] **Step 2:** `./gradlew :apps:api:test --tests '*LocalCatalogSeederTest'` → FAIL. 예시 상품을 구현하고 다시 실행 → PASS
 - [x] **Step 3: 커밋** `feat(catalog): 카테고리별 예시 상품 10개 추가`
 - [x] **Step 4: 실행할 DB를 준비한다.** E2E에는 새 예시 데이터가 필요하다. 개발용 DB는 그대로 두고 별도 DB를 만들어 스토어를 `local`로 실행한다(승인됨). `develop`에 병합한 뒤 다시 승인받아 개발용 DB를 비우고 새로 만든 다음 별도 DB를 지운다.
-- [ ] **Step 5:** `npm run api:generate` 후 `npm test`와 `npm run test:e2e` → FAIL
-- [ ] **Step 6: 화면을 구현한다.** 목록과 필터는 서버에서 동시에 요청한다. 필터는 지금처럼 링크로 만들어 자바스크립트 없이도 동작하게 하고, 정렬 폼은 새 조건을 모두 유지한다.
-- [ ] **Step 7:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공. `api:generate`를 다시 실행해도 생성 파일이 바뀌지 않는다.
-- [ ] **Step 8: 화면을 확인받는다.** 실제 화면을 띄워 사용자가 메뉴, 필터, 이동 경로를 PC와 모바일 폭에서 확인하고 고칠 점을 반영한다.
-- [ ] **Step 9: 커밋** `feat(web): 메뉴와 카테고리에 맞는 상품 필터 추가`
+- [x] **Step 5:** `npm run api:generate` 후 `npm test`와 `npm run test:e2e` → FAIL
+- [x] **Step 6: 화면을 구현한다.** 목록과 필터는 서버에서 동시에 요청한다. 필터는 지금처럼 링크로 만들어 자바스크립트 없이도 동작하게 하고, 정렬 폼은 새 조건을 모두 유지한다.
+- [x] **Step 7:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공. `api:generate`를 다시 실행해도 생성 파일이 바뀌지 않는다.
+- [x] **Step 8: 화면을 확인받는다.** 실제 화면을 띄워 사용자가 메뉴, 필터, 이동 경로를 PC와 모바일 폭에서 확인하고 고칠 점을 반영한다.
+- [x] **Step 9: 커밋** `feat(web): 메뉴와 카테고리에 맞는 상품 필터 추가`
 
 ### 마무리
 

@@ -7,7 +7,7 @@ import { MAX_QUERY_LENGTH, productsHref } from '@/features/catalog/product-searc
 import { CartLink } from '@/features/cart/cart-link';
 import { MemberMenu } from '@/features/member/member-menu';
 import { brandImage } from '@/lib/brand-image';
-import { categoryLabel, commonMessages, type Category } from '@/lib/labels';
+import { commonMessages, menuLabel, type Menu } from '@/lib/labels';
 
 export function SiteHeader() {
   return (
@@ -44,13 +44,13 @@ export function SiteHeader() {
       </div>
       <nav aria-label={commonMessages.categories} className="border-y border-line">
         <DragScrollList className="flex gap-5.5 px-4 text-sm font-semibold wide:gap-8">
-          {(Object.keys(categoryLabel) as Category[]).map((category) => (
-            <li key={category} className="shrink-0 first:ml-auto last:mr-auto">
+          {(Object.keys(menuLabel) as Menu[]).map((menu) => (
+            <li key={menu} className="shrink-0 first:ml-auto last:mr-auto">
               <Link
-                href={productsHref({ category })}
+                href={productsHref({ menu })}
                 className="block py-3.5 underline-offset-5 hover:underline focus-visible:-outline-offset-3 wide:py-4"
               >
-                {categoryLabel[category]}
+                {menuLabel[menu]}
               </Link>
             </li>
           ))}

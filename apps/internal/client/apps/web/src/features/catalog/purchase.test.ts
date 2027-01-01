@@ -9,7 +9,7 @@ const product: Product = {
   description: '',
   price: 8000,
   salePrice: null,
-  categories: ['KIT'],
+  category: { id: 1, group: 'KITS', name: 'Shirts' },
   season: '2026-27',
   kitType: 'HOME',
   images: [],

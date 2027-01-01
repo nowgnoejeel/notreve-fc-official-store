@@ -25,6 +25,7 @@ export const catalogMessages = {
   notCancellable: 'Customised items cannot be cancelled after payment.',
   shirtBack: (details: string) => (details ? `Back of the shirt: ${details}` : 'Back of the shirt'),
   category: 'Category',
+  gender: 'Gender',
   kitType: 'Kit Type',
   filters: 'Filters',
   all: 'All',

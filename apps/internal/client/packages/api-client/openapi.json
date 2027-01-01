@@ -405,12 +405,98 @@
         }
       }
     },
+    "/api/admin/categories/{id}": {
+      "put": {
+        "tags": [
+          "category-admin-controller"
+        ],
+        "operationId": "change_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "category-admin-controller"
+        ],
+        "operationId": "delete_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/categories/order": {
+      "put": {
+        "tags": [
+          "category-admin-controller"
+        ],
+        "operationId": "changeOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/admin/badges/{id}": {
       "put": {
         "tags": [
           "badge-admin-controller"
         ],
-        "operationId": "change_3",
+        "operationId": "change_4",
         "parameters": [
           {
             "name": "id",
@@ -449,7 +535,7 @@
         "tags": [
           "badge-admin-controller"
         ],
-        "operationId": "delete_3",
+        "operationId": "delete_4",
         "parameters": [
           {
             "name": "id",
@@ -1307,12 +1393,63 @@
         }
       }
     },
+    "/api/admin/categories": {
+      "get": {
+        "tags": [
+          "category-admin-controller"
+        ],
+        "operationId": "list_4",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCategoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "category-admin-controller"
+        ],
+        "operationId": "add_3",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryAddRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/badges": {
       "get": {
         "tags": [
           "badge-admin-controller"
         ],
-        "operationId": "list_4",
+        "operationId": "list_5",
         "responses": {
           "200": {
             "description": "OK",
@@ -1333,7 +1470,7 @@
         "tags": [
           "badge-admin-controller"
         ],
-        "operationId": "add_3",
+        "operationId": "add_4",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1363,23 +1500,59 @@
         "tags": [
           "product-controller"
         ],
-        "operationId": "list_5",
+        "operationId": "list_6",
         "parameters": [
           {
-            "name": "category",
+            "name": "menu",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string",
               "enum": [
-                "KIT",
+                "KITS",
                 "TRAINING",
                 "MEN",
                 "WOMEN",
                 "KIDS",
                 "RETRO",
-                "ACCESSORY",
+                "ACCESSORIES",
                 "CLEARANCE"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "audience",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MEN",
+                "WOMEN",
+                "KIDS"
+              ]
+            }
+          },
+          {
+            "name": "kitType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "AWAY",
+                "THIRD",
+                "GOALKEEPER"
               ]
             }
           },
@@ -1404,20 +1577,6 @@
                 "AGE_11_12",
                 "AGE_13_14",
                 "ONE_SIZE"
-              ]
-            }
-          },
-          {
-            "name": "kitType",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "HOME",
-                "AWAY",
-                "THIRD",
-                "GOALKEEPER"
               ]
             }
           },
@@ -1505,6 +1664,116 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/filters": {
+      "get": {
+        "tags": [
+          "product-controller"
+        ],
+        "operationId": "filters",
+        "parameters": [
+          {
+            "name": "menu",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "KITS",
+                "TRAINING",
+                "MEN",
+                "WOMEN",
+                "KIDS",
+                "RETRO",
+                "ACCESSORIES",
+                "CLEARANCE"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "audience",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MEN",
+                "WOMEN",
+                "KIDS"
+              ]
+            }
+          },
+          {
+            "name": "kitType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "AWAY",
+                "THIRD",
+                "GOALKEEPER"
+              ]
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL",
+                "XXXL",
+                "XXXXL",
+                "XXXXXL",
+                "AGE_7_8",
+                "AGE_9_10",
+                "AGE_11_12",
+                "AGE_13_14",
+                "ONE_SIZE"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductFiltersResponse"
                 }
               }
             }
@@ -1671,7 +1940,7 @@
         "tags": [
           "payment-review-admin-controller"
         ],
-        "operationId": "list_6",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "resolved",
@@ -1723,7 +1992,7 @@
         "tags": [
           "order-admin-controller"
         ],
-        "operationId": "list_7",
+        "operationId": "list_8",
         "parameters": [
           {
             "name": "status",
@@ -2167,23 +2436,20 @@
             "format": "int32",
             "minimum": 1
           },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "KIT",
-                "TRAINING",
-                "MEN",
-                "WOMEN",
-                "KIDS",
-                "RETRO",
-                "ACCESSORY",
-                "CLEARANCE"
-              ]
-            },
-            "minItems": 1,
-            "uniqueItems": true
+          "categoryId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "MEN",
+              "WOMEN",
+              "KIDS"
+            ]
+          },
+          "clearance": {
+            "type": "boolean"
           },
           "season": {
             "type": "string"
@@ -2228,10 +2494,47 @@
           }
         },
         "required": [
-          "categories",
+          "categoryId",
+          "clearance",
           "description",
           "name",
           "price"
+        ]
+      },
+      "AdminCategoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "KITS",
+              "TRAINING",
+              "CLOTHING",
+              "RETRO",
+              "ACCESSORIES"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "productType": {
+            "type": "string",
+            "enum": [
+              "KIT_SHIRT",
+              "KIT_OTHER",
+              "GENERAL"
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "id",
+          "name",
+          "productType"
         ]
       },
       "AdminProductResponse": {
@@ -2266,21 +2569,23 @@
             ],
             "format": "int32"
           },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "KIT",
-                "TRAINING",
-                "MEN",
-                "WOMEN",
-                "KIDS",
-                "RETRO",
-                "ACCESSORY",
-                "CLEARANCE"
-              ]
-            }
+          "category": {
+            "$ref": "#/components/schemas/AdminCategoryResponse"
+          },
+          "audience": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "MEN",
+              "WOMEN",
+              "KIDS",
+              null
+            ]
+          },
+          "clearance": {
+            "type": "boolean"
           },
           "season": {
             "type": [
@@ -2332,8 +2637,10 @@
           }
         },
         "required": [
+          "audience",
           "badges",
-          "categories",
+          "category",
+          "clearance",
           "createdAt",
           "description",
           "id",
@@ -2517,6 +2824,56 @@
           "id",
           "name",
           "number"
+        ]
+      },
+      "CategoryChangeRequest": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "KITS",
+              "TRAINING",
+              "CLOTHING",
+              "RETRO",
+              "ACCESSORIES"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "group",
+          "name"
+        ]
+      },
+      "CategoryOrderRequest": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "KITS",
+              "TRAINING",
+              "CLOTHING",
+              "RETRO",
+              "ACCESSORIES"
+            ]
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        },
+        "required": [
+          "categoryIds",
+          "group"
         ]
       },
       "BadgeChangeRequest": {
@@ -3098,6 +3455,39 @@
           "restock"
         ]
       },
+      "CategoryAddRequest": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "KITS",
+              "TRAINING",
+              "CLOTHING",
+              "RETRO",
+              "ACCESSORIES"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "productType": {
+            "type": "string",
+            "enum": [
+              "KIT_SHIRT",
+              "KIT_OTHER",
+              "GENERAL"
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "name",
+          "productType"
+        ]
+      },
       "BadgeAddRequest": {
         "type": "object",
         "properties": {
@@ -3205,6 +3595,33 @@
           "price"
         ]
       },
+      "CategoryOptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "KITS",
+              "TRAINING",
+              "CLOTHING",
+              "RETRO",
+              "ACCESSORIES"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "id",
+          "name"
+        ]
+      },
       "MarkingOptionResponse": {
         "type": "object",
         "properties": {
@@ -3269,21 +3686,8 @@
             ],
             "format": "int32"
           },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "KIT",
-                "TRAINING",
-                "MEN",
-                "WOMEN",
-                "KIDS",
-                "RETRO",
-                "ACCESSORY",
-                "CLEARANCE"
-              ]
-            }
+          "category": {
+            "$ref": "#/components/schemas/CategoryOptionResponse"
           },
           "season": {
             "type": [
@@ -3335,7 +3739,7 @@
         },
         "required": [
           "badges",
-          "categories",
+          "category",
           "description",
           "id",
           "images",
@@ -3382,6 +3786,68 @@
           "id",
           "size",
           "soldOut"
+        ]
+      },
+      "ProductFiltersResponse": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryOptionResponse"
+            }
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MEN",
+                "WOMEN",
+                "KIDS"
+              ]
+            }
+          },
+          "kitTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "AWAY",
+                "THIRD",
+                "GOALKEEPER"
+              ]
+            }
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL",
+                "XXXL",
+                "XXXXL",
+                "XXXXXL",
+                "AGE_7_8",
+                "AGE_9_10",
+                "AGE_11_12",
+                "AGE_13_14",
+                "ONE_SIZE"
+              ]
+            }
+          }
+        },
+        "required": [
+          "audiences",
+          "categories",
+          "kitTypes",
+          "sizes"
         ]
       },
       "OrderSummaryResponse": {
