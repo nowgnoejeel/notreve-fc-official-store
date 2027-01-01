@@ -126,7 +126,7 @@ class ProductBrowseTest {
     }
 
     @Test
-    void 메뉴마다_맞는_상품만_보인다() throws Exception {
+    void 묶음과_대상과_클리어런스로_거른다() throws Exception {
         long kit = onSale(kit(KitType.HOME, Audience.MEN, null), Size.M);
         long training = onSale(general("트레이닝", TestCatalog.TRAINING_TOPS, Audience.WOMEN), Size.M);
         long menClothing = onSale(general("남성 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.MEN), Size.M);
@@ -138,34 +138,37 @@ class ProductBrowseTest {
         long clearanceHat = onSale(new ProductDetails("클리어런스 모자", "설명", 5000, 1000,
                 TestCatalog.HEADWEAR, null, true, null, null, null), Size.ONE_SIZE);
 
-        list("?menu=KITS").andExpect(ids(kit));
-        list("?menu=TRAINING").andExpect(ids(training));
-        list("?menu=MEN").andExpect(ids(menClothing, kit));
-        list("?menu=WOMEN").andExpect(ids(womenClothing, training));
-        list("?menu=KIDS").andExpect(ids(kidsClothing));
-        list("?menu=RETRO").andExpect(ids(discountedRetro));
-        list("?menu=ACCESSORIES").andExpect(ids(clearanceHat));
-        list("?menu=CLEARANCE").andExpect(ids(clearanceHat));
-        list("?menu=").andExpect(totalCount(7));
+        list("?group=KITS").andExpect(ids(kit));
+        list("?group=TRAINING").andExpect(ids(training));
+        list("?audience=MEN").andExpect(ids(menClothing, kit));
+        list("?audience=WOMEN").andExpect(ids(womenClothing, training));
+        list("?audience=KIDS").andExpect(ids(kidsClothing));
+        list("?group=RETRO").andExpect(ids(discountedRetro));
+        list("?group=ACCESSORIES").andExpect(ids(clearanceHat));
+        list("?clearance=true").andExpect(ids(clearanceHat));
+        list("?group=CLOTHING").andExpect(ids(kidsClothing, womenClothing, menClothing));
+        list("?group=CLOTHING&audience=WOMEN").andExpect(ids(womenClothing));
+        list("?group=&clearance=").andExpect(totalCount(7));
+        list("?clearance=false").andExpect(totalCount(7));
     }
 
     @Test
-    void 카테고리를_다른_묶음으로_옮기면_메뉴에도_반영된다() throws Exception {
+    void 카테고리를_다른_묶음으로_옮기면_목록에도_반영된다() throws Exception {
         long category = categoryService.add(CategoryGroup.ACCESSORIES, "Water Bottles", ProductType.GENERAL).getId();
         long bottle = onSale(general("물병", category, null), Size.ONE_SIZE);
-        list("?menu=ACCESSORIES").andExpect(ids(bottle));
+        list("?group=ACCESSORIES").andExpect(ids(bottle));
 
         categoryService.change(category, CategoryGroup.TRAINING, "Water Bottles");
 
-        list("?menu=ACCESSORIES").andExpect(totalCount(0));
-        list("?menu=TRAINING").andExpect(ids(bottle));
+        list("?group=ACCESSORIES").andExpect(totalCount(0));
+        list("?group=TRAINING").andExpect(ids(bottle));
     }
 
     @Test
-    void 메뉴와_필터와_검색을_함께_적용한다() throws Exception {
+    void 모든_필터와_검색을_함께_적용한다() throws Exception {
         long expected = onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true),
                 Size.M);
-        // 아래 상품은 차례로 메뉴, 카테고리, 대상, 유니폼 종류, 사이즈, 검색어만 맞지 않는다.
+        // 아래 상품은 차례로 클리어런스, 카테고리, 대상, 유니폼 종류, 사이즈, 검색어만 맞지 않는다.
         onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, false), Size.M);
         onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHORTS, Audience.MEN, KitType.HOME, true), Size.M);
         onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.WOMEN, KitType.HOME, true), Size.M);
@@ -173,9 +176,10 @@ class ProductBrowseTest {
         onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true), Size.L);
         onSale(clearanceKit("Home Top", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true), Size.M);
 
-        list("?menu=CLEARANCE&categoryId=1&audience=MEN&kitType=HOME&size=M&q=shirt").andExpect(ids(expected))
+        list("?group=KITS&clearance=true&categoryId=1&audience=MEN&kitType=HOME&size=M&q=shirt")
+                .andExpect(ids(expected))
                 .andExpect(totalCount(1));
-        list("?menu=CLEARANCE&categoryId=999999").andExpect(status().isOk()).andExpect(totalCount(0));
+        list("?clearance=true&categoryId=999999").andExpect(status().isOk()).andExpect(totalCount(0));
     }
 
     @Test
@@ -325,8 +329,9 @@ class ProductBrowseTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"menu=NONE", "categoryId=abc", "audience=BABY", "size=HUGE", "kitType=NONE",
-            "sort=NAME", "page=-1", "pageSize=0", "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
+    @ValueSource(strings = {"group=NONE", "categoryId=abc", "audience=BABY", "size=HUGE", "kitType=NONE",
+            "clearance=maybe", "sort=NAME", "page=-1", "pageSize=0",
+            "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
     void 잘못된_조건은_입력_오류다(String query) throws Exception {
         list("?" + query).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"))

@@ -95,7 +95,7 @@ class LocalCatalogSeederTest {
         }
 
         @Test
-        void 메뉴마다_다른_필터를_볼_수_있도록_상품을_더한다() {
+        void 필터에_따라_목록이_달라지도록_여러_카테고리의_상품이_있다() {
             assertThat(jdbc.queryForList("""
                     select concat_ws(' | ', p.name, p.price, c.category_group, c.name, coalesce(p.audience, '-'),
                         (select count(*) from product_variant v where v.product_id = p.id))
@@ -120,7 +120,7 @@ class LocalCatalogSeederTest {
         @Test
         void 전체_품절과_일부_품절과_할인_상품이_있다() {
             List<ListedProduct> products = productQueryService.list(
-                    new ProductCondition(null, null, null, null, null, null), ProductSort.LATEST,
+                    new ProductCondition(null, null, null, false, null, null, null), ProductSort.LATEST,
                     new PageQuery(0, 60))
                     .getContent();
 
@@ -149,7 +149,7 @@ class LocalCatalogSeederTest {
         @Test
         void 홈_유니폼이_최신순의_처음에_나온다() {
             assertThat(productQueryService.list(
-                    new ProductCondition(null, null, null, null, null, null), ProductSort.LATEST,
+                    new ProductCondition(null, null, null, false, null, null, null), ProductSort.LATEST,
                     new PageQuery(null, null))
                     .getContent()).extracting(ListedProduct::name)
                     .startsWith("2026-27 Home Replica Shirt", "2026-27 Away Replica Shirt",

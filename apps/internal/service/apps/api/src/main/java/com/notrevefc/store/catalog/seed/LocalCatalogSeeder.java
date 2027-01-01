@@ -187,12 +187,12 @@ public class LocalCatalogSeeder implements ApplicationRunner {
                         SampleImage.SHIRT.draw(ORANGE, CREAM)).clearance(),
                 item("Club Mug", 1_200, null, mugs, null, ONE_SIZE,
                         SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT)));
-        samples.addAll(itemsForEachMenu());
+        samples.addAll(itemsForFilters());
         return samples;
     }
 
-    /** 메뉴마다 다른 필터를 볼 수 있게 여러 카테고리에 나눈 상품 */
-    private List<Sample> itemsForEachMenu() {
+    /** 필터에 따라 목록이 달라지게 여러 카테고리에 나눈 상품 */
+    private List<Sample> itemsForFilters() {
         long trainingJackets = categoryId(CategoryGroup.TRAINING, "Jackets", ProductType.GENERAL);
         long trainingBottoms = categoryId(CategoryGroup.TRAINING, "Trousers & Shorts", ProductType.GENERAL);
         long retroClothing = categoryId(CategoryGroup.RETRO, "Clothing", ProductType.GENERAL);

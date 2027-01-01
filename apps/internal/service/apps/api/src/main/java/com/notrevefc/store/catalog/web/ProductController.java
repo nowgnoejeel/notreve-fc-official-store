@@ -13,7 +13,6 @@ import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.Category;
 import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.KitType;
-import com.notrevefc.store.catalog.domain.Menu;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductSort;
@@ -56,12 +55,15 @@ class ProductController {
         return ProductResponse.from(productQueryService.get(id));
     }
 
+    /** @param clearance {@code true}일 때만 조건으로 쓴다. */
     record ProductConditionQuery(
-            Menu menu,
+            CategoryGroup group,
 
             Long categoryId,
 
             Audience audience,
+
+            Boolean clearance,
 
             KitType kitType,
 
@@ -75,7 +77,8 @@ class ProductController {
         }
 
         private ProductCondition toCondition() {
-            return new ProductCondition(menu, categoryId, audience, kitType, size, q);
+            return new ProductCondition(group, categoryId, audience, Boolean.TRUE.equals(clearance), kitType, size,
+                    q);
         }
     }
 
@@ -103,12 +106,12 @@ class ProductController {
     }
 
     record ProductFiltersResponse(List<CategoryOptionResponse> categories, List<Audience> audiences,
-            List<KitType> kitTypes, List<Size> sizes) {
+            boolean clearance, List<KitType> kitTypes, List<Size> sizes) {
 
         private static ProductFiltersResponse from(ProductFilters filters) {
             return new ProductFiltersResponse(
                     filters.categories().stream().map(CategoryOptionResponse::from).toList(), filters.audiences(),
-                    filters.kitTypes(), filters.sizes());
+                    filters.clearance(), filters.kitTypes(), filters.sizes());
         }
     }
 

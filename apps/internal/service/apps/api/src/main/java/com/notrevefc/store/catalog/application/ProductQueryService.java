@@ -11,9 +11,9 @@ import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
 import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.CategoryRepository;
 import com.notrevefc.store.catalog.domain.KitType;
-import com.notrevefc.store.catalog.domain.Menu;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.PlayerRepository;
 import com.notrevefc.store.catalog.domain.Product;
@@ -70,16 +70,20 @@ public class ProductQueryService {
                 variants.get(product.getId()).stream().allMatch(variant -> isSoldOut(variant, levels))));
     }
 
-    /** 다른 값으로 바꿀 수 있도록 항목마다 자신을 뺀 나머지 조건으로 찾고, 해제할 수 있도록 이미 고른 값을 더한다. */
+    /**
+     * 카테고리는 필터를 바꿔도 그대로 있도록 검색어로만 찾는다. 필터는 다른 값으로 바꿀 수 있도록 자신을 뺀 나머지 조건으로 찾는다.
+     * 해제할 수 있도록 이미 고른 값은 항상 더한다.
+     */
     @Transactional(readOnly = true)
     public ProductFilters filters(ProductCondition condition) {
         Category selectedCategory = condition.categoryId() == null ? null
                 : categories.findById(condition.categoryId()).orElse(null);
         return new ProductFilters(
-                options(filterQuery.categories(condition.withoutCategory().toSpecification()), selectedCategory,
+                options(filterQuery.categories(condition.keywordOnly().toSpecification()), selectedCategory,
                         Category.DISPLAY_ORDER),
                 options(filterQuery.audiences(condition.withoutAudience().toSpecification()), condition.audience(),
                         Comparator.naturalOrder()),
+                condition.clearance() || products.exists(condition.onClearance().toSpecification()),
                 options(filterQuery.kitTypes(condition.withoutKitType().toSpecification()), condition.kitType(),
                         Comparator.naturalOrder()),
                 options(filterQuery.sizes(condition.withoutSize().toSpecification()), condition.size(),
@@ -112,37 +116,48 @@ public class ProductQueryService {
         return levels.get(variant.getId()).available() <= 0;
     }
 
-    /** 쓰지 않는 조건은 {@code null}이다. */
-    public record ProductCondition(Menu menu, Long categoryId, Audience audience, KitType kitType, Size size,
-            String keyword) {
+    /**
+     * 쓰지 않는 조건은 {@code null}이다.
+     *
+     * @param clearance 클리어런스 상품만 찾을지
+     */
+    public record ProductCondition(CategoryGroup group, Long categoryId, Audience audience, boolean clearance,
+            KitType kitType, Size size, String keyword) {
 
-        private ProductCondition withoutCategory() {
-            return new ProductCondition(menu, null, audience, kitType, size, keyword);
+        private ProductCondition keywordOnly() {
+            return new ProductCondition(null, null, null, false, null, null, keyword);
         }
 
         private ProductCondition withoutAudience() {
-            return new ProductCondition(menu, categoryId, null, kitType, size, keyword);
+            return new ProductCondition(group, categoryId, null, clearance, kitType, size, keyword);
+        }
+
+        private ProductCondition onClearance() {
+            return new ProductCondition(group, categoryId, audience, true, kitType, size, keyword);
         }
 
         private ProductCondition withoutKitType() {
-            return new ProductCondition(menu, categoryId, audience, null, size, keyword);
+            return new ProductCondition(group, categoryId, audience, clearance, null, size, keyword);
         }
 
         private ProductCondition withoutSize() {
-            return new ProductCondition(menu, categoryId, audience, kitType, null, keyword);
+            return new ProductCondition(group, categoryId, audience, clearance, kitType, null, keyword);
         }
 
         private Specification<Product> toSpecification() {
             List<Specification<Product>> conditions = new ArrayList<>();
             conditions.add(ProductSpecifications.hasStatus(ProductStatus.ON_SALE));
-            if (menu != null) {
-                conditions.add(menu.condition());
+            if (group != null) {
+                conditions.add(ProductSpecifications.inGroup(group));
             }
             if (categoryId != null) {
                 conditions.add(ProductSpecifications.inCategory(categoryId));
             }
             if (audience != null) {
                 conditions.add(ProductSpecifications.forAudience(audience));
+            }
+            if (clearance) {
+                conditions.add(ProductSpecifications.onClearance());
             }
             if (size != null) {
                 conditions.add(ProductSpecifications.hasSize(size));
@@ -157,8 +172,9 @@ public class ProductQueryService {
         }
     }
 
-    public record ProductFilters(List<Category> categories, List<Audience> audiences, List<KitType> kitTypes,
-            List<Size> sizes) {
+    /** @param clearance 클리어런스로 더 좁힐 수 있는지 */
+    public record ProductFilters(List<Category> categories, List<Audience> audiences, boolean clearance,
+            List<KitType> kitTypes, List<Size> sizes) {
     }
 
     /** @param soldOut 모든 사이즈가 품절인지 */

@@ -84,8 +84,8 @@ class ProductFilterTest {
                 .andExpect(audiences("MEN"))
                 .andExpect(kitTypes("HOME"))
                 .andExpect(sizes("S", "ONE_SIZE"));
-        filters("?menu=ACCESSORIES").andExpect(categories("Headwear"))
-                .andExpect(audiences())
+        filters("?audience=MEN").andExpect(categories("Shirts", "Headwear"));
+        filters("?categoryId=16").andExpect(audiences())
                 .andExpect(kitTypes())
                 .andExpect(sizes("ONE_SIZE"));
     }
@@ -97,35 +97,73 @@ class ProductFilterTest {
         testCatalog.onSale(kit("반바지", TestCatalog.KIT_SHORTS, Audience.KIDS, KitType.THIRD), Size.AGE_7_8);
         testCatalog.onSale(kit("양말", TestCatalog.KIT_SOCKS, Audience.MEN, KitType.HOME), Size.ONE_SIZE);
 
-        filters("?menu=KITS&categoryId=1").andExpect(categories("Shirts", "Shorts", "Socks"))
+        filters("?categoryId=1").andExpect(categories("Shirts", "Shorts", "Socks"))
                 .andExpect(audiences("MEN", "WOMEN"))
                 .andExpect(kitTypes("HOME", "AWAY"))
                 .andExpect(sizes("M", "L"));
-        filters("?audience=MEN").andExpect(categories("Shirts", "Socks"))
+        filters("?audience=MEN")
                 .andExpect(audiences("MEN", "WOMEN", "KIDS"))
                 .andExpect(kitTypes("HOME"))
                 .andExpect(sizes("M", "ONE_SIZE"));
-        filters("?kitType=AWAY").andExpect(categories("Shirts"))
+        filters("?kitType=AWAY")
                 .andExpect(audiences("WOMEN"))
                 .andExpect(kitTypes("HOME", "AWAY", "THIRD"))
                 .andExpect(sizes("L"));
-        filters("?size=AGE_7_8").andExpect(categories("Shorts"))
+        filters("?size=AGE_7_8")
                 .andExpect(audiences("KIDS"))
                 .andExpect(kitTypes("THIRD"))
                 .andExpect(sizes("M", "L", "AGE_7_8", "ONE_SIZE"));
     }
 
     @Test
-    void 메뉴와_검색어는_항상_적용한다() throws Exception {
+    void 묶음을_골라도_다른_묶음의_카테고리를_준다() throws Exception {
         testCatalog.onSale(kit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME), Size.M);
         testCatalog.onSale(kit("Away Socks", TestCatalog.KIT_SOCKS, Audience.KIDS, KitType.AWAY), Size.ONE_SIZE);
         testCatalog.onSale(general("Training Shirt", TestCatalog.TRAINING_TOPS, Audience.WOMEN), Size.L);
 
-        filters("?menu=KITS&categoryId=1").andExpect(categories("Shirts", "Socks"));
+        filters("?group=KITS").andExpect(categories("Shirts", "Socks", "Tops"))
+                .andExpect(audiences("MEN", "KIDS"))
+                .andExpect(kitTypes("HOME", "AWAY"))
+                .andExpect(sizes("M", "ONE_SIZE"));
+    }
+
+    @Test
+    void 필터를_골라도_카테고리_목록은_바뀌지_않는다() throws Exception {
+        testCatalog.onSale(kit("셔츠", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME), Size.M);
+        testCatalog.onSale(general("트레이닝", TestCatalog.TRAINING_TOPS, Audience.WOMEN), Size.L);
+        testCatalog.onSale(general("모자", TestCatalog.HEADWEAR, null), Size.ONE_SIZE);
+
+        for (String filter : List.of("audience=WOMEN", "clearance=true", "kitType=HOME", "size=L",
+                "audience=WOMEN&size=L&categoryId=16")) {
+            filters("?" + filter).andExpect(categories("Shirts", "Tops", "Headwear"));
+        }
+    }
+
+    @Test
+    void 검색어는_항상_적용한다() throws Exception {
+        testCatalog.onSale(kit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME), Size.M);
+        testCatalog.onSale(kit("Away Socks", TestCatalog.KIT_SOCKS, Audience.KIDS, KitType.AWAY), Size.ONE_SIZE);
+        testCatalog.onSale(general("Training Shirt", TestCatalog.TRAINING_TOPS, Audience.WOMEN), Size.L);
+
         filters("?q=shirt").andExpect(categories("Shirts", "Tops"))
                 .andExpect(audiences("MEN", "WOMEN"))
                 .andExpect(kitTypes("HOME"))
                 .andExpect(sizes("M", "L"));
+    }
+
+    @Test
+    void 클리어런스_상품이_있거나_이미_골랐을_때만_클리어런스를_준다() throws Exception {
+        testCatalog.onSale(general("모자", TestCatalog.HEADWEAR, null), Size.ONE_SIZE);
+        filters("").andExpect(clearance(false));
+        filters("?clearance=true").andExpect(clearance(true));
+
+        testCatalog.onSale(new ProductDetails("클리어런스", "설명", 5000, 1000, TestCatalog.TRAINING_TOPS,
+                Audience.MEN, true, null, null, null), Size.M);
+
+        filters("").andExpect(clearance(true));
+        filters("?audience=MEN").andExpect(clearance(true));
+        filters("?categoryId=16").andExpect(clearance(false));
+        filters("?clearance=true").andExpect(audiences("MEN")).andExpect(sizes("M"));
     }
 
     @Test
@@ -184,8 +222,8 @@ class ProductFilterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"menu=NONE", "categoryId=abc", "audience=BABY", "kitType=NONE", "size=HUGE",
-            "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
+    @ValueSource(strings = {"group=NONE", "categoryId=abc", "audience=BABY", "clearance=maybe", "kitType=NONE",
+            "size=HUGE", "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
     void 잘못된_조건은_입력_오류다(String query) throws Exception {
         filters("?" + query).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
@@ -212,6 +250,10 @@ class ProductFilterTest {
 
     private static ResultMatcher categories(String... names) {
         return values("categories[*].name", names);
+    }
+
+    private static ResultMatcher clearance(boolean expected) {
+        return jsonPath("$.clearance").value(expected);
     }
 
     private static ResultMatcher audiences(String... audiences) {
