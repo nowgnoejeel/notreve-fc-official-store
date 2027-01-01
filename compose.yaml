@@ -67,6 +67,22 @@ services:
       timeout: 5s
       retries: 60
 
+  # 예시 고객의 주문이 없을 때만 상태별 주문을 만들고 끝난다.
+  sample-orders:
+    image: node:26-alpine
+    command: ["node", "/sample-orders.mjs"]
+    environment:
+      API_URL: http://store:8080
+      PAYMENT_GATEWAY_URL: http://payment-gateway:9090
+    volumes:
+      - ./infra/docker/sample-orders.mjs:/sample-orders.mjs:ro
+    depends_on:
+      store:
+        condition: service_healthy
+      # 결제 서버가 정상이 아니어도 화면을 막지 않도록 연결은 스크립트가 확인한다.
+      payment-gateway:
+        condition: service_started
+
   web:
     build:
       context: .
@@ -80,6 +96,9 @@ services:
     depends_on:
       store:
         condition: service_healthy
+      # 화면이 열리면 예시 주문까지 준비되어 있게 한다.
+      sample-orders:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 3s
