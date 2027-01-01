@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** 스토어와 가짜 결제 서버는 미리 켜 두어야 한다. */
+/** 스토어와 가짜 결제 서버는 미리 켜 두어야 한다. 화면은 꺼져 있을 때만 켠다. */
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env.CI,
@@ -19,6 +19,6 @@ export default defineConfig({
   webServer: {
     command: 'npm run start',
     url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: true,
   },
 });
