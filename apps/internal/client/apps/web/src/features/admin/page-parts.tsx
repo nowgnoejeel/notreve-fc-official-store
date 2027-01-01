@@ -20,11 +20,21 @@ export function PageTitle({ title, children }: { title: string; children?: React
   );
 }
 
-/** 처리에 성공했다는 알림 */
-export function Notice({ message }: { message: string | null }) {
+/**
+ * 처리 결과의 알림. 화면이 길어 아래쪽에서 처리해도 보이게 위쪽에 붙어 있는다.
+ *
+ * @param error 보여줄 곳이 따로 없는 오류
+ */
+export function Notice({ message, error = null }: { message: string | null; error?: Error | null }) {
+  const style = 'mb-4.5 px-3.5 py-2.5 text-sm font-semibold';
   return (
-    <div role="status">
-      {message && <p className="mb-4.5 bg-[#eaf4e9] px-3.5 py-2.5 text-sm font-semibold text-success">{message}</p>}
+    <div className="sticky top-0 z-10">
+      <div role="status">{message && <p className={`${style} bg-[#eaf4e9] text-success`}>{message}</p>}</div>
+      {error && (
+        <p role="alert" className={`${style} bg-[#fbeaea] text-danger`}>
+          {error.message}
+        </p>
+      )}
     </div>
   );
 }

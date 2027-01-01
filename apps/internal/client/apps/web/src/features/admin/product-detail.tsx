@@ -34,10 +34,7 @@ function LoadedProduct({ product }: { product: AdminProduct }) {
       <PageTitle title={product.name}>
         <ProductStatusBadge status={product.status} />
       </PageTitle>
-      {/* 화면이 길어 아래쪽에서 저장해도 보이게 한다. */}
-      <div className="sticky top-0 z-10">
-        <Notice message={notice} />
-      </div>
+      <Notice message={notice} />
       <div className="grid gap-x-10 wide:grid-cols-[minmax(0,1fr)_320px]">
         <aside className="wide:order-last">
           <StatusBox product={product} onNotice={setNotice} />

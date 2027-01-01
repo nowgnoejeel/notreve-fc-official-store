@@ -99,6 +99,34 @@ test('실패한_환불만_다시_시도한다', async ({ page }) => {
   await expect(failed.getByRole('button', { name: 'Retry Refund' })).toHaveCount(0);
 });
 
+test('아래쪽에서_처리해도_결과가_보인다', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 500 });
+  const reviews = Array.from({ length: 12 }, (_, index) => ({ ...FAILED_REFUND, id: index + 1 }));
+  await mockReviews(page, () => reviews);
+  let refused = true;
+  await page.route('**/api/admin/payment-reviews/*/retry-refund', (route) =>
+    refused
+      ? route.fulfill({
+          status: 409,
+          json: { code: 'REFUND_NOT_RETRYABLE', detail: 'Only failed refunds can be retried.' },
+        })
+      : route.fulfill({ status: 204 }),
+  );
+  await loginAsAdmin(page);
+  await page.goto(PATH);
+  const retry = reviewOf(page, 'Refund failed').last().getByRole('button', { name: 'Retry Refund' });
+
+  await retry.click();
+  const error = page.getByRole('main').getByRole('alert');
+  await expect(error).toHaveText('Only failed refunds can be retried.');
+  await expect(error).toBeInViewport();
+
+  refused = false;
+  await retry.click();
+  await expect(page.getByText('The refund will be retried shortly.')).toBeInViewport();
+  await expect(error).toHaveCount(0);
+});
+
 test('결제_확인이_모바일에서_가로로_넘치지_않는다', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await mockReviews(page, () => [FAILED_REFUND, UNKNOWN_RESULT]);

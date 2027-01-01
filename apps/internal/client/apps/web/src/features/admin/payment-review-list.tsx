@@ -54,8 +54,7 @@ export function PaymentReviewList({ search }: { search: PaymentReviewSearch }) {
 
   return (
     <>
-      <Notice message={notice} />
-      <ErrorMessage error={retry.error} className="mb-4.5" />
+      <Notice message={notice} error={retry.error} />
       {/* 뒤로 가면 주소의 조건으로 다시 그린다. */}
       <Select
         key={String(resolved)}
