@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 카테고리 구조 개편을 `feature/category` 브랜치에서 구현한다. Task 1(카테고리 관리 API), Task 2(상품을 새 카테고리로 전환), Task 3(메뉴와 필터 조회)을 마쳤고, 다음은 Task 4(고객 화면과 예시 상품)다. 상품 API가 바뀌어 고객 화면의 메뉴 필터와 상품 상세는 Task 4를 마칠 때까지 제대로 동작하지 않는다. 이 브랜치의 스토어를 실행하면 개발용 DB가 새 구조로 바뀌어 `develop`의 스토어를 실행할 수 없으므로, 병합할 때까지 별도 DB로만 실행한다(승인됨). 병합한 뒤에는 다시 승인받아 개발용 DB를 비우고 새로 만든 다음 별도 DB를 지운다. 계획은 승인됨(2027-01-01): `docs/superpowers/plans/2027-01-01-category-restructure.md`. 관리자의 상품 등록 화면이 카테고리를 쓰므로 1-5 ②보다 먼저 한다.
+1. 카테고리 구조 개편을 `feature/category` 브랜치에서 구현한다. Task 1(카테고리 관리 API), Task 2(상품을 새 카테고리로 전환), Task 3(메뉴와 필터 조회)을 마쳤고, 다음은 Task 4(고객 화면과 예시 상품)다. 예시 상품은 더했고 고객 화면이 남았다. 화면을 마칠 때까지 메뉴 필터와 상품 상세는 제대로 동작하지 않는다. 이 브랜치의 스토어를 실행하면 개발용 DB가 새 구조로 바뀌어 `develop`의 스토어를 실행할 수 없으므로, 병합할 때까지 별도 DB로만 실행한다(승인됨). 실행 방법은 아래 "별도 DB로 실행"에 있다. 병합한 뒤에는 다시 승인받아 개발용 DB를 비우고 새로 만든 다음 별도 DB를 지운다. 계획은 승인됨(2027-01-01): `docs/superpowers/plans/2027-01-01-category-restructure.md`. 관리자의 상품 등록 화면이 카테고리를 쓰므로 1-5 ②보다 먼저 한다.
 2. 1-5 ② 관리자 화면을 계획한다.
 
 ## 로컬 실행
@@ -27,6 +27,16 @@ cd apps/internal/service
 ```bash
 cd apps/external/payment-gateway
 ./gradlew bootRun
+```
+
+별도 DB로 실행: `feature/category`를 병합하면 이 항목과 컨테이너 `notreve-store-category-mysql`, 이미지 폴더 `apps/internal/service/apps/api/.local/images-category`를 지운다.
+
+```bash
+docker compose -f infra/docker/compose.yaml up -d --wait mailpit
+docker start notreve-store-category-mysql   # 3307 포트
+cd apps/internal/service
+SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3307/store STORE_IMAGES_DIRECTORY=./.local/images-category \
+  ./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'
 ```
 
 고객 화면은 Node.js 26으로 실행한다. 스토어의 API가 바뀌면 `npm run api:generate`로 타입을 다시 만든다.

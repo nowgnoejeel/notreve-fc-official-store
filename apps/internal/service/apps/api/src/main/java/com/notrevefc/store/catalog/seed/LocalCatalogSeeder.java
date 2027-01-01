@@ -187,7 +187,42 @@ public class LocalCatalogSeeder implements ApplicationRunner {
                         SampleImage.SHIRT.draw(ORANGE, CREAM)).clearance(),
                 item("Club Mug", 1_200, null, mugs, null, ONE_SIZE,
                         SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT)));
+        samples.addAll(itemsForEachMenu());
         return samples;
+    }
+
+    /** 메뉴마다 다른 필터를 볼 수 있게 여러 카테고리에 나눈 상품 */
+    private List<Sample> itemsForEachMenu() {
+        long trainingJackets = categoryId(CategoryGroup.TRAINING, "Jackets", ProductType.GENERAL);
+        long trainingBottoms = categoryId(CategoryGroup.TRAINING, "Trousers & Shorts", ProductType.GENERAL);
+        long retroClothing = categoryId(CategoryGroup.RETRO, "Clothing", ProductType.GENERAL);
+        long tShirts = categoryId(CategoryGroup.CLOTHING, "T-Shirts", ProductType.GENERAL);
+        long hoodies = categoryId(CategoryGroup.CLOTHING, "Hoodies & Sweatshirts", ProductType.GENERAL);
+        long headwear = categoryId(CategoryGroup.ACCESSORIES, "Headwear", ProductType.GENERAL);
+        long bags = categoryId(CategoryGroup.ACCESSORIES, "Bags & Wallets", ProductType.GENERAL);
+        long footballs = categoryId(CategoryGroup.ACCESSORIES, "Footballs & Equipment", ProductType.GENERAL);
+        long souvenirs = categoryId(CategoryGroup.ACCESSORIES, "Souvenirs", ProductType.GENERAL);
+        return List.of(
+                item("Training Jacket", 6_000, null, trainingJackets, Audience.MEN, ADULT_SIZES,
+                        SampleImage.JACKET.draw(CHARCOAL, ORANGE)),
+                item("Training Shorts - Kids", 2_200, null, trainingBottoms, Audience.KIDS, KIDS_SIZES,
+                        SampleImage.SHORTS.draw(CHARCOAL, ORANGE)),
+                item("1986 Retro Track Jacket", 5_500, null, retroClothing, Audience.MEN, ADULT_SIZES,
+                        SampleImage.JACKET.draw(GREEN, ORANGE)),
+                item("Crest T-Shirt - Womens", 2_500, null, tShirts, Audience.WOMEN, ADULT_SIZES,
+                        SampleImage.SHIRT.draw(CREAM, PURPLE)),
+                item("Crest Hoodie", 5_000, null, hoodies, Audience.MEN, ADULT_SIZES,
+                        SampleImage.HOODIE.draw(GREEN, CREAM)),
+                item("Crest Hoodie - Kids", 3_800, null, hoodies, Audience.KIDS, KIDS_SIZES,
+                        SampleImage.HOODIE.draw(PURPLE, CREAM)),
+                item("Crest Beanie", 1_500, null, headwear, null, ONE_SIZE,
+                        SampleImage.BEANIE.draw(GREEN, CREAM)),
+                item("Crest Backpack", 3_000, null, bags, null, ONE_SIZE,
+                        SampleImage.BACKPACK.draw(CHARCOAL, ORANGE)),
+                item("Crest Football", 1_800, null, footballs, null, ONE_SIZE,
+                        SampleImage.BALL.draw(CREAM, GREEN)),
+                item("Crest Keyring", 500, null, souvenirs, null, ONE_SIZE,
+                        SampleImage.KEYRING.draw(GREEN, ORANGE)));
     }
 
     private Sample shirt(String name, int price, Integer salePrice, KitType type, Color color, Color trim) {
