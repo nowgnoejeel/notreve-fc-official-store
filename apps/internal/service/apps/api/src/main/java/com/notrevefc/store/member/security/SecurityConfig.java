@@ -53,7 +53,8 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/members", "/api/auth/login", PAYMENT_NOTIFICATIONS)
                         .permitAll()
-                        .requestMatchers("/actuator/health").permitAll()
+                        // 관리 포트에만 있는 주소다. 고객용 포트에서는 404로 응답한다.
+                        .requestMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/images/**").permitAll()
                         // local이 아니면 springdoc이 꺼져 있어 404로 응답한다.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

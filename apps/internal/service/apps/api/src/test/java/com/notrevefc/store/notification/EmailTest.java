@@ -2,9 +2,6 @@ package com.notrevefc.store.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -20,19 +17,23 @@ import com.notrevefc.store.TestEmailSender.SentEmail;
 import com.notrevefc.store.notification.application.EmailJob;
 import com.notrevefc.store.notification.application.EmailService;
 import com.notrevefc.store.notification.domain.EmailType;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.Timer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.RestClient;
 
 /** 저장한 메일을 빠짐없이, 가능한 한 한 번만 보내는지 확인한다. */
 @IntegrationTest
@@ -41,8 +42,11 @@ class EmailTest {
 
     private static final String RECIPIENT = "fan@example.com";
 
+    @LocalManagementPort
+    int managementPort;
+
     @Autowired
-    MockMvc mvc;
+    MeterRegistry meters;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -222,8 +226,31 @@ class EmailTest {
 
     /** 메일 서버가 없는 테스트 환경에서도 정상이어야 한다. */
     @Test
-    void 메일_서버가_꺼져도_상태_확인은_정상이다() throws Exception {
-        mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
+    void 메일_서버가_꺼져도_상태_확인은_정상이다() {
+        assertThat(RestClient.create("http://localhost:" + managementPort).get().uri("/actuator/health").retrieve()
+                .body(String.class)).contains("\"status\":\"UP\"");
+    }
+
+    @Test
+    void 메일_발송_시간을_성공과_실패로_나눠_잰다() {
+        long succeeded = sendCount("success");
+        long failed = sendCount("failure");
+        register(1);
+        fail();
+        emailJob.run();
+        sender.reset();
+        passAttemptTime();
+        emailJob.run();
+
+        assertThat(sendCount("success")).isEqualTo(succeeded + 1);
+        assertThat(sendCount("failure")).isEqualTo(failed + 1);
+        assertThat(meters.get("store.emails.send").timers()).allSatisfy(timer ->
+                assertThat(timer.getId().getTags()).extracting(Tag::getKey).containsExactly("outcome"));
+    }
+
+    private long sendCount(String outcome) {
+        Timer timer = meters.find("store.emails.send").tag("outcome", outcome).timer();
+        return timer == null ? 0 : timer.count();
     }
 
     private void register(long orderId) {

@@ -154,7 +154,7 @@ class LoginTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
 
-        Cookie token = mvc.perform(get("/actuator/health")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+        Cookie token = mvc.perform(get("/api/members/me")).andReturn().getResponse().getCookie("XSRF-TOKEN");
         assertThat(token).isNotNull();
         mvc.perform(post("/api/auth/login").cookie(token).header("X-XSRF-TOKEN", token.getValue())
                         .contentType(MediaType.APPLICATION_JSON).content(body(EMAIL, PASSWORD)))

@@ -89,12 +89,12 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 **Interfaces:**
 - Produces: `GET :8081/actuator/prometheus`, `GET :8081/actuator/health`, `GET :8081/actuator/health/readiness`. 환경 변수 `MANAGEMENT_SERVER_ADDRESS`로 여는 주소를 바꾼다. 지표 이름은 `http_server_requests_seconds`, `http_client_requests_seconds`, `store_emails_send_seconds`
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다.** `IntegrationTest`에 `management.server.port=0`을 더해 동시에 뜬 테스트의 포트가 겹치지 않게 한다. 관리 주소는 `@LocalManagementPort`와 `RestClient`로 호출한다.
+- [x] **Step 1: 실패하는 테스트를 쓴다.** `IntegrationTest`에 `management.server.port=0`을 더해 동시에 뜬 테스트의 포트가 겹치지 않게 한다. 관리 주소는 `@LocalManagementPort`와 `RestClient`로 호출한다.
 
 | 테스트 | 확인 |
 |---|---|
-| `MetricsTest.관리_포트에서_지표를_보여준다` (`@AutoConfigureMetrics`) | 상품 목록을 HTTP로 한 번 조회한 뒤 `/actuator/prometheus` → 200, `http_server_requests_seconds_bucket`과 `uri="/api/products"`가 있음 |
-| `MetricsTest.고객용_포트에서는_지표를_볼_수_없다` | `/actuator/prometheus`, `/actuator/health` → 200이 아니고 본문에 `http_server_requests`가 없음. 관리자로 로그인해도 같음 |
+| `MetricsTest.관리_포트에서_지표를_보여준다` (`@AutoConfigureMetrics`) | 없는 상품을 HTTP로 한 번 조회한 뒤 `/actuator/prometheus` → 200, `http_server_requests_seconds_bucket`과 `uri="/api/products/{id}"`가 있음 |
+| `MetricsTest.고객용_포트에서는_지표를_볼_수_없다` | `/actuator/prometheus`, `/actuator/health` → 404. 관리자로 로그인해도 같음 |
 | `MetricsTest.관리_포트에는_상태와_지표만_있다` | `/actuator/env`, `/actuator/heapdump`, `/api/products` → 200이 아님 |
 | `StoreApplicationTest.상태_확인_API가_UP을_반환한다` | 관리 포트의 `/actuator/health`와 `/actuator/health/readiness` → 200 `UP` |
 | `EmailTest.메일_서버가_꺼져도_상태_확인은_정상이다` | 관리 포트에서 그대로 `UP` |
@@ -102,15 +102,15 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | `HttpPaymentGatewayTest.결제사_호출_시간을_잰다` | 승인, 조회, 환불 → `http.client.requests`의 `uri`가 `/payments`, `/payments/{reference}`, `/payments/{reference}/refunds`. 어느 태그에도 결제 번호가 없음 |
 | `HttpPaymentGatewayTest.시간을_넘긴_호출도_실패로_잰다` | 응답 제한을 넘김 → 횟수 1, `outcome=UNKNOWN`, `exception=ResourceAccessException` |
 
-`HttpPaymentGatewayTest.GatewayOnly`에는 `ObservationAutoConfiguration`, `MetricsAutoConfiguration`, `SimpleMetricsExportAutoConfiguration`, `RestClientObservationAutoConfiguration`을 더한다. `LoginTest`는 CSRF 쿠키를 `/actuator/health` 대신 `/api/products`에서 받는다.
+`HttpPaymentGatewayTest.GatewayOnly`에는 `ObservationAutoConfiguration`, `MetricsAutoConfiguration`, `SimpleMetricsExportAutoConfiguration`, `RestClientObservationAutoConfiguration`을 더한다. `LoginTest`는 CSRF 쿠키를 `/actuator/health` 대신 `/api/members/me`에서 받는다.
 
-- [ ] **Step 2: 실패를 확인한다.** `./gradlew :apps:api:test --tests '*MetricsTest' --tests '*StoreApplicationTest' --tests '*EmailTest' --tests '*HttpPaymentGatewayTest'` → 새 테스트가 실패
-- [ ] **Step 3: 구현한다.**
+- [x] **Step 2: 실패를 확인한다.** `./gradlew :apps:api:test --tests '*MetricsTest' --tests '*StoreApplicationTest' --tests '*EmailTest' --tests '*HttpPaymentGatewayTest'` → 새 테스트가 실패
+- [x] **Step 3: 구현한다.**
   - `application.yaml`: `management.server.port: 8081`, `management.server.address: 127.0.0.1`, 공개 목록 `health,prometheus`, `management.endpoint.health.probes.enabled: true`, 세 지표의 `management.metrics.distribution.percentiles-histogram`을 `true`로, `maximum-expected-value`를 위 표의 값으로 둔다.
   - `SecurityConfig`: `/actuator/health/**`와 `/actuator/prometheus`를 허용한다. 고객용 포트에는 주소 자체가 없어 404가 된다.
   - `EmailService`: 생성자에 `MeterRegistry`를 더하고 `sender.send`만 감싸 잰다. 실패해도 시간을 남긴다.
-- [ ] **Step 4: 통과를 확인한다.** `./gradlew build` → `BUILD SUCCESSFUL`. `ModularityTest`도 포함된다.
-- [ ] **Step 5: 커밋** `feat(metrics): 요청, 결제 호출, 메일 발송 지표 공개` 후 `develop`에 병합
+- [x] **Step 4: 통과를 확인한다.** `./gradlew build` → `BUILD SUCCESSFUL`. `ModularityTest`도 포함된다.
+- [x] **Step 5: 커밋** `feat(metrics): 요청, 결제 호출, 메일 발송 지표 공개` 후 `develop`에 병합
 
 ### Task 2: 전체 실행 Compose
 
