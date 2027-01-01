@@ -1,7 +1,6 @@
 package com.notrevefc.store.catalog.application;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,7 +24,6 @@ import com.notrevefc.store.inventory.Inventory;
 import com.notrevefc.store.inventory.StockLevel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,14 +102,8 @@ public class ProductAdminService {
      */
     @Transactional(readOnly = true)
     public Page<Product> list(ProductStatus status, String keyword, PageQuery page) {
-        List<Specification<Product>> conditions = new ArrayList<>();
-        if (status != null) {
-            conditions.add(ProductSpecifications.hasStatus(status));
-        }
-        if (keyword != null) {
-            conditions.add(ProductSpecifications.nameContains(keyword));
-        }
-        return products.findAll(Specification.allOf(conditions), page.toPageable(Sort.by("id").descending()));
+        return products.findAll(ProductSpecifications.matches(status, keyword),
+                page.toPageable(Sort.by("id").descending()));
     }
 
     private Product lockProduct(long productId) {

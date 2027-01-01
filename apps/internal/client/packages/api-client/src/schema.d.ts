@@ -656,6 +656,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/stocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/stocks/{variantId}/changes": {
         parameters: {
             query?: never;
@@ -679,7 +695,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -695,7 +711,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1212,6 +1228,33 @@ export interface components {
             totalAmount: number;
             customised: boolean;
             orderable: boolean;
+        };
+        ListedStockResponse: {
+            /** Format: int64 */
+            variantId: number;
+            /** @enum {string} */
+            size: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL" | "XXXXL" | "XXXXXL" | "AGE_7_8" | "AGE_9_10" | "AGE_11_12" | "AGE_13_14" | "ONE_SIZE";
+            /** Format: int64 */
+            productId: number;
+            productName: string;
+            imageUrl: string | null;
+            /** @enum {string} */
+            productStatus: "DRAFT" | "ON_SALE" | "STOPPED";
+            /** Format: int32 */
+            onHand: number;
+            /** Format: int32 */
+            reserved: number;
+            /** Format: int32 */
+            available: number;
+        };
+        PageResponseListedStockResponse: {
+            items: components["schemas"]["ListedStockResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalCount: number;
         };
         PageResponseStockChangeResponse: {
             items: components["schemas"]["StockChangeResponse"][];
@@ -2624,6 +2667,32 @@ export interface operations {
             };
         };
     };
+    list_7: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "ON_SALE" | "STOPPED";
+                q?: string;
+                maxAvailable?: number;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseListedStockResponse"];
+                };
+            };
+        };
+    };
     changes: {
         parameters: {
             query?: {
@@ -2649,7 +2718,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: {
                 resolved?: boolean;
@@ -2673,7 +2742,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: {
                 status?: "PENDING_PAYMENT" | "PAYMENT_CONFIRMING" | "PAID" | "PREPARING" | "MARKING" | "SHIPPED" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "EXPIRED";

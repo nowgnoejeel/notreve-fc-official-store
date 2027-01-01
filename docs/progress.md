@@ -5,12 +5,12 @@
 ## 현재 위치
 
 - 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 완료, 1-5 ① 완료, 카테고리 구조 개편 완료
-- 브랜치: `develop`
+- 브랜치: `feature/admin-web`
 - 갱신일: 2027-01-01
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. 다음은 Task 1(모든 상품의 재고 목록 API)이고, `develop`에서 `feature/admin-web`을 만들어 시작한다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
+1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 1(모든 상품의 재고 목록 API)까지 마쳤고, 다음은 Task 2(관리자 목록에 필요한 정보 추가)다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
 
 ## 로컬 실행
 

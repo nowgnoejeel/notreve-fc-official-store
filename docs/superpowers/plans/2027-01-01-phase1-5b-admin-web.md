@@ -81,7 +81,7 @@
 - `GET /api/admin/stocks?status=&q=&maxAvailable=&page=&pageSize=` → `PageResponse<ListedStockResponse>`. `ListedStockResponse(long variantId, Size size, long productId, String productName, @Nullable String imageUrl, ProductStatus productStatus, int onHand, int reserved, int available)`
 - `q`는 50자까지, `maxAvailable`은 0~10,000
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | `ProductStockTest` | 확인 |
 |---|---|
@@ -94,11 +94,11 @@
 | `잘못된_조건은_입력_오류다` | `status=NONE`, 51자 `q`, `maxAvailable=-1` → 400 `INVALID_INPUT` |
 | `관리자만_볼_수_있다` | 고객 403, 로그인하지 않으면 401 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ProductStockTest'` → FAIL (404)
-- [ ] **Step 3: 구현한다.** 옵션 ID가 없으면 `Inventory`를 부르지 않고 빈 페이지를 돌려준다. 상품명, 상태, 첫 사진은 그 페이지의 옵션만 한 번에 가져온다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5:** 스토어를 다시 실행하고 `npm run api:generate`
-- [ ] **Step 6: 커밋** `feat(catalog): 모든 상품의 재고 목록 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ProductStockTest'` → FAIL (404)
+- [x] **Step 3: 구현한다.** 옵션 ID가 없으면 `Inventory`를 부르지 않고 빈 페이지를 돌려준다. 상품명, 상태, 첫 사진은 그 페이지의 옵션만 한 번에 가져온다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5:** 스토어를 다시 실행하고 `npm run api:generate`
+- [x] **Step 6: 커밋** `feat(catalog): 모든 상품의 재고 목록 추가`
 
 ### Task 2: 관리자 목록에 필요한 정보 추가
 

@@ -1,13 +1,34 @@
 package com.notrevefc.store.catalog.domain;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
 
 /** 상품 목록의 조건. */
 public final class ProductSpecifications {
 
     private ProductSpecifications() {
+    }
+
+    /**
+     * 관리자 목록의 조건.
+     *
+     * @param status 거르지 않으면 {@code null}
+     * @param keyword 검색하지 않으면 {@code null}
+     */
+    public static Specification<Product> matches(@Nullable ProductStatus status, @Nullable String keyword) {
+        List<Specification<Product>> conditions = new ArrayList<>();
+        if (status != null) {
+            conditions.add(hasStatus(status));
+        }
+        if (keyword != null) {
+            conditions.add(nameContains(keyword));
+        }
+        return Specification.allOf(conditions);
     }
 
     public static Specification<Product> hasStatus(ProductStatus status) {
