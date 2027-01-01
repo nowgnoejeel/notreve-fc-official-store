@@ -99,6 +99,25 @@ test('실패한_환불만_다시_시도한다', async ({ page }) => {
   await expect(failed.getByRole('button', { name: 'Retry Refund' })).toHaveCount(0);
 });
 
+test('닫은_항목에서도_실패한_환불을_다시_시도한다', async ({ page }) => {
+  let refundStatus = 'FAILED';
+  const closed = { ...FAILED_REFUND, resolvedAt: '2027-01-01T10:00:00Z', resolvedBy: 1, note: 'Closed by mistake' };
+  await mockReviews(page, () => [{ ...closed, refundStatus }]);
+  await page.route('**/api/admin/payment-reviews/2/retry-refund', (route) => {
+    refundStatus = 'PENDING';
+    return route.fulfill({ status: 204 });
+  });
+  await loginAsAdmin(page);
+  await page.goto(`${PATH}?resolved=true`);
+
+  const review = reviewOf(page, 'Refund failed');
+  await expect(review).toContainText('Closed by mistake');
+  await expect(review.getByRole('button', { name: 'Close Review' })).toHaveCount(0);
+  await review.getByRole('button', { name: 'Retry Refund' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'The refund will be retried shortly.' })).toBeVisible();
+  await expect(review.getByRole('button')).toHaveCount(0);
+});
+
 test('아래쪽에서_처리해도_결과가_보인다', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 500 });
   const reviews = Array.from({ length: 12 }, (_, index) => ({ ...FAILED_REFUND, id: index + 1 }));

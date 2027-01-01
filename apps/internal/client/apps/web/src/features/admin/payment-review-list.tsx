@@ -154,18 +154,19 @@ function ReviewItem({
           <b className="font-semibold">{adminMessages.note}:</b> {note}
         </p>
       )}
-      {!resolvedAt && (
-        <div className="mt-3.5 flex flex-wrap gap-2.5">
-          {refundStatus === 'FAILED' && (
-            <button type="button" disabled={retrying} onClick={onRetryRefund} className={buttonStyles.smallPrimary}>
-              {adminMessages.retryRefund}
-            </button>
-          )}
+      <div className="mt-3.5 flex flex-wrap gap-2.5 empty:hidden">
+        {/* 환불되지 않은 채 닫았어도 다시 시도할 수 있게 한다. */}
+        {refundStatus === 'FAILED' && (
+          <button type="button" disabled={retrying} onClick={onRetryRefund} className={buttonStyles.smallPrimary}>
+            {adminMessages.retryRefund}
+          </button>
+        )}
+        {!resolvedAt && (
           <button type="button" onClick={onClose} className={buttonStyles.small}>
             {adminMessages.closeReview}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }

@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 9(카테고리, 배지, 선수 관리)까지 마쳤고, 다음은 계획의 마무리다. 전체 검사와 브랜치 리뷰를 마쳤고, 리뷰의 지적 가운데 닫은 항목의 환불 재시도, 카테고리 순서 알림이 남았다. 작업하며 정한 것과 검사 방법은 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/progress.md`(Git에 없음)에 있다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
+1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. Task 9(카테고리, 배지, 선수 관리)까지 마쳤고, 다음은 계획의 마무리다. 전체 검사와 브랜치 리뷰를 마쳤고, 리뷰의 지적 가운데 카테고리 순서 알림이 남았다. 작업하며 정한 것과 검사 방법은 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/progress.md`(Git에 없음)에 있다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
 
 ## 로컬 실행
 
