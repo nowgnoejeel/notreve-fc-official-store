@@ -162,7 +162,7 @@
 
 메뉴와 문구는 설계 3장과 4장의 이름을 그대로 쓴다. Dashboard의 설명은 차례로 `Paid and waiting to be started`, `Customise or dispatch next`, `Dispatch when finished`, `Failed refunds, unknown results and amount mismatches`, `5 or fewer available, on sale only`다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -173,11 +173,11 @@
 | E2E `관리자는_스토어와_관리_화면을_오간다` | `View Store` → 고객 홈의 `Admin` 링크 → `/admin` → `Sign Out` → 로그인 화면 |
 | E2E `한_항목을_못_불러와도_나머지는_보인다` | 결제 확인의 응답만 500 → 그 항목만 오류, 나머지는 건수가 보임 |
 
-- [ ] **Step 2:** `npm test`, `npx playwright test --project=admin` → FAIL
-- [ ] **Step 3: 구현한다.** 없는 페이지 번호로 들어왔거나 처리한 뒤 그 페이지가 비면 `EmptyList`가 `Back to first page` 링크를 보여준다(Review Focus 5). 실제 확인은 Task 5의 목록에서 한다.
-- [ ] **Step 4:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 성공
-- [ ] **Step 5:** 화면을 사용자에게 확인받는다.
-- [ ] **Step 6: 커밋** `feat(admin): 관리자 화면의 틀과 할 일 목록 추가`
+- [x] **Step 2:** `npm test`, `npx playwright test --project=admin` → FAIL
+- [x] **Step 3: 구현한다.** 없는 페이지 번호로 들어왔거나 처리한 뒤 그 페이지가 비면 `EmptyList`가 `Back to first page` 링크를 보여준다(Review Focus 5). 실제 확인은 Task 5의 목록에서 한다.
+- [x] **Step 4:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 성공
+- [x] **Step 5:** 화면을 사용자에게 확인받는다.
+- [x] **Step 6: 커밋** `feat(admin): 관리자 화면의 틀과 할 일 목록 추가`
 
 ### Task 5: 주문 처리
 

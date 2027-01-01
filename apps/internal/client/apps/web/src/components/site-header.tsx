@@ -34,7 +34,7 @@ export function SiteHeader() {
             </svg>
           </button>
         </Form>
-        <div className="flex min-w-0 items-center gap-3 justify-self-end text-sm font-semibold wide:gap-5.5">
+        <div className="flex min-w-0 max-w-full items-center gap-3 justify-self-end text-sm font-semibold wide:gap-5.5">
           <div className="min-w-0">
             <Suspense>
               <MemberMenu />

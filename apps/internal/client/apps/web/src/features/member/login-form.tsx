@@ -12,7 +12,7 @@ import { memberMessages } from './messages';
 import { useLogin } from './session';
 import { useLeaveWhenLoggedIn } from './use-leave-when-logged-in';
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next }: { next: string | null }) {
   const login = useLogin();
   useLeaveWhenLoggedIn(next);
   const errors = fieldErrorsOf(login.error);

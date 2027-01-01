@@ -5,6 +5,7 @@ export const memberMessages = {
   greeting: (name: string) => `Hi, ${name}`,
   signIn: 'Sign In',
   signOut: 'Sign Out',
+  admin: 'Admin',
   register: 'Register',
   createAccount: 'Create an Account',
   noAccount: 'Don’t have an account?',

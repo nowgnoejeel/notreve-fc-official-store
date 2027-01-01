@@ -11,7 +11,11 @@ export default defineConfig({
     locale: 'en-GB',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'store', testIgnore: 'admin/**', use: { ...devices['Desktop Chrome'] } },
+    // 관리자가 상품과 재고를 바꾸면 상품 수를 확인하는 고객 테스트가 실패하므로 나중에 실행한다.
+    { name: 'admin', testMatch: 'admin/**', dependencies: ['store'], use: { ...devices['Desktop Chrome'] } },
+  ],
   webServer: {
     command: 'npm run start',
     url: 'http://localhost:3000',

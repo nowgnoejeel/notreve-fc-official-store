@@ -28,6 +28,13 @@ export async function login(page: Page, email: string, password = PASSWORD): Pro
   await page.getByRole('button', { name: 'Sign In' }).click();
 }
 
+/** 예시 관리자로 로그인한다. 끝나면 관리자 첫 화면에 있다. */
+export async function loginAsAdmin(page: Page): Promise<void> {
+  await page.goto('/login');
+  await login(page, 'admin@notrevefc.local');
+  await expect(page).toHaveURL('/admin');
+}
+
 /** 배송지를 추가하고 배송지 목록에서 끝난다. */
 export async function addAddress(page: Page, countryCode: string, recipient = 'Test Fan'): Promise<void> {
   await page.goto('/account/addresses/new');
