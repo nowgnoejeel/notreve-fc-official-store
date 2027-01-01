@@ -214,6 +214,23 @@ test('잘못된_금액을_칸_아래에_알려준다', async ({ page }) => {
   await expect(page).toHaveURL('/admin/products/new');
 });
 
+test('다시_열면_그사이_바뀐_값으로_수정한다', async ({ page }) => {
+  const { name } = await createShirt(page);
+  await page.getByRole('main').getByRole('link', { name: 'Products' }).click();
+  await expect(page).toHaveURL('/admin/products');
+
+  const other = await page.context().newPage();
+  await other.goto('/admin/products');
+  await other.getByRole('link', { name }).click();
+  await other.getByLabel('Regular price').fill('60');
+  await other.getByRole('button', { name: 'Save Changes' }).click();
+  await expect(notice(other, 'Changes saved.')).toBeVisible();
+
+  // 새로고침하지 않고 목록에서 다시 연다.
+  await page.getByRole('link', { name }).click();
+  await expect(page.getByLabel('Regular price')).toHaveValue('60.00');
+});
+
 test('상품을_찾는다', async ({ page }) => {
   await page.goto('/admin/products');
   await page.getByRole('searchbox', { name: 'Product name' }).fill('Club Mug');

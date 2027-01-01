@@ -35,6 +35,8 @@ export function useAdminProducts({ status, q, page }: AdminProductSearch) {
 export function useAdminProduct(id: number) {
   return useQuery({
     queryKey: ['admin', 'products', 'detail', id],
+    // 폼은 처음 받은 값으로 채우므로, 다시 열 때 예전 값을 쓰지 않게 화면을 떠나면 지운다.
+    gcTime: 0,
     queryFn: async () => (await browserApi.GET('/api/admin/products/{id}', { params: { path: { id } } })).data!,
   });
 }
