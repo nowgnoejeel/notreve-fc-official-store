@@ -16,13 +16,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
 import com.notrevefc.store.StoreTables;
+import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.TestLogin;
 import com.notrevefc.store.TestLogin.Session;
+import com.notrevefc.store.catalog.application.ProductAdminService;
+import com.notrevefc.store.catalog.domain.ProductDetails;
+import com.notrevefc.store.catalog.domain.ProductStatus;
+import com.notrevefc.store.catalog.domain.Size;
 import com.notrevefc.store.member.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +56,12 @@ class CategoryAdminTest {
 
     @Autowired
     TestLogin testLogin;
+
+    @Autowired
+    TestCatalog testCatalog;
+
+    @Autowired
+    ProductAdminService productAdminService;
 
     private Session session;
 
@@ -196,6 +208,47 @@ class CategoryAdminTest {
 
         list().andExpect(status().isForbidden());
         add("KITS", "Gloves", "KIT_OTHER").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 상품이_있는_카테고리는_삭제할_수_없다() throws Exception {
+        long category = addedId("ACCESSORIES", "Umbrellas");
+        long draft = productAdminService.create(product(category), Set.of(Size.ONE_SIZE));
+        remove(category).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CATEGORY_IN_USE"));
+
+        long stopped = testCatalog.onSale(product(category), Size.ONE_SIZE);
+        productAdminService.change(draft, product(TestCatalog.HEADWEAR));
+        remove(category).andExpect(status().isConflict());
+        productAdminService.changeStatus(stopped, ProductStatus.STOPPED);
+        remove(category).andExpect(status().isConflict());
+
+        productAdminService.change(stopped, product(TestCatalog.HEADWEAR));
+        remove(category).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void 삭제와_상품_등록이_겹쳐도_하나만_성공한다() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            long category = addedId("ACCESSORIES", "Umbrellas " + i);
+
+            List<Integer> statuses = Concurrently.send(2,
+                    number -> number == 0 ? createProduct(category) : remove(category)).stream()
+                    .map(response -> response.getStatus()).toList();
+
+            // 등록이 먼저면 삭제가 409, 삭제가 먼저면 등록이 404다.
+            assertThat(statuses).isIn(List.of(201, 409), List.of(404, 204));
+        }
+    }
+
+    private static ProductDetails product(long categoryId) {
+        return new ProductDetails("우산", "설명", 1500, null, categoryId, null, false, null, null, null);
+    }
+
+    private ResultActions createProduct(long categoryId) throws Exception {
+        return send(post("/api/admin/products"), """
+                {"name": "우산", "description": "설명", "price": 1500, "categoryId": %d, "clearance": false,
+                 "sizes": ["ONE_SIZE"]}
+                """.formatted(categoryId));
     }
 
     private static ResultMatcher names(String group, String... names) {

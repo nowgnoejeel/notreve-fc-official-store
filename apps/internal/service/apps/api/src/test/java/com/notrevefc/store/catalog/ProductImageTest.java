@@ -357,7 +357,7 @@ class ProductImageTest {
 
     private long createdProductId() throws Exception {
         return JsonPath.<Number>read(body(send(post(PRODUCTS), """
-                {"name": "머플러", "description": "머플러", "price": 1500, "categories": ["ACCESSORY"],
+                {"name": "머플러", "description": "머플러", "price": 1500, "categoryId": 16, "clearance": false,
                  "sizes": ["ONE_SIZE"]}
                 """).andExpect(status().isCreated())), "$.id").longValue();
     }

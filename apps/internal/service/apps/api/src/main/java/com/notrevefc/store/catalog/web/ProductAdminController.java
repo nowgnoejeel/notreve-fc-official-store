@@ -9,8 +9,8 @@ import com.notrevefc.store.catalog.application.ProductAdminService;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminProduct;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
 import com.notrevefc.store.catalog.application.ProductImageService;
+import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.Badge;
-import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -18,6 +18,7 @@ import com.notrevefc.store.catalog.domain.ProductImage;
 import com.notrevefc.store.catalog.domain.ProductStatus;
 import com.notrevefc.store.catalog.domain.Size;
 import com.notrevefc.store.catalog.image.ImageStorage;
+import com.notrevefc.store.catalog.web.CategoryAdminController.AdminCategoryResponse;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.common.PageResponse;
 import jakarta.validation.Valid;
@@ -148,8 +149,13 @@ class ProductAdminController {
             @Min(value = 1, message = "Sale price must be at least 1p.")
             Integer salePrice,
 
-            @NotEmpty(message = "Please choose at least one category.")
-            Set<@NotNull(message = "Please check the categories.") LegacyCategory> categories,
+            @NotNull(message = "Please choose a category.")
+            Long categoryId,
+
+            Audience audience,
+
+            @NotNull(message = "Please choose whether this is a clearance product.")
+            Boolean clearance,
 
             @Season
             String season,
@@ -170,8 +176,8 @@ class ProductAdminController {
         }
 
         private ProductDetails toDetails() {
-            return new ProductDetails(name, description, price, salePrice, categories, season, kitType,
-                    markingPrice);
+            return new ProductDetails(name, description, price, salePrice, categoryId, audience, clearance, season,
+                    kitType, markingPrice);
         }
     }
 
@@ -207,7 +213,8 @@ class ProductAdminController {
     }
 
     record AdminProductResponse(long id, ProductStatus status, String name, String description, int price,
-            @Nullable Integer salePrice, List<LegacyCategory> categories, @Nullable String season,
+            @Nullable Integer salePrice, AdminCategoryResponse category, @Nullable Audience audience,
+            boolean clearance, @Nullable String season,
             @Nullable KitType kitType, @Nullable Integer markingPrice,
             List<VariantResponse> variants, List<ImageResponse> images, List<ProductBadgeResponse> badges,
             Instant createdAt) {
@@ -215,7 +222,8 @@ class ProductAdminController {
         private static AdminProductResponse from(AdminProduct product) {
             ProductDetails details = product.details();
             return new AdminProductResponse(product.id(), product.status(), details.name(), details.description(),
-                    details.price(), details.salePrice(), details.categories().stream().sorted().toList(),
+                    details.price(), details.salePrice(), AdminCategoryResponse.from(product.category()),
+                    details.audience(), details.clearance(),
                     details.season(), details.kitType(), details.markingPrice(),
                     product.variants().stream().map(VariantResponse::from).toList(),
                     product.images().stream().map(ImageResponse::from).toList(),

@@ -62,9 +62,14 @@ public class CategoryService {
         inGroup.forEach(category -> category.changeOrder(categoryIds.indexOf(category.getId())));
     }
 
+    /** 상품을 저장할 때도 카테고리 행을 잠그므로, 확인한 뒤에 상품이 생기지 않는다. */
     @Transactional
     public void delete(long categoryId) {
-        categories.delete(lockCategory(categoryId));
+        Category category = lockCategory(categoryId);
+        if (categories.isUsedByProduct(categoryId)) {
+            throw new BusinessException(CatalogErrorCode.CATEGORY_IN_USE);
+        }
+        categories.delete(category);
     }
 
     private int nextSortOrder(CategoryGroup group) {

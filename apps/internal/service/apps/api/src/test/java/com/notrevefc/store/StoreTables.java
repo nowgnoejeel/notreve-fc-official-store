@@ -16,8 +16,7 @@ public final class StoreTables {
     public static void clear(JdbcTemplate jdbc) {
         for (String table : List.of("email", "shipment", "payment_review", "payment_refund", "payment",
                 "order_status_change", "order_item", "orders", "cart_item", "cart", "stock_change", "stock",
-                "product_image", "product_badge", "badge", "player", "product_variant", "product_category",
-                "product")) {
+                "product_image", "product_badge", "badge", "player", "product_variant", "product")) {
             jdbc.update("delete from " + table);
         }
         jdbc.update("delete from category where id > ?", BASE_CATEGORIES);

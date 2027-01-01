@@ -14,8 +14,12 @@ public final class ProductSpecifications {
         return (product, query, builder) -> builder.equal(product.get("status"), status);
     }
 
-    public static Specification<Product> inCategory(LegacyCategory category) {
-        return (product, query, builder) -> builder.isMember(category, product.get("categories"));
+    public static Specification<Product> inCategory(long categoryId) {
+        return (product, query, builder) -> builder.equal(product.get("category").get("id"), categoryId);
+    }
+
+    public static Specification<Product> forAudience(Audience audience) {
+        return (product, query, builder) -> builder.equal(product.get("audience"), audience);
     }
 
     /** 품절이어도 그 사이즈로 등록한 상품이면 포함한다. */

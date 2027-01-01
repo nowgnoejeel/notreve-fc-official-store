@@ -142,7 +142,7 @@
 | `BADGE_NOT_ALLOWED` (문구 변경) | 400 | Badges can only be linked to kit shirts. |
 | `BADGE_STILL_LINKED` (문구 변경) | 409 | Please unlink all badges before moving the product out of kit shirts. |
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** 기존 테스트의 분류 입력은 새 형식으로 바꾼다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** 기존 테스트의 분류 입력은 새 형식으로 바꾼다.
 
 | 테스트 | 확인 |
 |---|---|
@@ -158,8 +158,8 @@
 | `ProductBrowseTest` 수정 | `categoryId`, `audience`, `size`, `kitType`을 각각, 그리고 함께 적용. 상세의 `category.group`은 `KITS`, `category.name`은 `Shirts` |
 | `LocalCatalogSeederTest` 수정 | 상품 20개 유지. 클리어런스는 `2025-26 Training T-Shirt` 하나 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.catalog.*'` → FAIL
-- [ ] **Step 3: 구현한다.** 상품을 등록하거나 수정할 때는 상품 행, 카테고리 행(`findByIdForShare`) 순서로 잠근다. 삭제는 카테고리 목록과 행을 잠근 뒤 상품이 있는지 확인한다. 예시 상품은 아래처럼 옮긴다.
+- [x] **Step 2:** `./gradlew :apps:api:test --tests 'com.notrevefc.store.catalog.*'` → FAIL
+- [x] **Step 3: 구현한다.** 상품을 등록하거나 수정할 때는 상품 행, 카테고리 행(`findByIdForShare`) 순서로 잠근다. 삭제는 카테고리 목록과 행을 잠근 뒤 상품이 있는지 확인한다. 예시 상품은 아래처럼 옮긴다.
 
 | 예시 상품 | 카테고리 | 대상 |
 |---|---|---|
@@ -171,8 +171,8 @@
 | Classic Scarf | Accessories의 Scarves & Gloves | 없음 |
 | Club Mug | Accessories의 Mugs & Glassware | 없음 |
 
-- [ ] **Step 4:** `./gradlew build` → 성공. 장바구니, 주문, 결제 테스트도 통과한다.
-- [ ] **Step 5: 커밋** `feat(catalog): 상품의 종류, 대상, 클리어런스 분리`
+- [x] **Step 4:** `./gradlew build` → 성공. 장바구니, 주문, 결제 테스트도 통과한다.
+- [x] **Step 5: 커밋** `feat(catalog): 상품의 종류, 대상, 클리어런스 분리`
 
 ### Task 3: 메뉴와 필터 조회
 

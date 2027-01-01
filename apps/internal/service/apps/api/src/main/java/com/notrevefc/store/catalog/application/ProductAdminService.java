@@ -9,6 +9,8 @@ import java.util.Set;
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.BadgeRepository;
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
+import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.CategoryRepository;
 import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductImage;
@@ -32,25 +34,29 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductAdminService {
 
     private final ProductRepository products;
+    private final CategoryRepository categories;
     private final BadgeRepository badges;
     private final Inventory inventory;
 
-    ProductAdminService(ProductRepository products, BadgeRepository badges, Inventory inventory) {
+    ProductAdminService(ProductRepository products, CategoryRepository categories, BadgeRepository badges,
+            Inventory inventory) {
         this.products = products;
+        this.categories = categories;
         this.badges = badges;
         this.inventory = inventory;
     }
 
     @Transactional
     public long create(ProductDetails details, Set<Size> sizes) {
-        Product product = products.save(new Product(details, sizes));
+        Product product = products.save(new Product(details, lockCategory(details), sizes));
         inventory.open(product.getVariants().stream().map(ProductVariant::getId).toList());
         return product.getId();
     }
 
     @Transactional
     public void change(long productId, ProductDetails details) {
-        lockProduct(productId).change(details);
+        Product product = lockProduct(productId);
+        product.change(details, lockCategory(details));
     }
 
     @Transactional
@@ -82,6 +88,7 @@ public class ProductAdminService {
         List<ProductVariant> variants = product.getVariants();
         Map<Long, StockLevel> levels = inventory.levels(variants.stream().map(ProductVariant::getId).toList());
         return new AdminProduct(product.getId(), product.getStatus(), product.details(),
+                categories.findById(product.getCategory().getId()).orElseThrow(),
                 variants.stream()
                         .map(variant -> new AdminVariant(variant.getId(), variant.getSize(),
                                 levels.get(variant.getId())))
@@ -111,12 +118,17 @@ public class ProductAdminService {
         return products.findByIdForUpdate(productId).orElseThrow(ProductAdminService::productNotFound);
     }
 
+    private Category lockCategory(ProductDetails details) {
+        return categories.findByIdForShare(details.categoryId())
+                .orElseThrow(() -> new BusinessException(CatalogErrorCode.CATEGORY_NOT_FOUND));
+    }
+
     private static BusinessException productNotFound() {
         return new BusinessException(CatalogErrorCode.PRODUCT_NOT_FOUND);
     }
 
-    public record AdminProduct(long id, ProductStatus status, ProductDetails details, List<AdminVariant> variants,
-            List<ProductImage> images, List<Badge> badges, Instant createdAt) {
+    public record AdminProduct(long id, ProductStatus status, ProductDetails details, Category category,
+            List<AdminVariant> variants, List<ProductImage> images, List<Badge> badges, Instant createdAt) {
     }
 
     public record AdminVariant(long id, Size size, StockLevel stock) {

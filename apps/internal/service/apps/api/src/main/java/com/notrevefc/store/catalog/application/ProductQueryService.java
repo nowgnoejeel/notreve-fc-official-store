@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
-import com.notrevefc.store.catalog.domain.LegacyCategory;
+import com.notrevefc.store.catalog.domain.Category;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.PlayerRepository;
@@ -68,7 +69,7 @@ public class ProductQueryService {
         ProductDetails details = product.details();
         List<ProductVariant> variants = product.getVariants();
         Map<Long, StockLevel> levels = inventory.levels(variants.stream().map(ProductVariant::getId).toList());
-        return new ProductPage(product.getId(), details,
+        return new ProductPage(product.getId(), details, product.getCategory(),
                 product.getImages().stream().map(ProductImage::getFileName).toList(),
                 variants.stream()
                         .map(variant -> new SizeOption(variant.getId(), variant.getSize(), isSoldOut(variant, levels)))
@@ -82,13 +83,17 @@ public class ProductQueryService {
     }
 
     /** 정렬이 아닌 조건은 쓰지 않으면 {@code null}이다. */
-    public record ProductCondition(LegacyCategory category, Size size, KitType kitType, String keyword, ProductSort sort) {
+    public record ProductCondition(Long categoryId, Audience audience, KitType kitType, Size size, String keyword,
+            ProductSort sort) {
 
         private Specification<Product> toSpecification() {
             List<Specification<Product>> conditions = new ArrayList<>();
             conditions.add(ProductSpecifications.hasStatus(ProductStatus.ON_SALE));
-            if (category != null) {
-                conditions.add(ProductSpecifications.inCategory(category));
+            if (categoryId != null) {
+                conditions.add(ProductSpecifications.inCategory(categoryId));
+            }
+            if (audience != null) {
+                conditions.add(ProductSpecifications.forAudience(audience));
             }
             if (size != null) {
                 conditions.add(ProductSpecifications.hasSize(size));
@@ -109,8 +114,8 @@ public class ProductQueryService {
     }
 
     /** @param players 이름과 번호를 마킹할 수 없으면 비어 있다. */
-    public record ProductPage(long id, ProductDetails details, List<String> imageFileNames, List<SizeOption> sizes,
-            List<Player> players, List<Badge> badges) {
+    public record ProductPage(long id, ProductDetails details, Category category, List<String> imageFileNames,
+            List<SizeOption> sizes, List<Player> players, List<Badge> badges) {
     }
 
     public record SizeOption(long variantId, Size size, boolean soldOut) {

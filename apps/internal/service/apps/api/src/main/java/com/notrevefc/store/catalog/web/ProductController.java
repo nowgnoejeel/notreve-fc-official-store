@@ -7,8 +7,10 @@ import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductPage;
 import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
+import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.Badge;
-import com.notrevefc.store.catalog.domain.LegacyCategory;
+import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -47,11 +49,13 @@ class ProductController {
     }
 
     record ProductListQuery(
-            LegacyCategory category,
+            Long categoryId,
 
-            Size size,
+            Audience audience,
 
             KitType kitType,
+
+            Size size,
 
             @jakarta.validation.constraints.Size(max = 50, message = "Search must be 50 characters or fewer.")
             String q,
@@ -64,7 +68,7 @@ class ProductController {
         }
 
         private ProductCondition toCondition() {
-            return new ProductCondition(category, size, kitType, q, sort);
+            return new ProductCondition(categoryId, audience, kitType, size, q, sort);
         }
     }
 
@@ -77,15 +81,22 @@ class ProductController {
         }
     }
 
+    record CategoryOptionResponse(long id, CategoryGroup group, String name) {
+
+        private static CategoryOptionResponse from(Category category) {
+            return new CategoryOptionResponse(category.getId(), category.getGroup(), category.getName());
+        }
+    }
+
     /** @param marking 이름과 번호를 마킹할 수 없으면 {@code null} */
     record ProductResponse(long id, String name, String description, int price, @Nullable Integer salePrice,
-            List<LegacyCategory> categories, @Nullable String season, @Nullable KitType kitType, List<String> images,
+            CategoryOptionResponse category, @Nullable String season, @Nullable KitType kitType, List<String> images,
             List<SizeResponse> variants, @Nullable MarkingOptionResponse marking, List<BadgeOptionResponse> badges) {
 
         private static ProductResponse from(ProductPage product) {
             ProductDetails details = product.details();
             return new ProductResponse(product.id(), details.name(), details.description(), details.price(),
-                    details.salePrice(), details.categories().stream().sorted().toList(), details.season(),
+                    details.salePrice(), CategoryOptionResponse.from(product.category()), details.season(),
                     details.kitType(), product.imageFileNames().stream().map(ImageStorage::urlOf).toList(),
                     product.sizes().stream().map(SizeResponse::from).toList(),
                     details.markingPrice() == null ? null : MarkingOptionResponse.of(details.markingPrice(),

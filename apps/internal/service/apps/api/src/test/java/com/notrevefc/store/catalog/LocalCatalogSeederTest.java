@@ -19,7 +19,7 @@ import com.notrevefc.store.catalog.application.ProductQueryService;
 import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
 import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
-import com.notrevefc.store.catalog.domain.LegacyCategory;
+import com.notrevefc.store.catalog.domain.Audience;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.ProductSort;
 import com.notrevefc.store.catalog.image.ImageProperties;
@@ -79,9 +79,10 @@ class LocalCatalogSeederTest {
         }
 
         @Test
-        void 예시_상품은_모든_분류와_유니폼_종류를_포함한다() {
-            assertThat(jdbc.queryForList("select distinct category from product_category", String.class))
-                    .containsExactlyInAnyOrderElementsOf(Arrays.stream(LegacyCategory.values()).map(Enum::name).toList());
+        void 예시_상품은_모든_대상과_유니폼_종류를_포함한다() {
+            assertThat(jdbc.queryForList("select distinct audience from product where audience is not null",
+                    String.class))
+                    .containsExactlyInAnyOrderElementsOf(Arrays.stream(Audience.values()).map(Enum::name).toList());
             assertThat(jdbc.queryForList("select distinct kit_type from product where kit_type is not null",
                     String.class))
                     .containsExactlyInAnyOrderElementsOf(Arrays.stream(KitType.values()).map(Enum::name).toList());
@@ -90,7 +91,7 @@ class LocalCatalogSeederTest {
         @Test
         void 전체_품절과_일부_품절과_할인_상품이_있다() {
             List<ListedProduct> products = productQueryService.list(
-                    new ProductCondition(null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
+                    new ProductCondition(null, null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
                     .getContent();
 
             assertThat(products.stream().filter(ListedProduct::soldOut)).extracting(ListedProduct::name)
@@ -98,10 +99,8 @@ class LocalCatalogSeederTest {
             assertThat(products.stream().filter(product -> !product.soldOut())
                     .filter(product -> productQueryService.get(product.id()).sizes().stream()
                             .anyMatch(SizeOption::soldOut))).hasSize(1);
-            assertThat(count("""
-                    select count(*) from product p join product_category c on c.product_id = p.id
-                    where c.category = 'CLEARANCE' and p.sale_price is null
-                    """)).isZero();
+            assertThat(jdbc.queryForList("select name from product where clearance", String.class))
+                    .containsExactly("2025-26 Training T-Shirt");
         }
 
         @Test
@@ -120,7 +119,7 @@ class LocalCatalogSeederTest {
         @Test
         void 홈_유니폼이_최신순의_처음에_나온다() {
             assertThat(productQueryService.list(
-                    new ProductCondition(null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
+                    new ProductCondition(null, null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
                     .getContent()).extracting(ListedProduct::name)
                     .startsWith("2026-27 Home Replica Shirt", "2026-27 Away Replica Shirt",
                             "2026-27 Third Replica Shirt", "2026-27 Goalkeeper Shirt", "2026-27 Home Shorts");
@@ -141,6 +140,24 @@ class LocalCatalogSeederTest {
                     .isEqualTo("HARPER");
             assertThat(jdbc.queryForList("select price from badge order by price", Integer.class))
                     .containsExactly(900, 1200);
+        }
+
+        /** 관리자가 카테고리의 이름을 바꾸고 상품을 모두 지운 DB에서도 스토어가 켜져야 한다. */
+        @Test
+        void 쓰던_카테고리가_없으면_다시_만든다() {
+            StoreTables.clear(jdbc);
+            jdbc.update("update category set name = 'Kit Shirts' where id = 1");
+            try {
+                seeder.run(new DefaultApplicationArguments());
+
+                assertThat(jdbc.queryForObject("""
+                        select count(*) from product p join category c on c.id = p.category_id
+                        where c.category_group = 'KITS' and c.name = 'Shirts' and c.product_type = 'KIT_SHIRT'
+                        """, Integer.class)).isEqualTo(6);
+            } finally {
+                StoreTables.clear(jdbc);
+                jdbc.update("update category set name = 'Shirts' where id = 1");
+            }
         }
 
         @Test

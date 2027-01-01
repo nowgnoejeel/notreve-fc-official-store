@@ -21,6 +21,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.notrevefc.store.Concurrently;
 import com.notrevefc.store.IntegrationTest;
 import com.notrevefc.store.StoreTables;
+import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.TestLogin;
 import com.notrevefc.store.TestLogin.Session;
 import com.notrevefc.store.member.Role;
@@ -41,6 +42,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class ProductAdminTest {
 
     private static final String PRODUCTS = "/api/admin/products";
+    private static final long SCARVES = 17;
 
     @Autowired
     MockMvc mvc;
@@ -68,7 +70,12 @@ class ProductAdminTest {
                 .andExpect(jsonPath("$.description").value("2026-27 홈 유니폼"))
                 .andExpect(jsonPath("$.price").value(8000))
                 .andExpect(jsonPath("$.salePrice").value(nullValue()))
-                .andExpect(jsonPath("$.categories").value(contains("KIT", "MEN")))
+                .andExpect(jsonPath("$.category.id").value(1))
+                .andExpect(jsonPath("$.category.group").value("KITS"))
+                .andExpect(jsonPath("$.category.name").value("Shirts"))
+                .andExpect(jsonPath("$.category.productType").value("KIT_SHIRT"))
+                .andExpect(jsonPath("$.audience").value("MEN"))
+                .andExpect(jsonPath("$.clearance").value(false))
                 .andExpect(jsonPath("$.season").value("2026-27"))
                 .andExpect(jsonPath("$.kitType").value("HOME"))
                 .andExpect(jsonPath("$.markingPrice").value(1500))
@@ -99,7 +106,8 @@ class ProductAdminTest {
 
         detail(id).andExpect(jsonPath("$.name").value("머플러"))
                 .andExpect(jsonPath("$.price").value(1500))
-                .andExpect(jsonPath("$.categories").value(contains("ACCESSORY")))
+                .andExpect(jsonPath("$.category.name").value("Scarves & Gloves"))
+                .andExpect(jsonPath("$.audience").value(nullValue()))
                 .andExpect(jsonPath("$.season").value(nullValue()))
                 .andExpect(jsonPath("$.kitType").value(nullValue()))
                 .andExpect(jsonPath("$.markingPrice").value(nullValue()))
@@ -194,10 +202,68 @@ class ProductAdminTest {
     }
 
     @Test
-    void 유니폼이_아니면_마킹할_수_없다() throws Exception {
-        create(scarf(Map.of("markingPrice", 1500, "sizes", List.of("ONE_SIZE"))))
-                .andExpect(status().isBadRequest())
+    void 유니폼_셔츠가_아니면_마킹할_수_없다() throws Exception {
+        for (Map<String, Object> product : List.of(
+                scarf(Map.of("markingPrice", 1500, "sizes", List.of("ONE_SIZE"))),
+                kit(Map.of("categoryId", TestCatalog.KIT_SHORTS)),
+                kit(Map.of("categoryId", TestCatalog.KIT_SOCKS)))) {
+            create(product).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("MARKING_NOT_ALLOWED"));
+        }
+    }
+
+    @Test
+    void 반바지와_양말도_시즌과_종류가_필요하다() throws Exception {
+        for (long category : List.of(TestCatalog.KIT_SHORTS, TestCatalog.KIT_SOCKS)) {
+            Map<String, Object> product = without(kit(Map.of("categoryId", category)), "markingPrice");
+            create(product).andExpect(status().isCreated());
+            create(without(product, "season")).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("KIT_INFO_INVALID"));
+        }
+    }
+
+    @Test
+    void 카테고리를_바꿀_때도_규칙을_검사한다() throws Exception {
+        long id = createdId(kit(Map.of()));
+        Map<String, Object> shorts = withoutSizes(kit(Map.of("categoryId", TestCatalog.KIT_SHORTS)));
+
+        change(id, shorts).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MARKING_NOT_ALLOWED"));
+        detail(id).andExpect(jsonPath("$.category.name").value("Shirts"));
+
+        change(id, without(shorts, "markingPrice")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.category.name").value("Shorts"));
+    }
+
+    @Test
+    void 없는_카테고리는_고를_수_없다() throws Exception {
+        long id = createdId(kit(Map.of()));
+        Map<String, Object> product = kit(Map.of("categoryId", 999_999));
+
+        create(product).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
+        change(id, withoutSizes(product)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
+    }
+
+    @Test
+    void 클리어런스에는_할인가가_필요하다() throws Exception {
+        create(kit(Map.of("clearance", true))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CLEARANCE_SALE_PRICE_REQUIRED"));
+        long id = createdId(kit(Map.of("clearance", true, "salePrice", 4000)));
+
+        change(id, withoutSizes(kit(Map.of("clearance", true)))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CLEARANCE_SALE_PRICE_REQUIRED"));
+        detail(id).andExpect(jsonPath("$.clearance").value(true)).andExpect(jsonPath("$.salePrice").value(4000));
+
+        change(id, withoutSizes(kit(Map.of()))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.clearance").value(false))
+                .andExpect(jsonPath("$.salePrice").value(nullValue()));
+    }
+
+    /** 할인 상품이 모두 클리어런스인 것은 아니다. */
+    @Test
+    void 할인해도_클리어런스가_되지_않는다() throws Exception {
+        detail(createdId(kit(Map.of("salePrice", 4000)))).andExpect(jsonPath("$.clearance").value(false));
     }
 
     @Test
@@ -221,14 +287,13 @@ class ProductAdminTest {
         rejectField("price", 0);
         rejectField("price", 1_000_001);
         rejectField("salePrice", 0);
-        rejectField("categories", List.of());
         rejectField("sizes", List.of());
         rejectField("markingPrice", 0);
         rejectField("markingPrice", 10_001);
 
         create(Map.of()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field").value(
-                        containsInAnyOrder("name", "description", "price", "categories", "sizes")));
+                        containsInAnyOrder("name", "description", "price", "categoryId", "clearance", "sizes")));
         create(kit(Map.of("sizes", List.of("HUGE")))).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
     }
@@ -319,8 +384,8 @@ class ProductAdminTest {
     private static Map<String, Object> kit(Map<String, Object> overrides) {
         Map<String, Object> product = new HashMap<>(Map.of(
                 "name", "홈 레플리카", "description", "2026-27 홈 유니폼", "price", 8000,
-                "categories", List.of("MEN", "KIT"), "season", "2026-27", "kitType", "HOME",
-                "markingPrice", 1500, "sizes", List.of("M")));
+                "categoryId", TestCatalog.KIT_SHIRTS, "audience", "MEN", "clearance", false,
+                "season", "2026-27", "kitType", "HOME", "markingPrice", 1500, "sizes", List.of("M")));
         product.putAll(overrides);
         return product;
     }
@@ -328,7 +393,8 @@ class ProductAdminTest {
     /** 유니폼이 아닌 상품. 수정할 때도 쓰도록 사이즈는 넣지 않는다. */
     private static Map<String, Object> scarf(Map<String, Object> overrides) {
         Map<String, Object> product = new HashMap<>(Map.of(
-                "name", "머플러", "description", "겨울용 머플러", "price", 1500, "categories", List.of("ACCESSORY")));
+                "name", "머플러", "description", "겨울용 머플러", "price", 1500,
+                "categoryId", SCARVES, "clearance", false));
         product.putAll(overrides);
         return product;
     }
