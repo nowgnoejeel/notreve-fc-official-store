@@ -1,0 +1,14 @@
+# 빌드에 필요한 것만 보낸다. docs/ui-references/처럼 개인정보가 있는 파일이 들어가지 않게 한다.
+*
+!apps
+!docs/product-image
+
+**/.gradle
+**/.local
+**/.next
+**/build
+**/node_modules
+**/playwright-report
+**/test-results
+**/*.tsbuildinfo
+**/.env*

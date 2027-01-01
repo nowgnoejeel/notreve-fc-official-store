@@ -124,12 +124,12 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 - Consumes: Task 1의 readiness 주소와 `MANAGEMENT_SERVER_ADDRESS`
 - Produces: Compose 프로젝트 `notreve-fc-demo`, 서비스 `mysql`, `mailpit`, `payment-gateway`, `store`, `web`, 볼륨 `mysql-data`, `product-images`. 컨테이너 안의 스토어 주소는 `http://store:8080`
 
-- [ ] **Step 1: 저장소 설정을 바꾼다.** `.gitignore`의 `docs/product-image/`를 `docs/product-image/*`와 `!docs/product-image/README.md`로 바꾼다. `.dockerignore`는 전부 제외한 뒤 `apps`와 `docs/product-image`만 넣고, `build`, `.gradle`, `.local`, `node_modules`, `.next`, `test-results`, `playwright-report`를 다시 뺀다. 확인: `git status`에 상품 사진이 나오지 않는다.
-- [ ] **Step 2: Dockerfile 세 개를 쓴다.** 빌드와 실행 단계를 나누고 root가 아닌 사용자로 실행한다. Gradle과 npm의 내려받은 파일은 BuildKit 캐시에 둔다.
+- [x] **Step 1: 저장소 설정을 바꾼다.** `.gitignore`의 `docs/product-image/`를 `docs/product-image/*`와 `!docs/product-image/README.md`로 바꾼다. `.dockerignore`는 전부 제외한 뒤 `apps`와 `docs/product-image`만 넣고, `build`, `.gradle`, `.local`, `node_modules`, `.next`, `test-results`, `playwright-report`를 다시 뺀다. 확인: `git status`에 상품 사진이 나오지 않는다.
+- [x] **Step 2: Dockerfile 세 개를 쓴다.** 빌드와 실행 단계를 나누고 root가 아닌 사용자로 실행한다. Gradle과 npm의 내려받은 파일은 BuildKit 캐시에 둔다.
   - `store`: `bootJar`를 만들고 `docs/product-image`를 `/app/sample-images`로 복사한다. `/data/images`를 실행 사용자의 소유로 미리 만들어야 새 볼륨에 쓸 수 있다.
   - `payment-gateway`: `bootJar`만 실행한다.
   - `web`: 빌드 인자 `API_URL`로 `next build`를 하고 `public/`을 포함해 `next start`로 실행한다.
-- [ ] **Step 3: `compose.yaml`을 쓴다.**
+- [x] **Step 3: `compose.yaml`을 쓴다.**
 
 | 서비스 | 환경 변수 | 시작 조건 |
 |---|---|---|
@@ -139,7 +139,7 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | `web` | 빌드 인자와 실행 환경 모두 `API_URL=http://store:8080` | `store`가 정상 |
 
   `store`의 healthcheck는 `/actuator/health/readiness`, `web`은 첫 화면의 200을 본다.
-- [ ] **Step 4: 검사 환경에서 확인한다.**
+- [x] **Step 4: 검사 환경에서 확인한다.**
 
 | 상황 | 기대 결과 |
 |---|---|
@@ -152,7 +152,7 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | 관리자로 사진을 올린 뒤 `down` → `up` | 같은 주소의 사진이 200 |
 | 실행 전후의 개발용 DB `select count(*) from product_image`와 `.local/images`의 파일 수 | 같음 |
 
-- [ ] **Step 5: 백로그에서 이미지 폴더 항목을 지우고 커밋한다.** `build(docker): 전체 스토어를 한 번에 실행하는 Compose 추가`
+- [x] **Step 5: 백로그에서 이미지 폴더 항목을 지우고 커밋한다.** `build(docker): 전체 스토어를 한 번에 실행하는 Compose 추가`
 
 ### Task 3: 예시 주문
 
@@ -164,7 +164,7 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 - Consumes: Task 2의 `store`, `payment-gateway`
 - Produces: 서비스 `sample-orders`. `web`은 이 서비스가 `service_completed_successfully`일 때 시작한다. 스크립트는 환경 변수 `API_URL`과 `PAYMENT_GATEWAY_URL`을 받는다.
 
-- [ ] **Step 1: 스크립트를 쓴다.** 고객 `fan@notrevefc.local`, 관리자 `admin@notrevefc.local`로 로그인해 기존 API만 호출한다. CSRF는 첫 GET으로 받은 `XSRF-TOKEN` 쿠키를 `X-XSRF-TOKEN` 헤더로 보낸다. 선수와 배지의 ID는 상품 상세에서 이름으로 찾는다. 카드는 `tok_approve`, 총액은 `/api/checkout`의 값을 보낸다.
+- [x] **Step 1: 스크립트를 쓴다.** 고객 `fan@notrevefc.local`, 관리자 `admin@notrevefc.local`로 로그인해 기존 API만 호출한다. CSRF는 첫 GET으로 받은 `XSRF-TOKEN` 쿠키를 `X-XSRF-TOKEN` 헤더로 보낸다. 선수와 배지의 ID는 상품 상세에서 이름으로 찾는다. 카드는 `tok_approve`, 총액은 `/api/checkout`의 값을 보낸다.
 
   배송지: `Sample Fan`, `0151 000 0000`, `GB`, `1 Example Street`, `Liverpool`, `L1 1AA`. 이미 있으면 그것을 쓴다.
 
@@ -180,8 +180,8 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | 6 | `PAID` | Classic Scarf 2개 | £34.95 |
 
   택배사는 `Royal Mail`, 송장번호는 `SAMPLE0001GB`, `SAMPLE0002GB`. 결제한 뒤 `PAID`가 아니면 그 주문은 더 진행하지 않는다. 오류가 나면 어느 주문의 어느 요청인지 한국어로 남기고 멈춘다. 어떤 경우에도 종료 코드는 0이다.
-- [ ] **Step 2: Compose에 더한다.** `node:26-alpine`에 스크립트를 읽기 전용으로 연결한다. `store`가 정상이고 `payment-gateway`가 시작된 뒤 실행한다. 결제 서버가 정상이 아니어도 화면을 막지 않도록 `service_started`로만 기다리고, 첫 주문을 만들기 전에 스크립트가 최대 30초까지 결제 서버의 연결을 확인한다.
-- [ ] **Step 3: 검사 환경에서 확인한다.**
+- [x] **Step 2: Compose에 더한다.** `node:26-alpine`에 스크립트를 읽기 전용으로 연결한다. `store`가 정상이고 `payment-gateway`가 시작된 뒤 실행한다. 결제 서버가 정상이 아니어도 화면을 막지 않도록 `service_started`로만 기다리고, 첫 주문을 만들기 전에 스크립트가 최대 30초까지 결제 서버의 연결을 확인한다.
+- [x] **Step 3: 검사 환경에서 확인한다.**
 
 | 상황 | 기대 결과 |
 |---|---|
@@ -192,15 +192,15 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 | 결제 서버의 명령을 `sleep infinity`로 바꿔 처음 실행 | 종료 코드 0, 화면이 열리고 로그에 결제 서버에 연결하지 못했다고 남음. 주문은 0건이라 결제 서버를 고친 뒤 다시 `up`을 하면 6건이 생김 |
 | 지표 | `http_client_requests_seconds_count`와 `store_emails_send_seconds_count`가 있음 |
 
-- [ ] **Step 4: 구현하며 달라진 환경 변수나 순서를 설계 문서에 반영하고 커밋한다.** `feat(docker): 상태별 예시 주문 추가`
+- [x] **Step 4: 구현하며 달라진 환경 변수나 순서를 설계 문서에 반영하고 커밋한다.** `feat(docker): 상태별 예시 주문 추가`
 
 ### Task 4: CI의 E2E를 전체 실행으로 바꾸기
 
 **Files:**
 - Modify: `.github/workflows/ci.yml`, `apps/internal/client/apps/web/playwright.config.ts`
 
-- [ ] **Step 1: 검사 환경에서 E2E를 먼저 돌린다.** 기존 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`의 `playwright.mirror.ts` 방식으로 3100에 연결한다. 고객 58개, 관리자 38개가 통과해야 한다. 예시 주문 때문에 실패하면 테스트가 처음 데이터의 개수에 기댄 부분만 고친다.
-- [ ] **Step 2: CI를 바꾼다.** `e2e` 작업에서 Java 설치, 두 서버의 빌드와 실행, 화면 빌드를 지우고 루트에서 `docker compose up -d --build --wait`를 실행한다. API 타입 확인과 Playwright는 그대로 둔다. 실패하면 `docker compose logs`를 파일로 남겨 함께 올린다. Playwright의 `reuseExistingServer`는 `true`로 바꿔 켜져 있는 화면을 쓴다.
+- [x] **Step 1: 검사 환경에서 E2E를 먼저 돌린다.** 기존 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`의 `playwright.mirror.ts` 방식으로 3100에 연결한다. 고객 58개, 관리자 38개가 통과해야 한다. 예시 주문 때문에 실패하면 테스트가 처음 데이터의 개수에 기댄 부분만 고친다.
+- [x] **Step 2: CI를 바꾼다.** `e2e` 작업에서 Java 설치, 두 서버의 빌드와 실행, 화면 빌드를 지우고 루트에서 `docker compose up -d --build --wait`를 실행한다. API 타입 확인과 Playwright는 그대로 둔다. 실패하면 `docker compose logs`를 파일로 남겨 함께 올린다. Playwright의 `reuseExistingServer`는 `true`로 바꿔 켜져 있는 화면을 쓴다.
 - [ ] **Step 3: 커밋** `ci: E2E를 전체 실행 Compose로 실행`. 승인받아 `develop`에 병합하고 푸시한 뒤 CI 네 작업이 모두 통과하는지 확인한다.
 
 ### Task 5: 기술 결정 기록
