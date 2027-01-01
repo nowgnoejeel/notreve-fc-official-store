@@ -56,7 +56,7 @@ public class Product {
     @Column(name = "category")
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
-    private Set<Category> categories = new HashSet<>();
+    private Set<LegacyCategory> categories = new HashSet<>();
 
     private String season;
 
@@ -91,7 +91,7 @@ public class Product {
 
     public void change(ProductDetails details) {
         validate(details);
-        if (!badges.isEmpty() && !details.categories().contains(Category.KIT)) {
+        if (!badges.isEmpty() && !details.categories().contains(LegacyCategory.KIT)) {
             throw new BusinessException(CatalogErrorCode.BADGE_STILL_LINKED);
         }
         this.name = details.name();
@@ -109,7 +109,7 @@ public class Product {
         if (details.salePrice() != null && details.salePrice() >= details.price()) {
             throw new BusinessException(CatalogErrorCode.SALE_PRICE_INVALID);
         }
-        boolean kit = details.categories().contains(Category.KIT);
+        boolean kit = details.categories().contains(LegacyCategory.KIT);
         if ((details.season() != null) != kit || (details.kitType() != null) != kit) {
             throw new BusinessException(CatalogErrorCode.KIT_INFO_INVALID);
         }
@@ -129,7 +129,7 @@ public class Product {
 
     /** 연결할 배지를 {@code newBadges}로 모두 교체한다. */
     public void changeBadges(Collection<Badge> newBadges) {
-        if (!newBadges.isEmpty() && !categories.contains(Category.KIT)) {
+        if (!newBadges.isEmpty() && !categories.contains(LegacyCategory.KIT)) {
             throw new BusinessException(CatalogErrorCode.BADGE_NOT_ALLOWED);
         }
         badges.retainAll(newBadges);

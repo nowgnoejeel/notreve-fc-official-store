@@ -19,7 +19,7 @@ import com.notrevefc.store.catalog.application.ProductQueryService;
 import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
 import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.ProductSort;
 import com.notrevefc.store.catalog.image.ImageProperties;
@@ -81,7 +81,7 @@ class LocalCatalogSeederTest {
         @Test
         void 예시_상품은_모든_분류와_유니폼_종류를_포함한다() {
             assertThat(jdbc.queryForList("select distinct category from product_category", String.class))
-                    .containsExactlyInAnyOrderElementsOf(Arrays.stream(Category.values()).map(Enum::name).toList());
+                    .containsExactlyInAnyOrderElementsOf(Arrays.stream(LegacyCategory.values()).map(Enum::name).toList());
             assertThat(jdbc.queryForList("select distinct kit_type from product where kit_type is not null",
                     String.class))
                     .containsExactlyInAnyOrderElementsOf(Arrays.stream(KitType.values()).map(Enum::name).toList());

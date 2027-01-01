@@ -3,7 +3,7 @@ package com.notrevefc.store;
 import java.util.Set;
 
 import com.notrevefc.store.catalog.application.ProductAdminService;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductStatus;
@@ -38,11 +38,11 @@ public class TestCatalog {
 
     /** @param markingPrice 이름과 번호를 마킹할 수 없으면 {@code null} */
     public static ProductDetails kit(int price, Integer salePrice, Integer markingPrice) {
-        return new ProductDetails("홈 유니폼", "설명", price, salePrice, Set.of(Category.KIT), "2026-27", KitType.HOME,
+        return new ProductDetails("홈 유니폼", "설명", price, salePrice, Set.of(LegacyCategory.KIT), "2026-27", KitType.HOME,
                 markingPrice);
     }
 
     public static ProductDetails training(int price) {
-        return new ProductDetails("트레이닝", "설명", price, null, Set.of(Category.TRAINING), null, null, null);
+        return new ProductDetails("트레이닝", "설명", price, null, Set.of(LegacyCategory.TRAINING), null, null, null);
     }
 }

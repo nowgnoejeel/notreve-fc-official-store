@@ -15,7 +15,7 @@ public record ProductDetails(
         String description,
         int price,
         Integer salePrice,
-        Set<Category> categories,
+        Set<LegacyCategory> categories,
         String season,
         KitType kitType,
         Integer markingPrice) {

@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.PlayerRepository;
@@ -82,7 +82,7 @@ public class ProductQueryService {
     }
 
     /** 정렬이 아닌 조건은 쓰지 않으면 {@code null}이다. */
-    public record ProductCondition(Category category, Size size, KitType kitType, String keyword, ProductSort sort) {
+    public record ProductCondition(LegacyCategory category, Size size, KitType kitType, String keyword, ProductSort sort) {
 
         private Specification<Product> toSpecification() {
             List<Specification<Product>> conditions = new ArrayList<>();

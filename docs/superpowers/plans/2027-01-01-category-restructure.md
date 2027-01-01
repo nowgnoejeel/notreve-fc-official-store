@@ -95,7 +95,7 @@
 | `CATEGORY_IN_USE` | 409 | Categories with products cannot be deleted. |
 | `CATEGORY_ORDER_INVALID` | 400 | Please include every category in the group exactly once. |
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.** `StoreTables.clear`는 상품을 지운 뒤 ID가 26보다 큰 카테고리를 지우고 기본 카테고리의 `sort_order`를 `id`로 되돌린다. 이름, 묶음 변경과 삭제는 테스트에서 추가한 카테고리로만 확인한다.
+- [x] **Step 1: 실패하는 테스트를 작성한다.** `StoreTables.clear`는 상품을 지운 뒤 ID가 26보다 큰 카테고리를 지우고 기본 카테고리의 `sort_order`를 `id`로 되돌린다. 이름, 묶음 변경과 삭제는 테스트에서 추가한 카테고리로만 확인한다.
 
 | 테스트 | 확인 |
 |---|---|
@@ -109,10 +109,10 @@
 | `같은_카테고리를_동시에_추가하면_한_건만_성공한다` | `Concurrently.send(5, …)` → 201 한 건, 409 네 건 |
 | `고객은_카테고리를_관리할_수_없다` | 고객의 조회와 추가 → 403 |
 
-- [ ] **Step 2:** `cd apps/internal/service && ./gradlew :apps:api:test --tests '*CategoryAdminTest'` → FAIL
-- [ ] **Step 3: 구현한다.** 바꾸는 작업은 모두 `lockList()`를 먼저 부른다. 이름 중복은 `BadgeService`처럼 고유 제약 위반을 오류 코드로 바꾼다. 순서 API의 본문은 `{"group": "KITS", "categoryIds": [3, 1, 2]}`다. `CATEGORY_IN_USE`는 상품이 카테고리를 참조하는 Task 2에서 쓴다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 카테고리 관리 추가`
+- [x] **Step 2:** `cd apps/internal/service && ./gradlew :apps:api:test --tests '*CategoryAdminTest'` → FAIL
+- [x] **Step 3: 구현한다.** 바꾸는 작업은 모두 `lockList()`를 먼저 부른다. 이름 중복은 `BadgeService`처럼 고유 제약 위반을 오류 코드로 바꾼다. 순서 API의 본문은 `{"group": "KITS", "categoryIds": [3, 1, 2]}`다. `CATEGORY_IN_USE`는 상품이 카테고리를 참조하는 Task 2에서 쓴다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 카테고리 관리 추가`
 
 ### Task 2: 상품을 새 카테고리로 전환
 

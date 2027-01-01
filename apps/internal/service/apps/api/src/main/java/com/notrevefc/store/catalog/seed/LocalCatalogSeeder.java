@@ -16,7 +16,7 @@ import com.notrevefc.store.catalog.application.ProductAdminService;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
 import com.notrevefc.store.catalog.application.ProductImageService;
 import com.notrevefc.store.catalog.domain.Badge;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -151,38 +151,38 @@ public class LocalCatalogSeeder implements ApplicationRunner {
                 socks(KitType.THIRD, PURPLE, CREAM),
                 socks(KitType.GOALKEEPER, ORANGE, CHARCOAL)));
         samples.addAll(List.of(
-                kit("Home Replica Shirt - Womens", 8_000, null, KitType.HOME, MARKING_PRICE, Category.WOMEN,
+                kit("Home Replica Shirt - Womens", 8_000, null, KitType.HOME, MARKING_PRICE, LegacyCategory.WOMEN,
                         ADULT_SIZES, List.of(SampleImage.SHIRT.draw(GREEN, CREAM))),
-                kit("Home Replica Shirt - Kids", 6_500, null, KitType.HOME, MARKING_PRICE, Category.KIDS, KIDS_SIZES,
+                kit("Home Replica Shirt - Kids", 6_500, null, KitType.HOME, MARKING_PRICE, LegacyCategory.KIDS, KIDS_SIZES,
                         List.of(SampleImage.SHIRT.draw(GREEN, CREAM))),
-                item("Training T-Shirt", 3_500, null, Set.of(Category.TRAINING, Category.MEN), ADULT_SIZES,
+                item("Training T-Shirt", 3_500, null, Set.of(LegacyCategory.TRAINING, LegacyCategory.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(CHARCOAL, ORANGE)),
-                item("Training T-Shirt - Womens", 3_500, null, Set.of(Category.TRAINING, Category.WOMEN), ADULT_SIZES,
+                item("Training T-Shirt - Womens", 3_500, null, Set.of(LegacyCategory.TRAINING, LegacyCategory.WOMEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(PURPLE, ORANGE)).status(ProductStatus.STOPPED),
-                item("1986 Retro Home Shirt", 4_500, null, Set.of(Category.RETRO, Category.MEN), ADULT_SIZES,
+                item("1986 Retro Home Shirt", 4_500, null, Set.of(LegacyCategory.RETRO, LegacyCategory.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(GREEN, ORANGE)).soldOut(ADULT_SIZES),
-                item("Classic Scarf", 1_500, null, Set.of(Category.ACCESSORY), ONE_SIZE,
+                item("Classic Scarf", 1_500, null, Set.of(LegacyCategory.ACCESSORY), ONE_SIZE,
                         SampleImage.SCARF.draw(GREEN, CREAM)),
                 item("2025-26 Training T-Shirt", 3_000, 1_500,
-                        Set.of(Category.CLEARANCE, Category.TRAINING, Category.MEN), ADULT_SIZES,
+                        Set.of(LegacyCategory.CLEARANCE, LegacyCategory.TRAINING, LegacyCategory.MEN), ADULT_SIZES,
                         SampleImage.SHIRT.draw(ORANGE, CREAM)),
-                item("Club Mug", 1_200, null, Set.of(Category.ACCESSORY), ONE_SIZE,
+                item("Club Mug", 1_200, null, Set.of(LegacyCategory.ACCESSORY), ONE_SIZE,
                         SampleImage.MUG.draw(GREEN, ORANGE)).status(ProductStatus.DRAFT)));
         return samples;
     }
 
     private Sample shirt(String name, int price, Integer salePrice, KitType type, Color color, Color trim) {
-        return kit(name, price, salePrice, type, MARKING_PRICE, Category.MEN, ADULT_SIZES,
+        return kit(name, price, salePrice, type, MARKING_PRICE, LegacyCategory.MEN, ADULT_SIZES,
                 photosOr(type, "shirt", SampleImage.SHIRT.draw(color, trim)));
     }
 
     private Sample shorts(KitType type, Color color, Color trim) {
-        return kit(label(type) + " Shorts", 3_500, null, type, null, Category.MEN, ADULT_SIZES,
+        return kit(label(type) + " Shorts", 3_500, null, type, null, LegacyCategory.MEN, ADULT_SIZES,
                 photosOr(type, "shorts", SampleImage.SHORTS.draw(color, trim)));
     }
 
     private Sample socks(KitType type, Color color, Color trim) {
-        return kit(label(type) + " Socks", 1_500, null, type, null, Category.MEN, ONE_SIZE,
+        return kit(label(type) + " Socks", 1_500, null, type, null, LegacyCategory.MEN, ONE_SIZE,
                 photosOr(type, "socks", SampleImage.SOCKS.draw(color, trim)));
     }
 
@@ -196,16 +196,16 @@ public class LocalCatalogSeeder implements ApplicationRunner {
     }
 
     private static Sample kit(String name, int price, Integer salePrice, KitType type, Integer markingPrice,
-            Category category, Set<Size> sizes, List<byte[]> images) {
+            LegacyCategory category, Set<Size> sizes, List<byte[]> images) {
         String fullName = SEASON + " " + name;
         String customisable = markingPrice == null ? "" : " Add a name, number and sleeve badge.";
         return new Sample(
                 new ProductDetails(fullName, fullName + RANGE + customisable, price, salePrice,
-                        Set.of(Category.KIT, category), SEASON, type, markingPrice),
+                        Set.of(LegacyCategory.KIT, category), SEASON, type, markingPrice),
                 sizes, Set.of(), ProductStatus.ON_SALE, images);
     }
 
-    private static Sample item(String name, int price, Integer salePrice, Set<Category> categories, Set<Size> sizes,
+    private static Sample item(String name, int price, Integer salePrice, Set<LegacyCategory> categories, Set<Size> sizes,
             byte[] image) {
         return new Sample(
                 new ProductDetails(name, name + RANGE, price, salePrice, categories, null, null, null),

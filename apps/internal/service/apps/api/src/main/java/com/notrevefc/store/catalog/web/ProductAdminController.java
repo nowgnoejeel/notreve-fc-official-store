@@ -10,7 +10,7 @@ import com.notrevefc.store.catalog.application.ProductAdminService.AdminProduct;
 import com.notrevefc.store.catalog.application.ProductAdminService.AdminVariant;
 import com.notrevefc.store.catalog.application.ProductImageService;
 import com.notrevefc.store.catalog.domain.Badge;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Product;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -149,7 +149,7 @@ class ProductAdminController {
             Integer salePrice,
 
             @NotEmpty(message = "Please choose at least one category.")
-            Set<@NotNull(message = "Please check the categories.") Category> categories,
+            Set<@NotNull(message = "Please check the categories.") LegacyCategory> categories,
 
             @Season
             String season,
@@ -207,7 +207,7 @@ class ProductAdminController {
     }
 
     record AdminProductResponse(long id, ProductStatus status, String name, String description, int price,
-            @Nullable Integer salePrice, List<Category> categories, @Nullable String season,
+            @Nullable Integer salePrice, List<LegacyCategory> categories, @Nullable String season,
             @Nullable KitType kitType, @Nullable Integer markingPrice,
             List<VariantResponse> variants, List<ImageResponse> images, List<ProductBadgeResponse> badges,
             Instant createdAt) {

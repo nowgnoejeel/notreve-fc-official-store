@@ -8,7 +8,7 @@ import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondit
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductPage;
 import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
 import com.notrevefc.store.catalog.domain.Badge;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
@@ -47,7 +47,7 @@ class ProductController {
     }
 
     record ProductListQuery(
-            Category category,
+            LegacyCategory category,
 
             Size size,
 
@@ -79,7 +79,7 @@ class ProductController {
 
     /** @param marking 이름과 번호를 마킹할 수 없으면 {@code null} */
     record ProductResponse(long id, String name, String description, int price, @Nullable Integer salePrice,
-            List<Category> categories, @Nullable String season, @Nullable KitType kitType, List<String> images,
+            List<LegacyCategory> categories, @Nullable String season, @Nullable KitType kitType, List<String> images,
             List<SizeResponse> variants, @Nullable MarkingOptionResponse marking, List<BadgeOptionResponse> badges) {
 
         private static ProductResponse from(ProductPage product) {

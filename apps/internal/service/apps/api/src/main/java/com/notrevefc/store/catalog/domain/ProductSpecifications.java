@@ -14,7 +14,7 @@ public final class ProductSpecifications {
         return (product, query, builder) -> builder.equal(product.get("status"), status);
     }
 
-    public static Specification<Product> inCategory(Category category) {
+    public static Specification<Product> inCategory(LegacyCategory category) {
         return (product, query, builder) -> builder.isMember(category, product.get("categories"));
     }
 

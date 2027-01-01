@@ -22,7 +22,7 @@ import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.catalog.application.BadgeService;
 import com.notrevefc.store.catalog.application.PlayerService;
 import com.notrevefc.store.catalog.application.ProductAdminService;
-import com.notrevefc.store.catalog.domain.Category;
+import com.notrevefc.store.catalog.domain.LegacyCategory;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductStatus;
@@ -104,9 +104,9 @@ class ProductBrowseTest {
 
     @Test
     void 분류와_사이즈와_유니폼_종류로_거른다() throws Exception {
-        long menHome = onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.MEN), null), Size.M, Size.L);
-        long menAway = onSale(kit(KitType.AWAY, Set.of(Category.KIT, Category.MEN), null), Size.M);
-        long kidsHome = onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.KIDS), null), Size.AGE_7_8);
+        long menHome = onSale(kit(KitType.HOME, Set.of(LegacyCategory.KIT, LegacyCategory.MEN), null), Size.M, Size.L);
+        long menAway = onSale(kit(KitType.AWAY, Set.of(LegacyCategory.KIT, LegacyCategory.MEN), null), Size.M);
+        long kidsHome = onSale(kit(KitType.HOME, Set.of(LegacyCategory.KIT, LegacyCategory.KIDS), null), Size.AGE_7_8);
         long training = onSale("트레이닝", 5000, null);
 
         list("?category=KIT").andExpect(ids(kidsHome, menAway, menHome)).andExpect(totalCount(3));
@@ -236,8 +236,8 @@ class ProductBrowseTest {
     void 마킹_가능한_유니폼은_현재_선수를_보여준다() throws Exception {
         playerService.add("HARPER", 9);
         long stone = playerService.add("STONE", 1).getId();
-        long markable = onSale(kit(KitType.HOME, Set.of(Category.KIT), 1500), Size.M);
-        long notMarkable = onSale(kit(KitType.AWAY, Set.of(Category.KIT), null), Size.M);
+        long markable = onSale(kit(KitType.HOME, Set.of(LegacyCategory.KIT), 1500), Size.M);
+        long notMarkable = onSale(kit(KitType.AWAY, Set.of(LegacyCategory.KIT), null), Size.M);
 
         detail(markable).andExpect(jsonPath("$.season").value(SEASON))
                 .andExpect(jsonPath("$.kitType").value("HOME"))
@@ -252,7 +252,7 @@ class ProductBrowseTest {
     void 연결된_배지를_보여준다() throws Exception {
         long league = badgeService.add("Reimerp League Player", 700).getId();
         long campaign = badgeService.add("RL Player And No Room For Racism", 1200).getId();
-        long id = onSale(kit(KitType.HOME, Set.of(Category.KIT), null), Size.M);
+        long id = onSale(kit(KitType.HOME, Set.of(LegacyCategory.KIT), null), Size.M);
         productAdminService.changeBadges(id, Set.of(league, campaign));
 
         detail(id).andExpect(jsonPath("$.marking").value(nullValue()))
@@ -273,11 +273,11 @@ class ProductBrowseTest {
 
     @Test
     void 상품이_늘어도_쿼리_수가_같다() throws Exception {
-        onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.MEN), 1500), Size.S, Size.M);
-        onSale(kit(KitType.AWAY, Set.of(Category.KIT, Category.MEN), 1500), Size.S, Size.M);
+        onSale(kit(KitType.HOME, Set.of(LegacyCategory.KIT, LegacyCategory.MEN), 1500), Size.S, Size.M);
+        onSale(kit(KitType.AWAY, Set.of(LegacyCategory.KIT, LegacyCategory.MEN), 1500), Size.S, Size.M);
         long few = statementsForList();
         for (int i = 0; i < 18; i++) {
-            onSale(kit(KitType.HOME, Set.of(Category.KIT, Category.MEN), 1500), Size.S, Size.M);
+            onSale(kit(KitType.HOME, Set.of(LegacyCategory.KIT, LegacyCategory.MEN), 1500), Size.S, Size.M);
         }
 
         assertThat(statementsForList()).isEqualTo(few).isPositive();
@@ -306,10 +306,10 @@ class ProductBrowseTest {
     }
 
     private static ProductDetails training(String name, int price, Integer salePrice) {
-        return new ProductDetails(name, "설명", price, salePrice, Set.of(Category.TRAINING), null, null, null);
+        return new ProductDetails(name, "설명", price, salePrice, Set.of(LegacyCategory.TRAINING), null, null, null);
     }
 
-    private static ProductDetails kit(KitType type, Set<Category> categories, Integer markingPrice) {
+    private static ProductDetails kit(KitType type, Set<LegacyCategory> categories, Integer markingPrice) {
         return new ProductDetails(type + " 유니폼", "설명", 8000, null, categories, SEASON, type, markingPrice);
     }
 
