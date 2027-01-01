@@ -25,7 +25,10 @@ import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.TestLogin;
 import com.notrevefc.store.TestLogin.Session;
 import com.notrevefc.store.member.Role;
+import jakarta.persistence.EntityManagerFactory;
 import net.minidev.json.JSONObject;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,6 +55,9 @@ class ProductAdminTest {
 
     @Autowired
     TestLogin testLogin;
+
+    @Autowired
+    EntityManagerFactory entityManagerFactory;
 
     private Session session;
 
@@ -347,6 +353,40 @@ class ProductAdminTest {
         list("?page=1&pageSize=2").andExpect(jsonPath("$.items[*].id").value(contains((int) draft)));
     }
 
+    @Test
+    void 관리자_목록에_사진과_카테고리와_재고가_보인다() throws Exception {
+        long withoutImage = createdId(scarf(Map.of("sizes", List.of("ONE_SIZE"))));
+        jdbc.update("delete from product_image where product_id = ?", withoutImage);
+        long id = createdId(kit(Map.of("sizes", List.of("S", "M"))));
+        jdbc.update("insert into product_image (product_id, file_name, sort_order) values (?, 'first.png', -1)", id);
+        changeStock(id, "S", 10, 2);
+        changeStock(id, "M", 5, 0);
+
+        list("").andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id").value(contains((int) id, (int) withoutImage)))
+                .andExpect(jsonPath("$.items[*].imageUrl").value(contains("/images/first.png", null)))
+                .andExpect(jsonPath("$.items[*].category.name").value(contains("Shirts", "Scarves & Gloves")))
+                .andExpect(jsonPath("$.items[*].category.group").value(contains("KITS", "ACCESSORIES")))
+                .andExpect(jsonPath("$.items[*].available").value(contains(13, 0)));
+    }
+
+    @Test
+    void 상품이_늘어도_관리자_목록의_쿼리_수가_같다() throws Exception {
+        // 카테고리를 상품마다 조회하면 드러나도록 서로 다른 카테고리에 넣는다.
+        List<Long> categoryIds = jdbc.queryForList(
+                "select id from category where product_type = 'GENERAL' order by id limit 20", Long.class);
+        assertThat(categoryIds).hasSize(20);
+        for (long categoryId : categoryIds.subList(0, 2)) {
+            createdId(scarf(Map.of("categoryId", categoryId, "sizes", List.of("M"))));
+        }
+        long few = statementsForList();
+        for (long categoryId : categoryIds.subList(2, 20)) {
+            createdId(scarf(Map.of("categoryId", categoryId, "sizes", List.of("M"))));
+        }
+
+        assertThat(statementsForList()).isEqualTo(few).isPositive();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"status=NONE", "page=-1", "pageSize=61"})
     void 잘못된_목록_조건은_입력_오류다(String query) throws Exception {
@@ -450,6 +490,23 @@ class ProductAdminTest {
 
     private ResultActions list(String query, Object... variables) throws Exception {
         return mvc.perform(get(PRODUCTS + query, variables).cookie(session.cookie()));
+    }
+
+    private long statementsForList() throws Exception {
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        list("").andExpect(status().isOk());
+        long count = statistics.getPrepareStatementCount();
+        statistics.setStatisticsEnabled(false);
+        return count;
+    }
+
+    private void changeStock(long productId, String size, int onHand, int reserved) {
+        jdbc.update("""
+                update stock set on_hand = ?, reserved = ?
+                where variant_id = (select id from product_variant where product_id = ? and size = ?)
+                """, onHand, reserved, productId, size);
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, Map<String, Object> body) throws Exception {

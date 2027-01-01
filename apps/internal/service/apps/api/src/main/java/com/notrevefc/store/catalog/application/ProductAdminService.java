@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.BadgeRepository;
@@ -22,6 +24,7 @@ import com.notrevefc.store.common.BusinessException;
 import com.notrevefc.store.common.PageQuery;
 import com.notrevefc.store.inventory.Inventory;
 import com.notrevefc.store.inventory.StockLevel;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -95,15 +98,34 @@ public class ProductAdminService {
     }
 
     /**
-     * 최신순으로 반환한다.
+     * 최신순으로 반환한다. 카테고리와 사진, 재고는 상품마다 조회하지 않고 한 번에 가져온다.
      *
      * @param status 거르지 않으면 {@code null}
      * @param keyword 검색하지 않으면 {@code null}
      */
     @Transactional(readOnly = true)
-    public Page<Product> list(ProductStatus status, String keyword, PageQuery page) {
-        return products.findAll(ProductSpecifications.matches(status, keyword),
+    public Page<AdminListedProduct> list(@Nullable ProductStatus status, @Nullable String keyword, PageQuery page) {
+        Page<Product> found = products.findAll(ProductSpecifications.matches(status, keyword),
                 page.toPageable(Sort.by("id").descending()));
+        List<Long> productIds = found.map(Product::getId).getContent();
+        Map<Long, String> firstImages = products.findFirstImages(productIds);
+        Map<Long, Category> categoriesById = categories
+                .findAllById(found.stream().map(product -> product.getCategory().getId()).distinct().toList())
+                .stream()
+                .collect(Collectors.toMap(Category::getId, Function.identity()));
+        Map<Long, Integer> available = availableByProduct(productIds);
+        return found.map(product -> new AdminListedProduct(product.getId(), product.getName(), product.getPrice(),
+                product.getSalePrice(), product.getStatus(), firstImages.get(product.getId()),
+                categoriesById.get(product.getCategory().getId()), available.get(product.getId()),
+                product.getCreatedAt()));
+    }
+
+    /** 상품 ID별로 모든 사이즈의 판매 가능 수량을 더한다. */
+    private Map<Long, Integer> availableByProduct(List<Long> productIds) {
+        List<ProductVariant> variants = products.findVariants(productIds);
+        Map<Long, StockLevel> levels = inventory.levels(variants.stream().map(ProductVariant::getId).toList());
+        return variants.stream().collect(Collectors.groupingBy(ProductVariant::getProductId,
+                Collectors.summingInt(variant -> levels.get(variant.getId()).available())));
     }
 
     private Product lockProduct(long productId) {
@@ -117,6 +139,15 @@ public class ProductAdminService {
 
     private static BusinessException productNotFound() {
         return new BusinessException(CatalogErrorCode.PRODUCT_NOT_FOUND);
+    }
+
+    /**
+     * @param imageFileName 사진이 없으면 {@code null}
+     * @param available 모든 사이즈의 판매 가능 수량 합계
+     */
+    public record AdminListedProduct(long id, String name, int price, @Nullable Integer salePrice,
+            ProductStatus status, @Nullable String imageFileName, Category category, int available,
+            Instant createdAt) {
     }
 
     public record AdminProduct(long id, ProductStatus status, ProductDetails details, Category category,

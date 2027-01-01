@@ -2,7 +2,9 @@ package com.notrevefc.store.catalog.domain;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +21,13 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     /** 상품마다 정해진 순서로 반환한다. */
     @Query("select i from ProductImage i where i.product.id in :productIds order by i.sortOrder")
     List<ProductImage> findImages(Collection<Long> productIds);
+
+    /** 상품 ID별 첫 사진의 파일 이름. 사진이 없는 상품은 결과에 넣지 않는다. */
+    default Map<Long, String> findFirstImages(Collection<Long> productIds) {
+        return findImages(productIds).stream()
+                .collect(Collectors.toMap(ProductImage::getProductId, ProductImage::getFileName,
+                        (first, next) -> first));
+    }
 
     @Query("select v from ProductVariant v where v.product.id in :productIds")
     List<ProductVariant> findVariants(Collection<Long> productIds);

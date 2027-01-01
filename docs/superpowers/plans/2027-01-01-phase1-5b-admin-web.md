@@ -110,7 +110,7 @@
 - `ProductSummaryResponse`에 `@Nullable String imageUrl`, `AdminCategoryResponse category`, `int available`을 더한다. `available`은 모든 사이즈의 판매 가능 수량 합계다.
 - `AdminOrderSummaryResponse`에 `String recipient`를 더한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -118,10 +118,10 @@
 | `ProductAdminTest.상품이_늘어도_관리자_목록의_쿼리_수가_같다` | 상품 2개와 20개, 서로 다른 카테고리 |
 | `OrderQueryTest.관리자는_모든_주문을_상태와_번호로_찾는다` 수정 | `recipient`가 배송지의 받는 사람과 같음 |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ProductAdminTest' --tests '*OrderQueryTest'` → FAIL
-- [ ] **Step 3: 구현한다.**
-- [ ] **Step 4:** `./gradlew build` → 성공. 스토어를 다시 실행하고 `npm run api:generate`
-- [ ] **Step 5: 커밋** `feat(admin): 관리자 목록에 사진과 재고, 받는 사람 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ProductAdminTest' --tests '*OrderQueryTest'` → FAIL
+- [x] **Step 3: 구현한다.**
+- [x] **Step 4:** `./gradlew build` → 성공. 스토어를 다시 실행하고 `npm run api:generate`
+- [x] **Step 5: 커밋** `feat(admin): 관리자 목록에 사진과 재고, 받는 사람 추가`
 
 ### Task 3: 고객 화면의 틀 나누기
 

@@ -58,9 +58,7 @@ public class ProductQueryService {
     public Page<ListedProduct> list(ProductCondition condition, ProductSort sort, PageQuery page) {
         Page<Product> found = products.findAll(condition.toSpecification(), page.toPageable(sort.order()));
         List<Long> productIds = found.map(Product::getId).getContent();
-        Map<Long, String> firstImages = products.findImages(productIds).stream()
-                .collect(Collectors.toMap(ProductImage::getProductId, ProductImage::getFileName,
-                        (first, next) -> first));
+        Map<Long, String> firstImages = products.findFirstImages(productIds);
         Map<Long, List<ProductVariant>> variants = products.findVariants(productIds).stream()
                 .collect(Collectors.groupingBy(ProductVariant::getProductId));
         Map<Long, StockLevel> levels = inventory.levels(

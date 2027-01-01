@@ -1303,6 +1303,10 @@ export interface components {
             salePrice: number | null;
             /** @enum {string} */
             status: "DRAFT" | "ON_SALE" | "STOPPED";
+            imageUrl: string | null;
+            category: components["schemas"]["AdminCategoryResponse"];
+            /** Format: int32 */
+            available: number;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1354,6 +1358,7 @@ export interface components {
             orderId: number;
             /** Format: int64 */
             memberId: number;
+            recipient: string;
         };
         PageResponseAdminOrderSummaryResponse: {
             items: components["schemas"]["AdminOrderSummaryResponse"][];

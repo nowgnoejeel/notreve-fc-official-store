@@ -139,11 +139,13 @@ class OrderAdminController {
         }
     }
 
-    record AdminOrderSummaryResponse(@JsonUnwrapped OrderSummaryResponse summary, long orderId, long memberId) {
+    record AdminOrderSummaryResponse(@JsonUnwrapped OrderSummaryResponse summary, long orderId, long memberId,
+            String recipient) {
 
         private static AdminOrderSummaryResponse from(ListedOrder listed, Map<Long, String> imageUrls) {
             return new AdminOrderSummaryResponse(OrderSummaryResponse.from(listed, imageUrls),
-                    listed.order().getId(), listed.order().getMemberId());
+                    listed.order().getId(), listed.order().getMemberId(),
+                    listed.order().getAddress().recipient());
         }
     }
 

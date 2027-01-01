@@ -213,6 +213,7 @@ class OrderQueryTest {
                 .andExpect(jsonPath("$.items[*].orderId").value(
                         contains(pending.getId().intValue(), expired.getId().intValue())))
                 .andExpect(jsonPath("$.items[0].status").value("PENDING_PAYMENT"))
+                .andExpect(jsonPath("$.items[0].recipient").value("Alex Smith"))
                 .andExpect(jsonPath("$.items[0].firstProductName").value("트레이닝"))
                 .andExpect(jsonPath("$.items[0].itemCount").value(1))
                 .andExpect(jsonPath("$.items[0].totalAmount").value(PRICE + UK_FEE))

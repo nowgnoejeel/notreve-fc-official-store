@@ -6,7 +6,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.notrevefc.store.catalog.domain.Product;
-import com.notrevefc.store.catalog.domain.ProductImage;
 import com.notrevefc.store.catalog.domain.ProductRepository;
 import com.notrevefc.store.catalog.domain.ProductSpecifications;
 import com.notrevefc.store.catalog.domain.ProductStatus;
@@ -55,9 +54,7 @@ public class ProductStockService {
                 .findVariantsWithProduct(stocks.map(VariantStock::variantId).getContent()).stream()
                 .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
         List<Long> productIds = variants.values().stream().map(ProductVariant::getProductId).distinct().toList();
-        Map<Long, String> firstImages = products.findImages(productIds).stream()
-                .collect(Collectors.toMap(ProductImage::getProductId, ProductImage::getFileName,
-                        (first, next) -> first));
+        Map<Long, String> firstImages = products.findFirstImages(productIds);
         return stocks.map(stock -> {
             ProductVariant variant = variants.get(stock.variantId());
             Product product = variant.getProduct();

@@ -4379,14 +4379,30 @@
               "STOPPED"
             ]
           },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/AdminCategoryResponse"
+          },
+          "available": {
+            "type": "integer",
+            "format": "int32"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
           }
         },
         "required": [
+          "available",
+          "category",
           "createdAt",
           "id",
+          "imageUrl",
           "name",
           "price",
           "salePrice",
@@ -4555,6 +4571,9 @@
           "memberId": {
             "type": "integer",
             "format": "int64"
+          },
+          "recipient": {
+            "type": "string"
           }
         },
         "required": [
@@ -4566,6 +4585,7 @@
           "memberId",
           "orderId",
           "orderNumber",
+          "recipient",
           "status",
           "totalAmount"
         ]
