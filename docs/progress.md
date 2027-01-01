@@ -10,7 +10,7 @@
 
 ## 다음 할 일
 
-1. 1-5 ② 관리자 화면의 구현 계획을 쓴다. 설계는 `docs/superpowers/specs/2027-01-01-admin-web-design.md`에 있고, 시안 `.superpowers/mockups/admin-web.html`은 승인됨(2027-01-01).
+1. 1-5 ② 관리자 화면을 구현한다. 계획은 `docs/superpowers/plans/2027-01-01-phase1-5b-admin-web.md`이며 승인됨(2027-01-01), 실행 방식은 직접 구현이다. 다음은 Task 1(모든 상품의 재고 목록 API)이고, `develop`에서 `feature/admin-web`을 만들어 시작한다. 화면의 모양은 시안 `.superpowers/mockups/admin-web.html`을 따른다. 화면이 있는 Task 4~9는 커밋하기 전에 사용자가 직접 확인한다.
 
 ## 로컬 실행
 
