@@ -4,13 +4,13 @@
 
 ## 현재 위치
 
-- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 완료, 1-5 ① 완료
-- 브랜치: `feature/category`
+- 로드맵: **1단계 판매 핵심**, 1-1과 이름 정리 완료, 1-2 완료, 1-3 완료, 1-4 완료, 1-5 ① 완료, 카테고리 구조 개편 완료
+- 브랜치: `develop`
 - 갱신일: 2027-01-01
 
 ## 다음 할 일
 
-1. 카테고리 구조 개편을 `feature/category` 브랜치에서 구현한다. Task 1(카테고리 관리 API), Task 2(상품을 새 카테고리로 전환), Task 3(메뉴와 필터 조회), Task 4(고객 화면과 예시 상품)를 마쳤고, 다음은 계획의 마무리(브랜치 전체 리뷰, 병합)다. 이 브랜치의 스토어를 실행하면 개발용 DB가 새 구조로 바뀌어 `develop`의 스토어를 실행할 수 없으므로, 병합할 때까지 별도 DB로만 실행한다(승인됨). 실행 방법은 아래 "별도 DB로 실행"에 있다. 병합한 뒤에는 다시 승인받아 개발용 DB를 비우고 새로 만든 다음 별도 DB를 지운다. 계획은 승인됨(2027-01-01): `docs/superpowers/plans/2027-01-01-category-restructure.md`. 관리자의 상품 등록 화면이 카테고리를 쓰므로 1-5 ②보다 먼저 한다.
+1. 개발용 DB를 비우고 새로 만든다. 카테고리 구조 개편 전의 예시 상품이 들어 있어, 그대로 실행하면 일부 카테고리가 정확하지 않게 옮겨진다. 지금 내용을 사용자에게 보여주고 승인받은 뒤에 한다. 그전까지는 아래 "별도 DB로 실행"을 쓰고, 끝나면 별도 DB를 지운다.
 2. 1-5 ② 관리자 화면을 계획한다.
 
 ## 로컬 실행
@@ -29,7 +29,7 @@ cd apps/external/payment-gateway
 ./gradlew bootRun
 ```
 
-별도 DB로 실행: `feature/category`를 병합하면 이 항목과 컨테이너 `notreve-store-category-mysql`, 이미지 폴더 `apps/internal/service/apps/api/.local/images-category`를 지운다.
+별도 DB로 실행: 개발용 DB를 새로 만든 다음 이 항목과 컨테이너 `notreve-store-category-mysql`, 이미지 폴더 `apps/internal/service/apps/api/.local/images-category`를 지운다.
 
 ```bash
 docker compose -f infra/docker/compose.yaml up -d --wait mailpit
@@ -65,7 +65,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
-없음
+- 개발용 DB를 비우고 새로 만드는 것
 
 ## 1단계 분할 (승인됨)
 
@@ -77,7 +77,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 - [x] 1-4 ① 가짜 결제 서버, 결제, 환불, 결과 조회
 - [x] 1-4 ② 주문 취소, 배송 상태, 이메일
 - [x] 1-5 ① 고객 화면
-- [ ] 카테고리 구조 개편
+- [x] 카테고리 구조 개편
 - [ ] 1-5 ② 관리자 화면
 - [ ] 1-5 ③ 전체 실행 Compose, 요청·외부 호출 지표, README, 기술 결정 기록
 

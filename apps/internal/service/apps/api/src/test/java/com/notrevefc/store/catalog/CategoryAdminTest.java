@@ -240,6 +240,21 @@ class CategoryAdminTest {
         }
     }
 
+    @Test
+    void 삭제와_상품의_카테고리_변경이_겹쳐도_하나만_성공한다() throws Exception {
+        long productId = productAdminService.create(product(TestCatalog.HEADWEAR), Set.of(Size.ONE_SIZE));
+        for (int i = 0; i < 10; i++) {
+            long category = addedId("ACCESSORIES", "Umbrellas " + i);
+
+            List<Integer> statuses = Concurrently.send(2,
+                    number -> number == 0 ? moveProduct(productId, category) : remove(category)).stream()
+                    .map(response -> response.getStatus()).toList();
+
+            // 변경이 먼저면 삭제가 409, 삭제가 먼저면 변경이 404다.
+            assertThat(statuses).isIn(List.of(200, 409), List.of(404, 204));
+        }
+    }
+
     private static ProductDetails product(long categoryId) {
         return new ProductDetails("우산", "설명", 1500, null, categoryId, null, false, null, null, null);
     }
@@ -248,6 +263,12 @@ class CategoryAdminTest {
         return send(post("/api/admin/products"), """
                 {"name": "우산", "description": "설명", "price": 1500, "categoryId": %d, "clearance": false,
                  "sizes": ["ONE_SIZE"]}
+                """.formatted(categoryId));
+    }
+
+    private ResultActions moveProduct(long productId, long categoryId) throws Exception {
+        return send(put("/api/admin/products/" + productId), """
+                {"name": "우산", "description": "설명", "price": 1500, "categoryId": %d, "clearance": false}
                 """.formatted(categoryId));
     }
 
