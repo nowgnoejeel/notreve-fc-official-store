@@ -142,7 +142,8 @@ test('상태로_거른다', async ({ page }) => {
 test('재고_화면이_모바일에서_가로로_넘치지_않는다', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  await page.goto('/admin/stock');
+  // 이력이 있는 상품이어야 이력 창에 표가 나온다.
+  await page.goto('/admin/stock?q=2026-27+Home+Replica+Shirt');
   await expect(rowsOf(page).first()).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
 
