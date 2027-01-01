@@ -1,5 +1,7 @@
 package com.notrevefc.store.catalog.domain;
 
+import java.util.Comparator;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -12,6 +14,10 @@ import org.hibernate.type.SqlTypes;
 /** 상품의 종류. 기존 상품이 규칙에 어긋나지 않도록 상품 유형은 만든 뒤에 바꿀 수 없다. */
 @Entity
 public class Category {
+
+    /** 묶음과 묶음 안의 순서대로 보여준다. */
+    public static final Comparator<Category> DISPLAY_ORDER =
+            Comparator.comparing(Category::getGroup).thenComparing(Category::getSortOrder);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

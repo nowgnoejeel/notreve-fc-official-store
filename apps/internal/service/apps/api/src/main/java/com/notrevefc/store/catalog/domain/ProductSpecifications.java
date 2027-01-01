@@ -18,6 +18,14 @@ public final class ProductSpecifications {
         return (product, query, builder) -> builder.equal(product.get("category").get("id"), categoryId);
     }
 
+    public static Specification<Product> inGroup(CategoryGroup group) {
+        return (product, query, builder) -> builder.equal(product.get("category").get("categoryGroup"), group);
+    }
+
+    public static Specification<Product> onClearance() {
+        return (product, query, builder) -> builder.isTrue(product.get("clearance"));
+    }
+
     public static Specification<Product> forAudience(Audience audience) {
         return (product, query, builder) -> builder.equal(product.get("audience"), audience);
     }

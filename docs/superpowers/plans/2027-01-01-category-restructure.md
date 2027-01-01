@@ -178,7 +178,7 @@
 
 **Files:**
 - Create: `domain/Menu.java`, `application/ProductFilterQuery.java`
-- Modify: `domain/ProductSpecifications.java`, `application/ProductQueryService.java`, `web/ProductController.java`, `LocalCatalogSeederTest.java`
+- Modify: `domain/{ProductSpecifications,Category}.java`, `application/{ProductQueryService,CategoryService}.java`, `web/ProductController.java`, `LocalCatalogSeederTest.java`
 - Test: `catalog/ProductBrowseTest.java`, Create `catalog/ProductFilterTest.java`
 
 **Interfaces:**
@@ -191,7 +191,7 @@
 
 카테고리는 묶음과 `sortOrder` 순서로, 나머지는 enum을 선언한 순서로 정렬한다.
 
-- [ ] **Step 1: 실패하는 테스트를 작성한다.**
+- [x] **Step 1: 실패하는 테스트를 작성한다.**
 
 | 테스트 | 확인 |
 |---|---|
@@ -206,10 +206,10 @@
 | `ProductFilterTest.상품이_늘어도_쿼리_수가_같다` | 상품 2개와 20개일 때 같은 횟수. `ProductBrowseTest`의 방식을 따른다 |
 | `ProductFilterTest.잘못된_조건은_입력_오류다` | `menu=NONE`, `categoryId=abc`, `audience=BABY`, 51자 검색어 → 400 `INVALID_INPUT` |
 
-- [ ] **Step 2:** `./gradlew :apps:api:test --tests '*ProductBrowseTest' --tests '*ProductFilterTest'` → FAIL
-- [ ] **Step 3: 구현한다.** `ProductFilterQuery`는 목록과 같은 `Specification<Product>`를 받아 `select distinct`로 값을 찾는다. 항목마다 `ProductCondition`에서 그 항목만 `null`로 바꾼 조건을 쓴다.
-- [ ] **Step 4:** `./gradlew build` → 성공
-- [ ] **Step 5: 커밋** `feat(catalog): 메뉴와 상품에 맞는 필터 조회 추가`
+- [x] **Step 2:** `./gradlew :apps:api:test --tests '*ProductBrowseTest' --tests '*ProductFilterTest'` → FAIL
+- [x] **Step 3: 구현한다.** `ProductFilterQuery`는 목록과 같은 `Specification<Product>`를 받아 `select distinct`로 값을 찾는다. 항목마다 `ProductCondition`에서 그 항목만 `null`로 바꾼 조건을 쓴다.
+- [x] **Step 4:** `./gradlew build` → 성공
+- [x] **Step 5: 커밋** `feat(catalog): 메뉴와 상품에 맞는 필터 조회 추가`
 
 ### Task 4: 고객 화면과 예시 상품
 
@@ -268,7 +268,7 @@
 
 - [ ] **Step 2:** `./gradlew :apps:api:test --tests '*LocalCatalogSeederTest'` → FAIL. 예시 상품을 구현하고 다시 실행 → PASS
 - [ ] **Step 3: 커밋** `feat(catalog): 카테고리별 예시 상품 10개 추가`
-- [ ] **Step 4: 실행할 DB를 준비한다.** E2E에는 새 예시 데이터가 필요하다. 개발용 DB를 비워도 되는지 사용자에게 묻고, 승인받은 방법으로 스토어를 `local`로 실행한다.
+- [ ] **Step 4: 실행할 DB를 준비한다.** E2E에는 새 예시 데이터가 필요하다. 개발용 DB는 그대로 두고 별도 DB를 만들어 스토어를 `local`로 실행한다(승인됨). `develop`에 병합한 뒤 다시 승인받아 개발용 DB를 비우고 새로 만든 다음 별도 DB를 지운다.
 - [ ] **Step 5:** `npm run api:generate` 후 `npm test`와 `npm run test:e2e` → FAIL
 - [ ] **Step 6: 화면을 구현한다.** 목록과 필터는 서버에서 동시에 요청한다. 필터는 지금처럼 링크로 만들어 자바스크립트 없이도 동작하게 하고, 정렬 폼은 새 조건을 모두 유지한다.
 - [ ] **Step 7:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e` → 모두 성공. `api:generate`를 다시 실행해도 생성 파일이 바뀌지 않는다.

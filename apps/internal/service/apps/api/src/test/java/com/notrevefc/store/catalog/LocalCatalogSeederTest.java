@@ -91,7 +91,8 @@ class LocalCatalogSeederTest {
         @Test
         void 전체_품절과_일부_품절과_할인_상품이_있다() {
             List<ListedProduct> products = productQueryService.list(
-                    new ProductCondition(null, null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
+                    new ProductCondition(null, null, null, null, null, null), ProductSort.LATEST,
+                    new PageQuery(null, null))
                     .getContent();
 
             assertThat(products.stream().filter(ListedProduct::soldOut)).extracting(ListedProduct::name)
@@ -119,7 +120,8 @@ class LocalCatalogSeederTest {
         @Test
         void 홈_유니폼이_최신순의_처음에_나온다() {
             assertThat(productQueryService.list(
-                    new ProductCondition(null, null, null, null, null, ProductSort.LATEST), new PageQuery(null, null))
+                    new ProductCondition(null, null, null, null, null, null), ProductSort.LATEST,
+                    new PageQuery(null, null))
                     .getContent()).extracting(ListedProduct::name)
                     .startsWith("2026-27 Home Replica Shirt", "2026-27 Away Replica Shirt",
                             "2026-27 Third Replica Shirt", "2026-27 Goalkeeper Shirt", "2026-27 Home Shorts");

@@ -20,12 +20,15 @@ import com.notrevefc.store.IntegrationTest;
 import com.notrevefc.store.StoreTables;
 import com.notrevefc.store.TestCatalog;
 import com.notrevefc.store.catalog.application.BadgeService;
+import com.notrevefc.store.catalog.application.CategoryService;
 import com.notrevefc.store.catalog.application.PlayerService;
 import com.notrevefc.store.catalog.application.ProductAdminService;
 import com.notrevefc.store.catalog.domain.Audience;
+import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.KitType;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductStatus;
+import com.notrevefc.store.catalog.domain.ProductType;
 import com.notrevefc.store.catalog.domain.Size;
 import com.notrevefc.store.inventory.Inventory;
 import jakarta.persistence.EntityManagerFactory;
@@ -59,6 +62,9 @@ class ProductBrowseTest {
 
     @Autowired
     ProductAdminService productAdminService;
+
+    @Autowired
+    CategoryService categoryService;
 
     @Autowired
     PlayerService playerService;
@@ -117,6 +123,59 @@ class ProductBrowseTest {
         list("?audience=KIDS&size=L").andExpect(jsonPath("$.items").value(empty())).andExpect(totalCount(0));
         list("?categoryId=999999").andExpect(status().isOk()).andExpect(totalCount(0));
         list("?categoryId=&audience=&size=&kitType=&sort=").andExpect(totalCount(4));
+    }
+
+    @Test
+    void 메뉴마다_맞는_상품만_보인다() throws Exception {
+        long kit = onSale(kit(KitType.HOME, Audience.MEN, null), Size.M);
+        long training = onSale(general("트레이닝", TestCatalog.TRAINING_TOPS, Audience.WOMEN), Size.M);
+        long menClothing = onSale(general("남성 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.MEN), Size.M);
+        long womenClothing = onSale(general("여성 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.WOMEN), Size.M);
+        long kidsClothing = onSale(general("키즈 티셔츠", TestCatalog.CLOTHING_T_SHIRTS, Audience.KIDS),
+                Size.AGE_7_8);
+        long discountedRetro = onSale(new ProductDetails("할인 레트로", "설명", 5000, 4000,
+                TestCatalog.RETRO_SHIRTS, null, false, null, null, null), Size.M);
+        long clearanceHat = onSale(new ProductDetails("클리어런스 모자", "설명", 5000, 1000,
+                TestCatalog.HEADWEAR, null, true, null, null, null), Size.ONE_SIZE);
+
+        list("?menu=KITS").andExpect(ids(kit));
+        list("?menu=TRAINING").andExpect(ids(training));
+        list("?menu=MEN").andExpect(ids(menClothing, kit));
+        list("?menu=WOMEN").andExpect(ids(womenClothing, training));
+        list("?menu=KIDS").andExpect(ids(kidsClothing));
+        list("?menu=RETRO").andExpect(ids(discountedRetro));
+        list("?menu=ACCESSORIES").andExpect(ids(clearanceHat));
+        list("?menu=CLEARANCE").andExpect(ids(clearanceHat));
+        list("?menu=").andExpect(totalCount(7));
+    }
+
+    @Test
+    void 카테고리를_다른_묶음으로_옮기면_메뉴에도_반영된다() throws Exception {
+        long category = categoryService.add(CategoryGroup.ACCESSORIES, "Water Bottles", ProductType.GENERAL).getId();
+        long bottle = onSale(general("물병", category, null), Size.ONE_SIZE);
+        list("?menu=ACCESSORIES").andExpect(ids(bottle));
+
+        categoryService.change(category, CategoryGroup.TRAINING, "Water Bottles");
+
+        list("?menu=ACCESSORIES").andExpect(totalCount(0));
+        list("?menu=TRAINING").andExpect(ids(bottle));
+    }
+
+    @Test
+    void 메뉴와_필터와_검색을_함께_적용한다() throws Exception {
+        long expected = onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true),
+                Size.M);
+        // 아래 상품은 차례로 메뉴, 카테고리, 대상, 유니폼 종류, 사이즈, 검색어만 맞지 않는다.
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, false), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHORTS, Audience.MEN, KitType.HOME, true), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.WOMEN, KitType.HOME, true), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.AWAY, true), Size.M);
+        onSale(clearanceKit("Home Shirt", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true), Size.L);
+        onSale(clearanceKit("Home Top", TestCatalog.KIT_SHIRTS, Audience.MEN, KitType.HOME, true), Size.M);
+
+        list("?menu=CLEARANCE&categoryId=1&audience=MEN&kitType=HOME&size=M&q=shirt").andExpect(ids(expected))
+                .andExpect(totalCount(1));
+        list("?menu=CLEARANCE&categoryId=999999").andExpect(status().isOk()).andExpect(totalCount(0));
     }
 
     @Test
@@ -266,8 +325,8 @@ class ProductBrowseTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"categoryId=abc", "audience=BABY", "size=HUGE", "kitType=NONE", "sort=NAME",
-            "page=-1", "pageSize=0", "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
+    @ValueSource(strings = {"menu=NONE", "categoryId=abc", "audience=BABY", "size=HUGE", "kitType=NONE",
+            "sort=NAME", "page=-1", "pageSize=0", "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
     void 잘못된_조건은_입력_오류다(String query) throws Exception {
         list("?" + query).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
@@ -316,6 +375,15 @@ class ProductBrowseTest {
     private static ProductDetails kit(KitType type, Audience audience, Integer markingPrice) {
         return new ProductDetails(type + " 유니폼", "설명", 8000, null, TestCatalog.KIT_SHIRTS, audience, false,
                 SEASON, type, markingPrice);
+    }
+
+    private static ProductDetails general(String name, long categoryId, Audience audience) {
+        return new ProductDetails(name, "설명", 5000, null, categoryId, audience, false, null, null, null);
+    }
+
+    private static ProductDetails clearanceKit(String name, long categoryId, Audience audience, KitType type,
+            boolean clearance) {
+        return new ProductDetails(name, "설명", 8000, 4000, categoryId, audience, clearance, SEASON, type, null);
     }
 
     private static ResultMatcher ids(long... ids) {

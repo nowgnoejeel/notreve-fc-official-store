@@ -19,6 +19,8 @@ public class TestCatalog {
     public static final long KIT_SHORTS = 2;
     public static final long KIT_SOCKS = 3;
     public static final long TRAINING_TOPS = 4;
+    public static final long CLOTHING_T_SHIRTS = 7;
+    public static final long RETRO_SHIRTS = 14;
     public static final long HEADWEAR = 16;
 
     private final JdbcTemplate jdbc;

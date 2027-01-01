@@ -1,6 +1,5 @@
 package com.notrevefc.store.catalog.application;
 
-import java.util.Comparator;
 import java.util.List;
 
 import com.notrevefc.store.catalog.domain.CatalogErrorCode;
@@ -29,9 +28,7 @@ public class CategoryService {
     /** 묶음과 묶음 안의 순서대로 반환한다. */
     @Transactional(readOnly = true)
     public List<Category> list() {
-        return categories.findAll().stream()
-                .sorted(Comparator.comparing(Category::getGroup).thenComparing(Category::getSortOrder))
-                .toList();
+        return categories.findAll().stream().sorted(Category.DISPLAY_ORDER).toList();
     }
 
     @Transactional

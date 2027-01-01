@@ -5,6 +5,7 @@ import java.util.List;
 import com.notrevefc.store.catalog.application.ProductQueryService;
 import com.notrevefc.store.catalog.application.ProductQueryService.ListedProduct;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductCondition;
+import com.notrevefc.store.catalog.application.ProductQueryService.ProductFilters;
 import com.notrevefc.store.catalog.application.ProductQueryService.ProductPage;
 import com.notrevefc.store.catalog.application.ProductQueryService.SizeOption;
 import com.notrevefc.store.catalog.domain.Audience;
@@ -12,6 +13,7 @@ import com.notrevefc.store.catalog.domain.Badge;
 import com.notrevefc.store.catalog.domain.Category;
 import com.notrevefc.store.catalog.domain.CategoryGroup;
 import com.notrevefc.store.catalog.domain.KitType;
+import com.notrevefc.store.catalog.domain.Menu;
 import com.notrevefc.store.catalog.domain.Player;
 import com.notrevefc.store.catalog.domain.ProductDetails;
 import com.notrevefc.store.catalog.domain.ProductSort;
@@ -38,9 +40,15 @@ class ProductController {
     }
 
     @GetMapping
-    PageResponse<ListedProductResponse> list(@ParameterObject @Valid ProductListQuery query,
-            @ParameterObject @Valid PageQuery page) {
-        return PageResponse.of(productQueryService.list(query.toCondition(), page), ListedProductResponse::from);
+    PageResponse<ListedProductResponse> list(@ParameterObject @Valid ProductConditionQuery condition,
+            @ParameterObject ProductSortQuery sort, @ParameterObject @Valid PageQuery page) {
+        return PageResponse.of(productQueryService.list(condition.toCondition(), sort.sort(), page),
+                ListedProductResponse::from);
+    }
+
+    @GetMapping("/filters")
+    ProductFiltersResponse filters(@ParameterObject @Valid ProductConditionQuery condition) {
+        return ProductFiltersResponse.from(productQueryService.filters(condition.toCondition()));
     }
 
     @GetMapping("/{id}")
@@ -48,7 +56,9 @@ class ProductController {
         return ProductResponse.from(productQueryService.get(id));
     }
 
-    record ProductListQuery(
+    record ProductConditionQuery(
+            Menu menu,
+
             Long categoryId,
 
             Audience audience,
@@ -58,17 +68,21 @@ class ProductController {
             Size size,
 
             @jakarta.validation.constraints.Size(max = 50, message = "Search must be 50 characters or fewer.")
-            String q,
+            String q) {
 
-            ProductSort sort) {
-
-        ProductListQuery {
+        ProductConditionQuery {
             q = q == null || q.isBlank() ? null : q.strip();
-            sort = sort == null ? ProductSort.LATEST : sort;
         }
 
         private ProductCondition toCondition() {
-            return new ProductCondition(categoryId, audience, kitType, size, q, sort);
+            return new ProductCondition(menu, categoryId, audience, kitType, size, q);
+        }
+    }
+
+    record ProductSortQuery(ProductSort sort) {
+
+        ProductSortQuery {
+            sort = sort == null ? ProductSort.LATEST : sort;
         }
     }
 
@@ -85,6 +99,16 @@ class ProductController {
 
         private static CategoryOptionResponse from(Category category) {
             return new CategoryOptionResponse(category.getId(), category.getGroup(), category.getName());
+        }
+    }
+
+    record ProductFiltersResponse(List<CategoryOptionResponse> categories, List<Audience> audiences,
+            List<KitType> kitTypes, List<Size> sizes) {
+
+        private static ProductFiltersResponse from(ProductFilters filters) {
+            return new ProductFiltersResponse(
+                    filters.categories().stream().map(CategoryOptionResponse::from).toList(), filters.audiences(),
+                    filters.kitTypes(), filters.sizes());
         }
     }
 
