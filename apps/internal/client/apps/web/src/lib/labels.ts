@@ -100,7 +100,7 @@ export const commonMessages = {
   searchProducts: 'Search products',
   searchPlaceholder: 'What are you looking for?',
   search: 'Search',
-  promotion: 'Winter Sale: up to 50% off selected items',
+  promotion: 'Winter Sale: up to 60% off selected items',
   shop: 'Shop',
   allProducts: 'All Products',
   deliveryAndCancellation: 'Delivery and Cancellation',
