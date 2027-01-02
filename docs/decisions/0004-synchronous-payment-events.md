@@ -35,6 +35,6 @@
 ## 관련 코드와 테스트
 
 - [`PaymentService`](../../apps/internal/service/apps/api/src/main/java/com/notrevefc/store/payment/application/PaymentService.java), [`PaymentResultListener`](../../apps/internal/service/apps/api/src/main/java/com/notrevefc/store/order/application/PaymentResultListener.java), [`PaymentApproved`](../../apps/internal/service/apps/api/src/main/java/com/notrevefc/store/payment/PaymentApproved.java)
-- [`PaymentResultTest`](../../apps/internal/service/apps/api/src/test/java/com/notrevefc/store/payment/PaymentResultTest.java): `주문_반영이_실패하면_결제도_되돌리고_다시_확정한다`, `만료와_승인이_겹쳐도_재고가_맞는다`
+- [`PaymentResultTest`](../../apps/internal/service/apps/api/src/test/java/com/notrevefc/store/payment/PaymentResultTest.java): `주문_반영이_실패하면_결제도_되돌리고_다시_확정한다`, `만료와_승인이_겹쳐도_재고가_맞는다`, `만료와_거절이_겹쳐도_재고가_맞는다`
 - [`LateApprovalTest`](../../apps/internal/service/apps/api/src/test/java/com/notrevefc/store/payment/LateApprovalTest.java): `남은_재고_1개에_늦은_승인과_새_주문이_겹친다`
 - [`OrderEmailTest`](../../apps/internal/service/apps/api/src/test/java/com/notrevefc/store/notification/OrderEmailTest.java): `결제를_반영하는_동안_더_담은_수량은_남는다`

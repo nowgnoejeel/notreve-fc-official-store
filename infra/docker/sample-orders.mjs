@@ -143,7 +143,7 @@ async function addToCart(customer, { product: name, size = "ONE_SIZE", player, b
   });
 }
 
-/** 앞서 만들다 멈췄을 때 남은 상품이 예시 주문에 섞이지 않게 한다. */
+/** 앞서 만들다 멈췄거나 결제가 확정되지 않아 남은 상품이 다음 주문에 섞이지 않게 한다. */
 async function emptyCart(customer) {
   const { items } = await customer.get("/api/cart");
   for (const item of items) {
@@ -151,7 +151,9 @@ async function emptyCart(customer) {
   }
 }
 
+/** @returns 정해진 상태까지 진행했는지 */
 async function createOrder(customer, admin, addressId, { items, steps }) {
+  await emptyCart(customer);
   for (const item of items) {
     await addToCart(customer, item);
   }
@@ -165,13 +167,14 @@ async function createOrder(customer, admin, addressId, { items, steps }) {
   const paid = await customer.send("POST", `/api/orders/${orderNumber}/payment`, { cardToken: "tok_approve" });
   if (paid.status !== "PAID") {
     console.warn(`주문 ${orderNumber}: 결제한 뒤 상태가 ${paid.status}라서 더 진행하지 않습니다.`);
-    return;
+    return false;
   }
   for (const step of steps) {
     await step({ customer, admin, orderNumber });
   }
   const { status, totalAmount } = await customer.get(`/api/orders/${orderNumber}`);
   console.log(`주문 ${orderNumber}: ${status}, £${(totalAmount / 100).toFixed(2)}`);
+  return true;
 }
 
 async function main() {
@@ -186,13 +189,16 @@ async function main() {
   const addresses = await customer.get("/api/members/me/addresses");
   const address = addresses.find((saved) => saved.isDefault) ?? addresses[0]
     ?? await customer.send("POST", "/api/members/me/addresses", ADDRESS);
-  await emptyCart(customer);
+  let completed = 0;
   for (const [index, order] of ORDERS.entries()) {
     try {
-      await createOrder(customer, admin, address.id, order);
+      completed += await createOrder(customer, admin, address.id, order) ? 1 : 0;
     } catch (error) {
       throw new Error(`${index + 1}번째 주문(${order.items[0].product}): ${error.message}`);
     }
+  }
+  if (completed < ORDERS.length) {
+    throw new Error(`${ORDERS.length}건 중 ${completed}건만 정해진 상태까지 진행했습니다.`);
   }
   console.log("예시 주문을 모두 만들었습니다.");
 }
@@ -200,5 +206,6 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  console.error(`예시 주문을 만들지 못했습니다. ${error.message}`);
+  console.error(`예시 주문을 모두 만들지 못했습니다. ${error.message}`);
+  console.error("일부만 만들어졌으면 다시 실행해도 채우지 않습니다. docker compose down -v로 초기화한 뒤 다시 실행하세요.");
 }

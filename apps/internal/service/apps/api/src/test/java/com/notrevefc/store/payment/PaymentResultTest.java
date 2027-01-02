@@ -322,6 +322,40 @@ class PaymentResultTest {
 
     @Test
     void 만료와_승인이_겹쳐도_재고가_맞는다() throws Exception {
+        int rounds = 40;
+        int expiredFirst = 0;
+        inventory.receive(variant, rounds, "입고", null);
+
+        for (int i = 1; i <= rounds; i++) {
+            Order order = confirmingOrder();
+            passSeconds(order, 30 * 60);
+            // 승인과 만료 중 어느 쪽이 먼저인지 매번 달라지게 한다. 처음에는 만료가, 나중에는 승인이 앞선다.
+            int approvalLead = (i - rounds / 2) * 3;
+            AtomicInteger turn = new AtomicInteger();
+
+            List<Integer> results = Concurrently.call(2, () -> {
+                if (turn.getAndIncrement() == 0) {
+                    Thread.sleep(Math.max(0, -approvalLead));
+                    return notify(order, "APPROVED").andReturn().getResponse().getStatus();
+                }
+                Thread.sleep(Math.max(0, approvalLead));
+                checkJob.run();
+                return 0;
+            });
+
+            assertThat(results).containsExactlyInAnyOrder(204, 0);
+            assertThat(paymentStatusOf(order) + " " + statusOf(order)).isEqualTo("APPROVED PAID");
+            assertThat(stockChanges(order, "SALE")).isEqualTo(1);
+            assertThat(stockChanges(order, "RELEASE")).isBetween(0, 1);
+            assertThat(level()).isEqualTo(new StockLevel(5 + rounds - i, 0));
+            expiredFirst += stockChanges(order, "RELEASE");
+        }
+
+        assertThat(expiredFirst).as("만료가 먼저 처리된 횟수").isBetween(1, rounds - 1);
+    }
+
+    @Test
+    void 만료와_거절이_겹쳐도_재고가_맞는다() throws Exception {
         for (int i = 0; i < 20; i++) {
             Order order = confirmingOrder();
             passSeconds(order, 30 * 60);
