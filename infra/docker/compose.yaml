@@ -1,16 +1,16 @@
-name: notreve-fc-official-store
+# 스토어 전체를 한 번에 실행한다. 저장소의 루트에서 docker compose up으로 켠다.
+# 개발할 때 쓰는 MySQL과 Mailpit은 compose.dev.yaml에 있다.
+# 로컬에서만 쓰는 값이며, 밖에 열지 않도록 모든 포트를 127.0.0.1에만 연결한다.
+name: notreve-fc-demo
 
 services:
   mysql:
     image: mysql:9.7
-    # 로컬에서만 쓰는 접속 정보다. 외부에 열리지 않도록 127.0.0.1에만 연결한다.
     environment:
       MYSQL_DATABASE: store
       MYSQL_USER: store
       MYSQL_PASSWORD: store
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-    ports:
-      - "127.0.0.1:3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -20,12 +20,92 @@ services:
       timeout: 3s
       retries: 40
 
-  # 받은 메일을 실제로 보내지 않고 http://localhost:8025 에서 보여준다. 끄면 받은 메일은 사라진다.
+  # 받은 메일을 실제로 보내지 않고 http://localhost:8025 에서 보여준다.
   mailpit:
     image: axllent/mailpit:v1.35.1
     ports:
-      - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
+
+  payment-gateway:
+    build:
+      context: ../..
+      dockerfile: infra/docker/payment-gateway.Dockerfile
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      FAKEPAY_NOTIFICATIONURL: http://store:8080/api/payments/notifications
+
+  store:
+    build:
+      context: ../..
+      dockerfile: infra/docker/store.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/store
+      SPRING_HTTP_SERVICECLIENT_PAYMENT_BASEURL: http://payment-gateway:9090
+      SPRING_MAIL_HOST: mailpit
+      MANAGEMENT_SERVER_ADDRESS: 0.0.0.0
+      STORE_IMAGES_DIRECTORY: /data/images
+      STORE_SAMPLEIMAGES_DIRECTORY: /app/sample-images
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - product-images:/data/images
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      # 예시 계정과 상품을 다 만든 뒤에 정상이 된다. 이미지에 curl이 없어 bash로 요청한다.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8081
+          && printf 'GET /actuator/health/readiness HTTP/1.0\r\n\r\n' >&3
+          && grep -q '"UP"' <&3
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  # 예시 고객의 주문이 없을 때만 상태별 주문을 만들고 끝난다.
+  sample-orders:
+    image: node:26-alpine
+    command: ["node", "/sample-orders.mjs"]
+    environment:
+      API_URL: http://store:8080
+      PAYMENT_GATEWAY_URL: http://payment-gateway:9090
+    volumes:
+      - ./sample-orders.mjs:/sample-orders.mjs:ro
+    depends_on:
+      store:
+        condition: service_healthy
+      # 결제 서버가 정상이 아니어도 화면을 막지 않도록 연결은 스크립트가 확인한다.
+      payment-gateway:
+        condition: service_started
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        API_URL: http://store:8080
+    environment:
+      API_URL: http://store:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      store:
+        condition: service_healthy
+      # 화면이 열리면 예시 주문까지 준비되어 있게 한다.
+      sample-orders:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
 
 volumes:
   mysql-data:
+  product-images:
