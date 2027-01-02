@@ -7,8 +7,8 @@
 - 모습과 보여주는 순서: `thumbnail`, `front`, `back`, `emblem`, `neckline`, `back-neckline`, `side`, `waistband`. 있는 것만 쓴다.
 - `back-for-number`는 마킹 미리보기용이라 상품 이미지로 등록하지 않는다.
 
-이미 만든 상품에는 반영되지 않는다. 사진을 넣거나 바꾼 뒤 전체 실행에 반영하려면 저장된 데이터를 지우고 다시 빌드한다.
+이미 만든 상품에는 반영되지 않는다. 사진을 넣거나 바꾼 뒤 전체 실행에 반영하려면 `infra/docker/prod`에서 저장된 데이터를 지우고 다시 켠다.
 
 ```bash
-docker compose down -v && docker compose up --build
+docker compose down -v && docker compose up
 ```

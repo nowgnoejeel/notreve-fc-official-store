@@ -5,7 +5,7 @@
 ## 현재 위치
 
 - 로드맵: **1단계 판매 핵심**. 구현과 릴리스 전 리뷰를 마쳤고 `v0.1.0`을 내기 전이다.
-- 브랜치: `develop`. 진행 중인 기능 브랜치는 없다.
+- 브랜치: `develop`. 진행 중인 기능 브랜치는 없다. Compose는 `infra/docker/`의 `common/`, `dev/`, `prod/`로 나눴고 Dockerfile은 각 앱의 루트에 있다.
 - 갱신일: 2027-01-02
 
 ## 다음 할 일
@@ -13,13 +13,13 @@
 1. 더미 데이터는 사용자가 준비하고 있다. 받으면 넣는 방법을 정해 승인받고, README의 화면 캡처(`docs/images/`)를 다시 찍는다.
 2. `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Step 5: `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버에 배포할지(백로그) 사용자에게 묻는다. 1단계 완료 기준은 모두 충족했다.
 
-사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다. 전체 실행은 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 "검사 환경"처럼 다른 포트와 프로젝트 이름으로 확인한다.
+사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다. 전체 실행은 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 "검사 환경"처럼 다른 포트와 프로젝트 이름으로 확인한다. 그 계획의 `compose.yaml`은 이제 `infra/docker/prod/compose.yaml`이다.
 
 ## 로컬 실행
 
 전체 실행, 개발용 실행, 주소, 예시 계정은 [README](../README.md)에 있다. 여기에는 README에 없는 것만 적는다.
 
-- 소스를 바꾼 뒤 전체를 실행할 때는 `docker compose up --build`로 이미지를 다시 만든다.
+- 소스를 바꾼 뒤 전체를 실행할 때는 `infra/docker/prod`에서 `docker compose up --build`로 이미지를 다시 만든다.
 - 스토어의 API가 바뀌면 스토어를 켜고 `apps/internal/client`에서 `npm run api:generate`로 타입을 다시 만든다.
 - E2E는 같은 폴더에서 `npm run test:e2e`로 실행한다. 스토어와 결제 서버가 켜져 있어야 하고, 화면이 꺼져 있으면 먼저 `npm run build`를 한다.
 

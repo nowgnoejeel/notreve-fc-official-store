@@ -1,4 +1,4 @@
-# infra/docker/compose.dev.yaml의 MySQL, Mailpit과 apps/external/payment-gateway의 가짜 결제 서버에 연결한다. 로컬에서만 쓰는 값이다.
+# infra/docker/dev/compose.yaml의 MySQL, Mailpit과 apps/external/payment-gateway의 가짜 결제 서버에 연결한다. 로컬에서만 쓰는 값이다.
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/store

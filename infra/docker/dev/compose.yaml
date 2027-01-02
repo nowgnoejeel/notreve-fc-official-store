@@ -1,0 +1,21 @@
+# 개발할 때 쓰는 MySQL과 Mailpit만 실행한다. 밖에 열지 않도록 모든 포트를 127.0.0.1에만 연결한다.
+name: notreve-fc-official-store-dev
+
+services:
+  mysql:
+    extends:
+      file: ../common/compose.yaml
+      service: mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+
+  mailpit:
+    extends:
+      file: ../common/compose.yaml
+      service: mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  mysql-data:

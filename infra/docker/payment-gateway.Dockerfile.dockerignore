@@ -1,8 +1,0 @@
-# 빌드에 필요한 것만 보낸다.
-*
-!apps/external/payment-gateway
-
-**/.env*
-**/.gradle
-**/.local
-**/build

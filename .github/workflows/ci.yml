@@ -79,7 +79,7 @@ jobs:
       # README의 실행 방법과 같은 구성이다. 예시 주문까지 만들어지고 화면이 열린 뒤에 끝난다.
       - name: 전체 스토어 실행
         run: docker compose up -d --build --wait
-        working-directory: .
+        working-directory: infra/docker/prod
       - run: npm ci
       - name: API 타입이 최신인지 확인
         run: |
@@ -90,7 +90,7 @@ jobs:
       - name: 컨테이너 로그 저장
         if: failure()
         run: docker compose logs --no-color --timestamps > "$RUNNER_TEMP/compose.log"
-        working-directory: .
+        working-directory: infra/docker/prod
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -1,7 +1,4 @@
-# 빌드에 필요한 것만 보낸다.
-*
-!apps/internal/client
-
+# 빌드에 필요 없는 결과물과 비밀값을 보내지 않는다.
 **/.env*
 **/.next
 **/node_modules
