@@ -37,7 +37,7 @@ docker compose up
 | `fan@notrevefc.local` | `password1!` | 고객 화면. 배송지 하나와 상태별 주문 6건이 있습니다 |
 | `admin@notrevefc.local` | `password1!` | 관리자 화면 |
 
-데이터는 껐다 켜도 남습니다. 단, **가짜 결제 서버는 결제 기록을 메모리에만 두므로, 다시 켜면 그 전에 결제한 주문은 환불되지 않습니다.** 시연하기 직전에는 처음 상태로 되돌리세요. 이 스토어의 DB와 등록한 상품 이미지가 모두 지워집니다.
+데이터는 껐다 켜도 남습니다. 단, Mailpit이 받은 메일은 사라지고, **가짜 결제 서버는 결제 기록을 메모리에만 두므로, 다시 켜면 그 전에 결제한 주문은 환불되지 않습니다.** 시연하기 직전에는 처음 상태로 되돌리세요. 이 스토어의 DB와 등록한 상품 이미지가 모두 지워집니다.
 
 ```bash
 docker compose down -v && docker compose up
@@ -59,7 +59,7 @@ docker compose down -v && docker compose up
 | `Declined` | 주문이 결제 실패로 끝나고 선점한 재고가 풀립니다. 장바구니는 남습니다 |
 | `Approved, response lost` | 응답을 받지 못해 `Confirming Payment`로 남았다가, 결제 서버를 조회해 `Paid`로 확정합니다 |
 | `Duplicate notification` | 같은 결제 알림이 세 번 와도 한 번만 처리합니다 |
-| `Refund fails` | 결제는 완료됩니다. 취소하면 환불이 실패해 간격을 늘리며 다섯 번 시도하고, 모두 실패하면 관리자의 `Payment Reviews`에 올립니다 |
+| `Refund fails` | 결제는 완료됩니다. 취소하면 환불이 실패해 간격을 늘리며 다섯 번 시도하고, 모두 실패하면 약 2시간 36분 뒤 관리자의 `Payment Reviews`에 올립니다. 마킹한 상품은 고객이 취소할 수 없으니 마킹 없이 주문하세요 |
 | `Amount mismatch` | 승인 금액이 주문 금액과 달라 주문을 취소하고 환불하며, `Payment Reviews`에 올립니다 |
 | `Late approval` | 30분 뒤 주문이 만료되고 `Payment Reviews`에 올라갑니다. 약 35분 뒤 승인되면 재고가 있을 때 확정하고, 없으면 환불합니다 |
 
