@@ -27,17 +27,13 @@ services:
       - "127.0.0.1:8025:8025"
 
   payment-gateway:
-    build:
-      context: ../..
-      dockerfile: infra/docker/payment-gateway.Dockerfile
+    build: ../../apps/external/payment-gateway
     environment:
       SERVER_ADDRESS: 0.0.0.0
       FAKEPAY_NOTIFICATIONURL: http://store:8080/api/payments/notifications
 
   store:
-    build:
-      context: ../..
-      dockerfile: infra/docker/store.Dockerfile
+    build: ../../apps/internal/service
     environment:
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/store
@@ -51,6 +47,8 @@ services:
       - "127.0.0.1:8081:8081"
     volumes:
       - product-images:/data/images
+      # 예시 상품의 사진. 사진이 없으면 스토어가 그림을 만들어 쓴다.
+      - ../../docs/product-image:/app/sample-images:ro
     depends_on:
       mysql:
         condition: service_healthy
@@ -86,8 +84,7 @@ services:
 
   web:
     build:
-      context: ../..
-      dockerfile: infra/docker/web.Dockerfile
+      context: ../../apps/internal/client
       args:
         API_URL: http://store:8080
     environment:

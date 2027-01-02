@@ -10,8 +10,9 @@
 
 ## 다음 할 일
 
-1. 더미 데이터는 사용자가 준비하고 있다. 받으면 넣는 방법을 정해 승인받고, README의 화면 캡처(`docs/images/`)를 다시 찍는다.
-2. `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Step 5: `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버에 배포할지(백로그) 사용자에게 묻는다. 1단계 완료 기준은 모두 충족했다.
+1. Docker 파일을 용도별로 나눈다(사용자 결정: 루트의 `compose.yaml`도 옮기고 더미 데이터보다 먼저 한다). `infra/docker/`를 `common/`(MySQL, Mailpit의 공통 설정), `dev/`(개발용), `prod/`(전체 실행, 예시 주문)로 나누고 두 Compose가 `extends`로 공통 설정을 가져온다. `prod`라는 이름은 사용자가 정했다. 제안: Dockerfile과 `.dockerignore`는 각 앱의 루트(`apps/external/payment-gateway`, `apps/internal/service`, `apps/internal/client`)로 옮기고, 상품 사진은 이미지에 넣지 않고 Compose에서 읽기 전용으로 연결한다.
+2. 더미 데이터는 사용자가 준비하고 있다. 받으면 넣는 방법을 정해 승인받고, README의 화면 캡처(`docs/images/`)를 다시 찍는다.
+3. `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Step 5: `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버에 배포할지(백로그) 사용자에게 묻는다. 1단계 완료 기준은 모두 충족했다.
 
 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다. 전체 실행은 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 "검사 환경"처럼 다른 포트와 프로젝트 이름으로 확인한다.
 
@@ -32,6 +33,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
+- 위 Docker 폴더 구성
 - `v0.1.0`을 낼지, 공개 서버에 배포할지
 
 ## 1단계 분할 (승인됨)

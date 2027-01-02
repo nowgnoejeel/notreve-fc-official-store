@@ -1,11 +1,10 @@
-# 빌드 기준 폴더는 저장소의 루트다.
 FROM node:26-slim AS build
 WORKDIR /src
-COPY apps/internal/client/package.json apps/internal/client/package-lock.json ./
-COPY apps/internal/client/apps/web/package.json apps/web/
-COPY apps/internal/client/packages/api-client/package.json packages/api-client/
+COPY package.json package-lock.json ./
+COPY apps/web/package.json apps/web/
+COPY packages/api-client/package.json packages/api-client/
 RUN --mount=type=cache,target=/root/.npm npm ci
-COPY apps/internal/client .
+COPY . .
 # 중계할 스토어 주소는 빌드할 때 고정된다.
 ARG API_URL
 ENV API_URL=$API_URL NEXT_TELEMETRY_DISABLED=1
