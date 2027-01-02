@@ -11,11 +11,10 @@
 ## 다음 할 일
 
 1. 1-5 ③의 구현은 끝났다. 계획(`docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`)의 Step 5만 남았다. 기본 포트에서 README의 실행, 시연 순서, 카드 5종, 초기화를 확인했고 E2E 96개가 통과했다. 마킹 미리보기의 대체 그림과 할인 문구도 고쳐 `develop`에 병합했다. 릴리스 전 리뷰(`ad3801f..a5e4bf4`)에서 나온 네 가지(승인과 만료의 경합 테스트, 예시 주문의 섞임, README 설명 두 곳)도 고쳤다. `Refund fails`와 `Late approval`은 오래 걸려 화면으로 확인하지 않았다.
-2. `v0.1.0` 전에 정리한다. 사용자가 정한 범위는 두 가지이고, 방법은 승인받아야 한다.
-   - 흩어진 Docker 관련 파일(루트의 `compose.yaml`과 `.dockerignore`, `infra/docker/`)을 한 디렉토리에서 한눈에 볼 수 있게 모은다.
-   - 문서끼리, 문서와 코드가 서로 맞는지 확인하고 최신화한다.
-3. 더미 데이터는 사용자가 준비하고 있다. 받으면 넣는 방법을 정하고, README의 화면 캡처를 다시 찍는다.
-4. `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버에 배포할지(백로그) 사용자에게 묻는다.
+2. `v0.1.0` 전 정리를 마저 한다. Gradle 캐시를 앱별로 나눠 첫 빌드가 가끔 실패하던 문제(`48c0579`의 CI 실패)를 고쳤고, Docker 파일을 `infra/docker/`에 모았다(`feature/docker-layout`).
+3. 문서를 `develop`에서 최신화한다(승인됨). 업무 규칙은 코드와 대조해 맞는 것을 확인했다. 고칠 것: 이 문서의 오래된 현재 위치와 README와 겹치는 실행 방법, 전체 실행 설계 4장의 장바구니 비우는 시점(이제 주문마다)과 지운 `docs/ui-references/` 언급, 1-4 ① 계획의 경합 테스트 설명.
+4. 더미 데이터는 사용자가 준비하고 있다. 받으면 넣는 방법을 정하고, README의 화면 캡처를 다시 찍는다.
+5. `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버에 배포할지(백로그) 사용자에게 묻는다.
 
 ## 로컬 실행
 
@@ -28,7 +27,7 @@ docker compose up --build
 개발할 때는 MySQL과 Mailpit만 컨테이너로 실행한다.
 
 ```bash
-docker compose -f infra/docker/compose.yaml up -d --wait
+docker compose -f infra/docker/compose.dev.yaml up -d --wait
 cd apps/internal/service
 ./gradlew build
 ./gradlew :apps:api:bootRun --args='--spring.profiles.active=local'

@@ -2,7 +2,8 @@
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY apps/internal/service .
-RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon :apps:api:bootJar
+# 동시에 빌드하는 결제 서버와 캐시를 함께 쓰면 잠금을 기다리다 실패한다.
+RUN --mount=type=cache,id=gradle-store,target=/root/.gradle ./gradlew --no-daemon :apps:api:bootJar
 
 FROM eclipse-temurin:25-jre
 RUN useradd --system --no-create-home store \

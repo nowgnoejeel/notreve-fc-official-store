@@ -106,9 +106,9 @@ apps/
 └─ internal/
    ├─ client/                  Next.js 화면과 API 타입
    └─ service/apps/api/        스토어
-infra/docker/                  Dockerfile, 개발용 Compose, 예시 주문
+infra/docker/                  Docker 관련 파일. 전체 실행용과 개발용 Compose, Dockerfile, 예시 주문
 docs/                          설계와 기술 결정 기록
-compose.yaml                   전체 실행
+compose.yaml                   infra/docker/의 전체 실행용 Compose를 불러옵니다
 ```
 
 ## 기술 결정 기록
@@ -167,7 +167,7 @@ Prometheus 서버와 모니터링 화면은 4단계에서 더합니다.
 
 ```bash
 # MySQL과 Mailpit
-docker compose -f infra/docker/compose.yaml up -d --wait
+docker compose -f infra/docker/compose.dev.yaml up -d --wait
 
 # 가짜 결제 서버
 cd apps/external/payment-gateway && ./gradlew bootRun
