@@ -10,8 +10,8 @@
 
 ## 다음 할 일
 
-1. 1-5 ③의 Task 6(README, `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`)을 마무리한다. README와 화면 캡처를 썼고, 다른 포트의 검사 환경에서 실행, 시연 순서, 카드 5종, 초기화, 링크를 확인했다. `Refund fails`와 `Late approval`은 오래 걸려 화면으로 확인하지 않았다. 남은 것은 승인된 두 수정(`feature/shirt-back-fallback`: 마킹 미리보기 대체 그림 4개의 목선, 홈 안내 문구를 배너와 같은 60%로)과, 기본 포트로 README를 그대로 따라 하는 확인이다. 확인하는 동안 사용자가 켜 둔 서버를 잠시 꺼도 된다고 승인받았다.
-2. 계획의 Step 5: 1단계 완료 기준을 확인해 보고하고, `release/0.1.0`과 `v0.1.0` 태그, 공개 서버 배포 여부를 묻는다.
+1. 1-5 ③의 구현은 끝났다. 계획(`docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`)의 Step 5만 남았다. 기본 포트에서 README의 실행, 시연 순서, 카드 5종, 초기화를 확인했고 E2E 96개가 통과했다. 마킹 미리보기의 대체 그림과 할인 문구도 고쳐 `develop`에 병합했다. `Refund fails`와 `Late approval`은 오래 걸려 화면으로 확인하지 않았다.
+2. `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버에 배포할지(백로그) 사용자에게 묻는다.
 
 ## 로컬 실행
 
@@ -61,7 +61,7 @@ for k in home away third goalkeeper; do cp docs/product-image/$k-shirt/$k-shirt-
 
 ## 승인 대기
 
-없음
+- 1단계 마무리: 전체 브랜치 리뷰를 할지, `v0.1.0`을 낼지, 공개 서버에 배포할지
 
 ## 1단계 분할 (승인됨)
 
