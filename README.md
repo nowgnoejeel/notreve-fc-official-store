@@ -19,7 +19,7 @@ Docker만 있으면 됩니다. Java와 Node.js는 설치하지 않아도 됩니�
 
 ```bash
 git clone https://github.com/nowgnoejeel/notreve-fc-official-store.git
-cd notreve-fc-official-store
+cd notreve-fc-official-store/infra/docker/prod
 docker compose up
 ```
 
@@ -37,7 +37,7 @@ docker compose up
 | `fan@notrevefc.local` | `password1!` | 고객 화면. 배송지 하나와 상태별 주문 6건이 있습니다 |
 | `admin@notrevefc.local` | `password1!` | 관리자 화면 |
 
-데이터는 껐다 켜도 남습니다. 단, Mailpit이 받은 메일은 사라지고, **가짜 결제 서버는 결제 기록을 메모리에만 두므로, 다시 켜면 그 전에 결제한 주문은 환불되지 않습니다.** 시연하기 직전에는 처음 상태로 되돌리세요. 이 스토어의 DB와 등록한 상품 이미지가 모두 지워집니다.
+데이터는 껐다 켜도 남습니다. 단, Mailpit이 받은 메일은 사라지고, **가짜 결제 서버는 결제 기록을 메모리에만 두므로, 다시 켜면 그 전에 결제한 주문은 환불되지 않습니다.** 시연하기 직전에는 같은 폴더에서 처음 상태로 되돌리세요. 이 스토어의 DB와 등록한 상품 이미지가 모두 지워집니다.
 
 ```bash
 docker compose down -v && docker compose up
@@ -106,9 +106,11 @@ apps/
 └─ internal/
    ├─ client/                  Next.js 화면과 API 타입
    └─ service/apps/api/        스토어
-infra/docker/                  Docker 관련 파일. 전체 실행용과 개발용 Compose, Dockerfile, 예시 주문
+infra/docker/
+├─ common/                     MySQL과 Mailpit의 공통 설정
+├─ dev/                        개발용 Compose
+└─ prod/                       전체 실행용 Compose와 예시 주문
 docs/                          설계와 기술 결정 기록
-compose.yaml                   infra/docker/의 전체 실행용 Compose를 불러옵니다
 ```
 
 ## 기술 결정 기록
@@ -167,7 +169,7 @@ Prometheus 서버와 모니터링 화면은 4단계에서 더합니다.
 
 ```bash
 # MySQL과 Mailpit
-docker compose -f infra/docker/compose.dev.yaml up -d --wait
+docker compose -f infra/docker/dev/compose.yaml up -d --wait
 
 # 가짜 결제 서버
 cd apps/external/payment-gateway && ./gradlew bootRun

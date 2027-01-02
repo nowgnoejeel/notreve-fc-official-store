@@ -1,17 +1,13 @@
-# 개발할 때 쓰는 MySQL과 Mailpit만 실행한다. 스토어 전체는 compose.yaml로 실행한다.
-name: notreve-fc-official-store
-
+# dev와 prod가 extends로 가져다 쓰는 설정이다. 직접 실행하지 않는다.
+# 포트와 볼륨 선언은 환경마다 다르므로 각 파일에서 정한다.
 services:
   mysql:
     image: mysql:9.7
-    # 로컬에서만 쓰는 접속 정보다. 외부에 열리지 않도록 127.0.0.1에만 연결한다.
     environment:
       MYSQL_DATABASE: store
       MYSQL_USER: store
       MYSQL_PASSWORD: store
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-    ports:
-      - "127.0.0.1:3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -24,9 +20,3 @@ services:
   # 받은 메일을 실제로 보내지 않고 http://localhost:8025 에서 보여준다. 끄면 받은 메일은 사라진다.
   mailpit:
     image: axllent/mailpit:v1.35.1
-    ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
-
-volumes:
-  mysql-data:

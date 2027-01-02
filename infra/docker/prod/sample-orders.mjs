@@ -207,5 +207,5 @@ try {
   await main();
 } catch (error) {
   console.error(`예시 주문을 모두 만들지 못했습니다. ${error.message}`);
-  console.error("일부만 만들어졌으면 다시 실행해도 채우지 않습니다. docker compose down -v로 초기화한 뒤 다시 실행하세요.");
+  console.error("일부만 만들어졌으면 다시 실행해도 채우지 않습니다. infra/docker/prod에서 docker compose down -v로 초기화한 뒤 다시 실행하세요.");
 }
