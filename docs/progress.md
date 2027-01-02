@@ -10,7 +10,8 @@
 
 ## 다음 할 일
 
-1. 1-5 ③을 `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`의 Task 6(README)부터 `develop`에서 직접 한다. Task 1~5는 끝났다. 계획은 승인됐고 커밋과 병합만 매번 승인받는다. 전체 실행은 계획의 "검사 환경"처럼 다른 포트와 프로젝트 이름으로 확인한다. 사이트 캡처(`docs/ui-references/`)는 사용자가 지웠다. 사용자의 DB를 건드리지 않고 화면을 검사하는 스크립트는 `.superpowers/sdd/2027-01-01-phase1-5b-admin-web/`(Git에 없음)의 `isolated.sh`와 `check.sh`이며, 쓰는 법은 같은 폴더의 `progress.md`에 있다.
+1. 1-5 ③의 Task 6(README, `docs/superpowers/plans/2027-01-01-phase1-5c-run-metrics-docs.md`)을 마무리한다. README와 화면 캡처를 썼고, 다른 포트의 검사 환경에서 실행, 시연 순서, 카드 5종, 초기화, 링크를 확인했다. `Refund fails`와 `Late approval`은 오래 걸려 화면으로 확인하지 않았다. 남은 것은 승인된 두 수정(`feature/shirt-back-fallback`: 마킹 미리보기 대체 그림 4개의 목선, 홈 안내 문구를 배너와 같은 60%로)과, 기본 포트로 README를 그대로 따라 하는 확인이다. 확인하는 동안 사용자가 켜 둔 서버를 잠시 꺼도 된다고 승인받았다.
+2. 계획의 Step 5: 1단계 완료 기준을 확인해 보고하고, `release/0.1.0`과 `v0.1.0` 태그, 공개 서버 배포 여부를 묻는다.
 
 ## 로컬 실행
 

@@ -226,13 +226,13 @@ docker compose -p nfc-check -f compose.yaml -f $CLAUDE_JOB_DIR/tmp/check.compose
 
 **Files:** Create `README.md`, `docs/images/{home,product,admin-orders,admin-order}.png`. Modify `docs/progress.md`
 
-- [ ] **Step 1: 화면을 캡처한다.** 새로 받은 저장소를 검사 환경에서 실행해 1280px 폭으로 찍는다. 상품 사진을 커밋할 때 다시 찍는 일을 `docs/backlog.md`의 상품 사진 항목에 더한다.
-- [ ] **Step 2: README를 쓴다.** 설계 7장의 순서와 밝힐 내용을 따른다. 다음을 빠뜨리지 않는다.
+- [x] **Step 1: 화면을 캡처한다.** 새로 받은 저장소를 검사 환경에서 실행해 1280px 폭으로 찍는다. 상품 사진을 커밋할 때 다시 찍는 일을 `docs/backlog.md`의 상품 사진 항목에 더한다.
+- [x] **Step 2: README를 쓴다.** 설계 7장의 순서와 밝힐 내용을 따른다. 다음을 빠뜨리지 않는다.
   - 필요한 것은 Docker뿐이고, 첫 실행은 내려받고 빌드하느라 오래 걸린다.
   - 주소 네 개(화면, API 문서, 메일, 지표)와 예시 계정 두 개, 테스트 카드 7개의 결과
   - 시연 직전의 초기화 명령 `docker compose down -v && docker compose up`, 그 이유인 결제 기록 소실
   - 개발 환경과 포트가 겹친다는 것, 개발용 실행 방법
   - 상품 이미지를 서버 디스크에 두는 한계
 - [ ] **Step 3: 그대로 따라 해 확인한다.** 새로 받은 저장소에서 README의 명령을 순서대로 실행하고, 시연 순서를 브라우저에서 끝까지 진행한다. 링크를 모두 연다. 포트가 겹치면 사용자에게 켜 둔 서버를 잠시 꺼도 되는지 묻는다.
-- [ ] **Step 4: 사용자가 읽은 뒤 커밋** `docs: README 추가`
+- [x] **Step 4: 사용자가 읽은 뒤 커밋** `docs: README 추가`
 - [ ] **Step 5: 1단계를 마무리한다.** 1단계 설계 9장의 완료 기준을 하나씩 확인해 결과를 보고한다. `release/0.1.0`을 만들어 `main`에 병합하고 `v0.1.0` 태그를 붙일지, 공개 서버 배포를 할지(백로그) 사용자에게 묻는다.
